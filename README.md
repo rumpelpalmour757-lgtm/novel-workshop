@@ -1,8 +1,32 @@
-# <img src="docs/images/logo.svg" alt="" width="38" height="38"> 小说写作工坊
+<p align="center">
+  <img src="docs/images/logo.svg" alt="" width="84" height="84">
+</p>
 
-用你惯用的 AI 写中文小说。你可以从一个念头搭大纲，拿一段旧稿磨对白，也可以让几位编辑接力写完整本书。不同版本各自留稿，只有你采纳的正文才进入本书事实账。
+<h1 align="center">小说写作工坊</h1>
 
-**[下载便携单文件](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/portable-novel-workshop.md)** · **[下载完整包 r5.60](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/novel-workshop-commercial-r5.60.zip)** · **[看开书到完本的循环图](docs/images/longform-team-workflow.svg)**
+<p align="center"><strong>用你惯用的 AI 写中文小说。从开书大纲、章节初稿到对白修订与跨章核实，每一版有迹可查，最后由作者定稿。</strong></p>
+
+<p align="center">
+  <a href="#下载与安装">快速开始</a> ·
+  <a href="#流程总览">整书流程</a> ·
+  <a href="docs/tools.md">本地工作台</a> ·
+  <a href="docs/style-cards.md">风格卡库</a> ·
+  <a href="LICENSE">许可</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/home/project-facts.svg" width="312" alt="版本 r5.60，风格卡 83 张，脚本 Python 3.9+，许可 MIT">
+</p>
+
+<p align="center">
+  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/portable-novel-workshop.md"><img src="docs/images/home/portable.svg" width="90" height="34" alt="下载便携版 Markdown"></a>
+  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/novel-workshop-commercial-r5.60.zip"><img src="docs/images/home/package.svg" width="90" height="34" alt="下载完整包 ZIP"></a>
+  <a href="demo/README.md"><img src="docs/images/home/examples.svg" width="90" height="34" alt="查看写作样例"></a>
+</p>
+
+<p align="center">
+  <a href="docs/images/longform-team-workflow.svg"><img src="docs/images/longform-team-workflow.svg" width="760" alt="从开书到完本的循环图，包含单章五步、卷末核实和全书交付。点击可看大图。"></a>
+</p>
 
 ## 下载与安装
 
@@ -28,13 +52,6 @@
 3. **卷末到完本。** 卷末核对哪些承诺已经兑现、哪些伏笔带入下一卷。最后一卷收束后，作者确认结局与开放项，交付岗整理全书定稿。
 
 各岗位由作者指定，可以交给不同的模型或真人。[查看团队分工和交接模板](docs/longform-team-workflow.md)
-
-<details>
-<summary>在首页展开整书循环图</summary>
-
-![整书循环图，含单章五步、下一章、卷末核实与全书交付](docs/images/longform-team-workflow.svg)
-
-</details>
 
 ## 模块
 
