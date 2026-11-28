@@ -315,7 +315,7 @@ r5.60 起，包里 `references/author-preferences.md` 不再重复升级、退�
 
 ## 写作与改稿流程
 
-补现场或同时给两段范本时，可单独试用[补现场与分轨速查卡](scene-revision-card.md)。[完整试用版与改动范围](../previews/scene-revision/README.md)
+改已有正文，若某个动作接不上，或两份范本给了相冲的写法，先指出具体的两句，再用[补现场与分轨速查卡](scene-revision-card.md)核这一处。原文能说通就直接交稿。[下载与实测记录](../previews/scene-revision/README.md)
 
 **团队合写一本长篇**时，将[长篇团队协作流程](longform-team-workflow.md)交给参与本书的会话，在作品档案「协作策略」中注明启用的起始章。页面附开书指令、五步收发标准、角色分工和本地检查脚本。已装工坊或只用便携单文件，都可以把这一页作为本书的协作说明单独载入。
 
