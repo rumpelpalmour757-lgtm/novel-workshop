@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 34" width="90" height="34" role="img" aria-label="下载完整包">
-  <rect width="90" height="34" rx="2" fill="#23314b"/>
-  <text x="45" y="22" text-anchor="middle" fill="#fff" font-family="system-ui, 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600">下载完整包</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="38" viewBox="0 0 150 38" role="img" aria-label="下载完整包 ZIP">
+  <rect x="0.75" y="0.75" width="148.5" height="36.5" rx="8" fill="#1F2A44" stroke="#475B82" stroke-width="1.2"/>
+  <g transform="translate(16.1, 11.2)" color="#FFFFFF">
+    <path d="M8 2.2v7.2M5.2 6.8L8 9.6l2.8-2.8M3 12.2h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="39.1" y="23.6" fill="#FFFFFF" font-family="system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="600">下载完整包 ZIP</text>
 </svg>

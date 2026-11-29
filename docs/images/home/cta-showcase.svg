@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="151" height="38" viewBox="0 0 151 38" role="img" aria-label="打开小说写作工坊交互展示台（GitHub Pages）">
+  <rect x="0.75" y="0.75" width="149.5" height="36.5" rx="8" fill="#B85028" stroke="#E0703A" stroke-width="1.2"/>
+  <g transform="translate(15.8, 11.2)" color="#FFFFFF">
+    <path d="M8 1.8l1.6 3.7 3.7 1.6-3.7 1.6L8 12.4l-1.6-3.7-3.7-1.6 3.7-1.6Z" fill="currentColor"/>
+  </g>
+  <text x="38.8" y="23.6" fill="#FFFFFF" font-family="system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="600">打开交互展示台</text>
+</svg>

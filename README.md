@@ -8,25 +8,37 @@
 
 <p align="center">
   <a href="#下载与安装">快速开始</a> ·
+  <a href="#交互展示台">交互展示台</a> ·
   <a href="#流程总览">整书流程</a> ·
-  <a href="docs/tools.md">本地工作台</a> ·
+  <a href="#本地工作台预览">本地工作台</a> ·
   <a href="docs/style-cards.md">风格卡库</a> ·
+  <a href="#同系列公开项目">同系列项目</a> ·
   <a href="LICENSE">许可</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/home/project-facts.svg" width="312" alt="版本 r5.60，风格卡 83 张，脚本 Python 3.9+，许可 MIT">
+  <a href="docs/versions.md"><img alt="版本 r5.60" src="docs/images/home/badge-version.svg" width="91" height="26"></a>
+  <a href="docs/style-cards.md"><img alt="风格卡 83 张" src="docs/images/home/badge-cards.svg" width="101" height="26"></a>
+  <a href="docs/tools.md"><img alt="脚本需要 Python 3.9+" src="docs/images/home/badge-python.svg" width="129" height="26"></a>
+  <a href="LICENSE"><img alt="许可 MIT" src="docs/images/home/badge-license.svg" width="79" height="26"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/portable-novel-workshop.md"><img src="docs/images/home/portable.svg" width="90" height="34" alt="下载便携版 Markdown"></a>
-  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/novel-workshop-commercial-r5.60.zip"><img src="docs/images/home/package.svg" width="90" height="34" alt="下载完整包 ZIP"></a>
-  <a href="demo/README.md"><img src="docs/images/home/examples.svg" width="90" height="34" alt="查看写作样例"></a>
+  <a href="https://rumpelpalmour757-lgtm.github.io/novel-workshop/"><img src="docs/images/home/cta-showcase.svg" width="151" height="38" alt="打开交互展示台（GitHub Pages）"></a>
+  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/portable-novel-workshop.md"><img src="docs/images/home/portable.svg" width="148" height="38" alt="下载便携版 Markdown"></a>
+  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/novel-workshop-commercial-r5.60.zip"><img src="docs/images/home/package.svg" width="150" height="38" alt="下载完整包 ZIP"></a>
+  <a href="demo/README.md"><img src="docs/images/home/examples.svg" width="138" height="38" alt="查看写作样例"></a>
 </p>
 
-<p align="center">
-  <a href="docs/images/longform-team-workflow.svg"><img src="docs/images/longform-team-workflow.svg" width="760" alt="从开书到完本的循环图，包含单章五步、卷末核实和全书交付。点击可看大图。"></a>
-</p>
+![从开书到完本的循环图：开书三步定方向，单章五步完成 V1 初稿、V2 补现场、V3 磨对白、V4 只读审校与作者定稿入账，卷末核实与全书交付](docs/images/longform-team-workflow.svg)
+
+## 交互展示台
+
+无需安装环境，可直接打开 [线上交互展示台（GitHub Pages）](https://rumpelpalmour757-lgtm.github.io/novel-workshop/)，或下载仓库后离线双击 [docs/index.html](docs/index.html)（零外部依赖、支持明暗双主题）：
+
+- **整书与单章循环**：按步骤浏览开书三步、单章 V1–V4/定稿入账与卷末收束的分工职责。
+- **真实改稿逐句对照**：并排查看 `demo/` 里的原稿、去 AI 味修订稿与逐句变化说明。
+- **83 张风格卡与起手请求生成器**：按四层上限预览经典组合，一键复制首条改稿或选卡请求。
 
 ## 下载与安装
 
@@ -62,5 +74,17 @@
 | 逐阶段确认新章，或积累认可的改法 | [章节门、学习循环、示范记忆与对白检查](docs/modules.md) |
 | 在本地看稿、核对人物状态、检查修订差异 | [工作台、检查工具与平台限制](docs/tools.md) |
 | 找历史版本、校验下载或查看测试范围 | [版本、下载与验证记录](docs/versions.md) |
+
+## 本地工作台预览
+
+解压完整包后可在本地启动只读/审阅工作台，左侧查看分章与任务看板，右侧阅读稿件、核对人物事实账与修订差异（启动方式与平台限制见 [docs/tools.md](docs/tools.md)）：
+
+![小说写作工坊本地工作台界面预览：左侧分章与看板导航，右侧稿件阅读、差异比对与事实状态核查](docs/images/workbench-preview.png)
+
+## 同系列公开项目
+
+- [BJM 通用迁移包](https://github.com/rumpelpalmour757-lgtm/bjm-portable)（[展示台](https://rumpelpalmour757-lgtm.github.io/bjm-portable/)）：可随项目迁移的通用 AI 智能体交付、核对与恢复工作流。
+- [AI 协作宪法](https://github.com/rumpelpalmour757-lgtm/rule-conflict-constitution)（[展示台](https://rumpelpalmour757-lgtm.github.io/rule-conflict-constitution/)）：改编自本工坊宪法 NWC-1.7 通用部分的七层优先顺序与五步冲突裁决规范。
+- [跨平台网络隐私与本机环境工具包](https://github.com/rumpelpalmour757-lgtm/cross-platform-privacy-environment-kit)（[展示台](https://rumpelpalmour757-lgtm.github.io/cross-platform-privacy-environment-kit/)）：只读环境体检、跨端路由生成、Windows 防泄漏护盾与离线交互工作台。
 
 [反馈问题](https://github.com/rumpelpalmour757-lgtm/novel-workshop/issues) · [MIT 许可](LICENSE) · [第三方组件与致谢](THIRD-PARTY-NOTICES.md)

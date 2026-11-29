@@ -1,118 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-CN" width="1200" height="980" viewBox="0 0 1200 980" role="img" aria-labelledby="title desc">
-  <title id="title">长篇小说团队协作流程</title>
-  <desc id="desc">开书先查同类榜单、拆样章，作者定全书大纲与卷纲，再建立事实账。每章依次写初稿、补现场、磨对白与节奏、本地检查、只读核实和作者定稿。定稿的事实带入下一章。到卷末核对伏笔，有下一卷就排卷纲，全书完结后交付。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-CN" width="1200" height="680" viewBox="0 0 1200 680" fill="none" role="img" aria-labelledby="nw-title nw-desc">
+  <title id="nw-title">小说写作工坊：长篇小说团队协作流程</title>
+  <desc id="nw-desc">从开书定方向到单章五步循环（群内主笔写 V1 初稿、群外场景编辑补现场成 V2、群外对白与叙事编辑磨对白与节奏成 V3、3.5 本地脚本检查交接文件、群内连续性审校只读查硬伤交 V4 核实单、作者选稿定稿并登记事实账），再到卷末核对与完本交付。每一版有迹可查，最后由作者定稿。</desc>
   <defs>
     <style>
-      text { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #182f34; }
-      .h1 { font-size: 43px; font-weight: 700; }
-      .sub { font-size: 21px; fill: #486365; }
-      .section { font-size: 26px; font-weight: 700; }
-      .label { font-size: 17px; font-weight: 700; }
-      .name { font-size: 24px; font-weight: 700; }
-      .body { font-size: 18px; fill: #334e51; }
-      .small { font-size: 16px; fill: #486365; }
-      .box { fill: #fff; stroke: #bacac6; stroke-width: 1.4; }
-      .line { fill: none; stroke: #4c706d; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; marker-end: url(#arrow); }
-      .branch { fill: none; stroke: #4c706d; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
-      .resident { fill: #205d79; } .external { fill: #096859; } .author { fill: #6c427a; } .local { fill: #7b571e; }
+      text { font-family: system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
+      .ink { fill: #1B2B3D; }
+      .muted { fill: #5B6770; }
+      .terra { fill: #B85028; }
+      .slate { fill: #216083; }
+      .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; }
+      .title { font-size: 28px; font-weight: 700; }
+      .sec-head { font-size: 17px; font-weight: 700; }
+      .card-title { font-size: 18px; font-weight: 700; }
+      .card-desc { font-size: 14.5px; }
+      .pill-text { font-size: 12.5px; font-weight: 700; }
     </style>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto"><path fill="#4c706d" d="M1 1 9 5 1 9 3.1 5Z"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#9B9283" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-terra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#B85028" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <filter id="card-shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1F2A44" flood-opacity="0.05"/>
+    </filter>
   </defs>
 
-  <rect width="1200" height="980" fill="#fafbf8"/>
-  <text x="54" y="71" class="h1">长篇小说团队协作流程</text>
-  <text x="55" y="111" class="sub">2 个群内常驻岗　·　9 个群外按需岗　·　2 个外部精修席</text>
+  <rect x="8" y="8" width="1184" height="664" rx="20" fill="#F6F4EE" stroke="#DDD6C7" stroke-width="1.5"/>
 
-  <g aria-label="开书立项">
-    <text x="54" y="188" class="section">开书</text>
-    <g>
-      <rect x="161" y="143" width="288" height="85" rx="9" class="box"/>
-      <text x="181" y="176" class="name">查同类榜单与样章</text>
-      <text x="181" y="207" class="body">执行主编、案例库筛选对标作品</text>
-    </g>
-    <path class="line" d="M456 185h27"/>
-    <g>
-      <rect x="491" y="143" width="294" height="85" rx="9" class="box"/>
-      <text x="511" y="176" class="name">定全书大纲与首卷卷纲</text>
-      <text x="511" y="207" class="body">作者和章纲编剧敲定方向</text>
-    </g>
-    <path class="line" d="M792 185h27"/>
-    <g>
-      <rect x="827" y="143" width="320" height="85" rx="9" class="box"/>
-      <text x="847" y="176" class="name">建本书事实账</text>
-      <text x="847" y="207" class="body">记初始状态、人物知情与伏笔</text>
-    </g>
+  <rect x="44" y="42" width="32" height="3.5" rx="1.75" fill="#B85028"/>
+  <text x="86" y="48" class="eyebrow terra">NOVEL WORKSHOP · LONGFORM TEAM WORKFLOW</text>
+  <text x="44" y="88" class="title ink">长篇小说团队协作流程</text>
+  <text x="1156" y="84" text-anchor="end" class="card-desc muted">2 个群内常驻岗 · 9 个群外按需岗 · 2 个外部精修席 · 作者最终定稿</text>
+
+  <text x="44" y="136" class="sec-head terra">01 开书定方向</text>
+  <text x="168" y="136" class="card-desc muted">先对齐读者预期与全书结构，再起正文</text>
+
+  <g filter="url(#card-shadow)">
+    <rect x="44" y="150" width="346" height="84" rx="12" fill="#FFFFFF" stroke="#E2DACB" stroke-width="1.2"/>
+    <rect x="44" y="150" width="5" height="84" rx="2.5" fill="#216083"/>
+    <text x="66" y="182" class="card-title ink">查同类榜单与拆样章</text>
+    <text x="66" y="210" class="card-desc muted">执行主编、案例库筛选对标作品并给出依据</text>
+  </g>
+  <path d="M396 192 H422" stroke="#9B9283" stroke-width="2" marker-end="url(#arrow-muted)"/>
+
+  <g filter="url(#card-shadow)">
+    <rect x="427" y="150" width="346" height="84" rx="12" fill="#FFFFFF" stroke="#E2DACB" stroke-width="1.2"/>
+    <rect x="427" y="150" width="5" height="84" rx="2.5" fill="#216083"/>
+    <text x="449" y="182" class="card-title ink">定全书大纲与首卷卷纲</text>
+    <text x="449" y="210" class="card-desc muted">作者拍板方向，章纲编剧展开承诺与转折</text>
+  </g>
+  <path d="M779 192 H805" stroke="#9B9283" stroke-width="2" marker-end="url(#arrow-muted)"/>
+
+  <g filter="url(#card-shadow)">
+    <rect x="810" y="150" width="346" height="84" rx="12" fill="#FFFFFF" stroke="#E2DACB" stroke-width="1.2"/>
+    <rect x="810" y="150" width="5" height="84" rx="2.5" fill="#B85028"/>
+    <text x="832" y="182" class="card-title ink">建本书事实账</text>
+    <text x="832" y="210" class="card-desc muted">登记初始状态、器物清单、人物知情与伏笔</text>
   </g>
 
-  <path class="line" d="M987 230v22"/>
+  <rect x="44" y="254" width="1112" height="314" rx="16" fill="#EFECE3" fill-opacity="0.72" stroke="#DDD5C5" stroke-width="1.2"/>
+  <text x="68" y="286" class="sec-head ink">02 单章五步循环</text>
+  <text x="206" y="286" class="card-desc muted">开写前交给主笔本章章纲与最新事实摘要；V1、V2、V3、V4 与定稿各留一份，单向交接</text>
 
-  <g aria-label="单章五步循环">
-    <rect x="52" y="258" width="1095" height="443" rx="18" fill="#edf4f0" stroke="#c1d4cc" stroke-width="1.5"/>
-    <text x="82" y="302" class="section">单章五步循环</text>
-    <text x="82" y="333" class="body">开写前，给主笔本章章纲和最新事实摘要。V1、V2、V3、V4 与定稿各留一份。</text>
+  <g filter="url(#card-shadow)">
+    <rect x="68" y="304" width="330" height="106" rx="12" fill="#FFFFFF" stroke="#D8CEBC" stroke-width="1.2"/>
+    <rect x="86" y="318" width="114" height="22" rx="11" fill="#E8F1F6"/>
+    <text x="143" y="333.5" text-anchor="middle" class="pill-text slate">群内常驻 · 主笔</text>
+    <text x="86" y="366" class="card-title ink">① 写完整初稿</text>
+    <text x="86" y="392" class="card-desc muted">V1：写清动机、行动、阻碍与局面变化</text>
+  </g>
+  <path d="M404 357 H434" stroke="#9B9283" stroke-width="2" marker-end="url(#arrow-muted)"/>
 
-    <g>
-      <rect x="83" y="358" width="313" height="124" rx="10" class="box"/>
-      <text x="103" y="387" class="label resident">群内常驻 · 正文主笔</text>
-      <text x="103" y="425" class="name">① 写完整初稿</text>
-      <text x="103" y="458" class="body">V1　写清动机、行动与结果</text>
-    </g>
-    <path class="line" d="M404 420h26"/>
-    <g>
-      <rect x="438" y="358" width="313" height="124" rx="10" class="box"/>
-      <text x="458" y="387" class="label external">外部精修 · 场景</text>
-      <text x="458" y="425" class="name">② 补现场</text>
-      <text x="458" y="458" class="body">V2　补站位、感官和器物动作</text>
-    </g>
-    <path class="line" d="M759 420h26"/>
-    <g>
-      <rect x="793" y="358" width="323" height="124" rx="10" class="box"/>
-      <text x="813" y="387" class="label external">外部精修 · 语言</text>
-      <text x="813" y="425" class="name">③ 磨对白与节奏</text>
-      <text x="813" y="458" class="body">V3　依一段范本，学一处写法</text>
-    </g>
-    <path class="line" d="M954 490v40"/>
-    <g>
-      <rect x="793" y="538" width="323" height="134" rx="10" fill="#fbf6e8" stroke="#ccb98a" stroke-width="1.4"/>
-      <text x="813" y="568" class="label local">3.5 · 本地检查（不调用模型）</text>
-      <text x="813" y="606" class="name">检查 V3 交接文件</text>
-      <text x="813" y="639" class="body">硬错拦截，句式提示留给人读</text>
-    </g>
-    <path class="line" d="M785 605h-26"/>
-    <g>
-      <rect x="438" y="538" width="313" height="134" rx="10" class="box"/>
-      <text x="458" y="568" class="label resident">群内常驻 · 连续性审校</text>
-      <text x="458" y="606" class="name">④ 只读查硬伤</text>
-      <text x="458" y="639" class="body">V4　列出原句、冲突与依据</text>
-    </g>
-    <path class="line" d="M430 605h-26"/>
-    <g>
-      <rect x="83" y="538" width="313" height="134" rx="10" fill="#faf4fb" stroke="#ccb8ce" stroke-width="1.4"/>
-      <text x="103" y="568" class="label author">作者 · 项目事实账</text>
-      <text x="103" y="606" class="name">⑤ 定稿并入账</text>
-      <text x="103" y="639" class="body">作者选稿，事实账登记新变化</text>
-    </g>
+  <g filter="url(#card-shadow)">
+    <rect x="439" y="304" width="330" height="106" rx="12" fill="#FFFFFF" stroke="#D8CEBC" stroke-width="1.2"/>
+    <rect x="457" y="318" width="114" height="22" rx="11" fill="#FBECE5"/>
+    <text x="514" y="333.5" text-anchor="middle" class="pill-text terra">群外精修 · 场景</text>
+    <text x="457" y="366" class="card-title ink">② 补现场</text>
+    <text x="457" y="392" class="card-desc muted">V2：补站位、视线、感官与器物动作</text>
+  </g>
+  <path d="M775 357 H805" stroke="#9B9283" stroke-width="2" marker-end="url(#arrow-muted)"/>
+
+  <g filter="url(#card-shadow)">
+    <rect x="810" y="304" width="322" height="106" rx="12" fill="#FFFFFF" stroke="#D8CEBC" stroke-width="1.2"/>
+    <rect x="828" y="318" width="114" height="22" rx="11" fill="#FBECE5"/>
+    <text x="885" y="333.5" text-anchor="middle" class="pill-text terra">群外精修 · 语言</text>
+    <text x="828" y="366" class="card-title ink">③ 磨对白与节奏</text>
+    <text x="828" y="392" class="card-desc muted">V3：依一段范本，学一处接话与衔接写法</text>
   </g>
 
-  <g aria-label="下一章、卷末和全书完结">
-    <path class="branch" d="M239 673v56h498"/>
-    <path class="line" d="M239 729v20"/>
-    <path class="line" d="M737 729v20"/>
-    <g>
-      <rect x="52" y="757" width="372" height="166" rx="11" class="box"/>
-      <text x="76" y="795" class="section">本卷还有下一章</text>
-      <text x="76" y="839" class="body">取下一章章纲与更新后的事实摘要，</text>
-      <text x="76" y="870" class="body">回到①写初稿。</text>
-    </g>
-    <g>
-      <rect x="452" y="757" width="695" height="166" rx="11" class="box"/>
-      <text x="476" y="795" class="section">本卷写完</text>
-      <text x="476" y="828" class="body">#7 跨章终审核对本卷承诺和伏笔，列清已兑现与待处理项。</text>
-      <path d="M476 848h645" stroke="#d5dfda"/>
-      <text x="476" y="878" class="label external">还有下一卷</text>
-      <text x="600" y="878" class="body">作者排下卷卷纲，携未决项进入新卷首章。</text>
-      <text x="476" y="907" class="label author">全书完结</text>
-      <text x="600" y="907" class="body">#7 总核对，作者确认后由 #9 整理终版。</text>
-    </g>
+  <path d="M971 414 V438" stroke="#9B9283" stroke-width="2" marker-end="url(#arrow-muted)"/>
+
+  <g filter="url(#card-shadow)">
+    <rect x="810" y="444" width="322" height="106" rx="12" fill="#FFFBF5" stroke="#DFC7A9" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <rect x="828" y="458" width="144" height="22" rx="11" fill="#F6EBD4"/>
+    <text x="900" y="473.5" text-anchor="middle" class="pill-text" fill="#8C5319">3.5 · 本地检查（无模型）</text>
+    <text x="828" y="506" class="card-title ink">检查 V3 交接文件</text>
+    <text x="828" y="532" class="card-desc muted">硬错拦截，句式与标点提示留给人读</text>
   </g>
+  <path d="M804 497 H774" stroke="#9B9283" stroke-width="2" marker-end="url(#arrow-muted)"/>
+
+  <g filter="url(#card-shadow)">
+    <rect x="439" y="444" width="330" height="106" rx="12" fill="#FFFFFF" stroke="#D8CEBC" stroke-width="1.2"/>
+    <rect x="457" y="458" width="136" height="22" rx="11" fill="#E8F1F6"/>
+    <text x="525" y="473.5" text-anchor="middle" class="pill-text slate">群内常驻 · 连续性审校</text>
+    <text x="457" y="506" class="card-title ink">④ 只读查硬伤</text>
+    <text x="457" y="532" class="card-desc muted">V4：列原句、冲突与依据，绝不代改正文</text>
+  </g>
+  <path d="M433 497 H403" stroke="#B85028" stroke-width="2" marker-end="url(#arrow-terra)"/>
+
+  <g filter="url(#card-shadow)">
+    <rect x="68" y="444" width="330" height="106" rx="12" fill="#FFFFFF" stroke="#B85028" stroke-width="1.8"/>
+    <rect x="86" y="458" width="124" height="22" rx="11" fill="#B85028"/>
+    <text x="148" y="473.5" text-anchor="middle" class="pill-text" fill="#FFFFFF">作者拍板 · 事实账</text>
+    <text x="86" y="506" class="card-title ink">⑤ 定稿并入账</text>
+    <text x="86" y="532" class="card-desc muted">作者选稿定稿，事实账登记新变化进下章</text>
+  </g>
+
+  <path d="M68 497 H54 V357 H64" stroke="#B85028" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-terra)"/>
+
+  <rect x="44" y="586" width="1112" height="62" rx="12" fill="#1F2A44"/>
+  <rect x="62" y="604" width="112" height="26" rx="6" fill="#B85028"/>
+  <text x="118" y="621.5" text-anchor="middle" class="pill-text" fill="#FFFFFF">03 卷末与完本</text>
+  <text x="192" y="622" fill="#F6EBD4" font-size="15" font-weight="600">卷末逐项核对承诺兑现与延后伏笔（带入下一卷卷纲） → 全书收束后由作者确认结局与开放项，交付岗整理定稿目录。</text>
 </svg>
