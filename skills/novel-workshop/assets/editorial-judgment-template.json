@@ -1,0 +1,171 @@
+{
+  "schema": "editorial-judgment/1",
+  "note": "从改稿记录里学编辑判断的记录模板（references/editorial-judgment.md）。作者明确要求开启以后，复制到作品目录，在 PROJECT 里写明位置，按实际记录填写，占位文字全部替换，不能原样提交；这份模板本身不是案例，也不是规则。顶层就是判断卡文件存档的样子：schema 照留；cases 放改稿案例，cards 放判断卡，都按编号放，键就是那一条自己的 id，编号在这本书里稳定、不重用，这里各画了一条。note、values 和 self_audit 是给填的人看的，不是存档的内容，建档时可以删掉。cases 里每条是一条改稿案例，管一处，只放在这份文件里，用 links 指回学习循环那一轮和示范案例；示范案例那边只留编号，不嵌整段。status 写这条案例当不当示范用，取值和示范记忆的案例一样，没有作者针对这一处的原话的写 candidate；它和 final.status（落稿那一版是作者定稿、候选还是待定）是两回事。cards 里每张是一张判断卡，命中账（ledger）每章一行；versions 每改版一次加一条，留下被换下的那一版（第几版、哪天换的、改了什么、为什么、旧版里改过的几栏原样），还没改过版的新卡留空数组，这里画的一条是样例。self_audit 是自审项和对账给学习循环 review 的 findings、decide 的 decisions 多带的键，四个必填键照学习循环的契约填。几处可以取的值列在 values 里；模板里列举值填的是最弱的取法（没标类别、保留依据和复查是不是最后那一版空着、只标出来的项不带候选改法），也要逐个照记录改，不原样留下。kind 至少标一种，keep_original 要写 keep.basis；作者逐处表过态、又不属于前三种的，标 adopted_change、rejected_change 或 undecided（说明页“一条改稿案例记什么”）；拟处置是 list_alternatives 的，alternatives 写一到两条，每条带 text、gain、loss。每个 text 旁边的 ref 写原文出处，引文从原文逐字摘；记录里没写的，写进 gaps，不猜。不看什么（not_looked_at）里的四项不删。",
+  "values": {
+    "revision.kind": ["smooth_but_lossy", "keep_original", "wrong_then_corrected", "adopted_change", "rejected_change", "undecided"],
+    "revision.status": ["candidate", "teacher_approved", "author_accepted", "rejected", "retired"],
+    "about": ["dialogue", "narration", "emotion", "action", "other"],
+    "proposed_by": ["teacher", "outside_review", "other_assistant", "workshop", "author", "unknown"],
+    "loss_said_by": ["author", "teacher", "outside_review", "model_judge", "model_reader", "workshop_self_check", "side_by_side_reading", "unknown"],
+    "change_class": ["纯表达", "消歧", "补信息", "改状态"],
+    "proposal.fate": ["adopted", "partly_adopted", "declined", "deferred", "superseded", "undecided"],
+    "author.level": ["spot", "whole", "forwarded", "relayed", "none"],
+    "author.decision": ["adopt", "partly_adopt", "decline", "defer", "keep", "none"],
+    "keep.basis": ["author_named_line", "whole_chapter_words", "task_list_protection", "outside_review_and_author_final", "workshop_review", "exception_on_check"],
+    "final.status": ["author_final", "candidate", "pending", "none"],
+    "reviewer.role": ["writer", "teacher", "author"],
+    "reviewer.mode": ["self_check", "independent_agent", "author_return", "human"],
+    "case.evidence_kind": ["kept", "lost", "corrected", "author_words"],
+    "disposition": ["keep", "list_alternatives", "flag_only"],
+    "card.status": ["candidate", "author_approved", "in_project_rules", "retired"],
+    "card.evidence": ["enough", "thin"],
+    "decision.decision": ["adopt", "decline", "defer"],
+    "decision.ledger": ["agreed", "disagreed", "untouched"],
+    "not_looked_at.always": ["字数", "词频", "句数", "有没有某个词"]
+  },
+  "cases": {
+    "替换为案例编号": {
+      "schema": "revision-case/1",
+      "id": "替换为案例编号",
+      "status": "candidate",
+      "kind": [],
+      "about": "dialogue",
+      "scene": {
+        "chapter": "替换为哪一章",
+        "scene_type": "替换为什么场面",
+        "beat": "替换为这一拍在干什么",
+        "who_to_whom": "替换为谁对谁说"
+      },
+      "original": {
+        "text": "替换为原稿句，连同看懂它要用的前后一两句",
+        "ref": "替换为文件和行号",
+        "version": "替换为版本名或全文哈希"
+      },
+      "proposals": [
+        {
+          "id": "替换为改法编号",
+          "text": "替换为改句原文",
+          "ref": "替换为回传文件和行号",
+          "by": {"kind": "unknown", "note": "替换为记录里怎么写的；没写明的保持 unknown"},
+          "reason": {"text": "替换为提议人的原话；工坊推出来的把 is_inference 写成 true", "ref": "替换为出处", "is_inference": false},
+          "change_class": "纯表达",
+          "gain": "替换为改了以后多了什么",
+          "loss": "替换为改了以后丢了什么",
+          "loss_said_by": {"kind": "unknown", "text": "替换为说丢了东西的原话", "ref": "替换为出处"},
+          "fate": "undecided",
+          "adopted_scope": null
+        }
+      ],
+      "author": {
+        "level": "none",
+        "decision": "none",
+        "quotes": [{"text": "替换为作者的原话", "ref": "替换为出处和日期"}]
+      },
+      "keep": {
+        "basis": null,
+        "scope": "替换为管多大范围",
+        "still_present": {"version": "替换为此后哪一版", "ref": "替换为哪一行"}
+      },
+      "attempts": [
+        {
+          "order": 1,
+          "proposal_id": "替换为改错的那条改法的编号",
+          "text": "替换为那一次的句子",
+          "version": "替换为那一次的版本",
+          "what_went_wrong": "替换为错在哪",
+          "flagged_by": {"kind": "unknown", "text": "替换为指出来的原话", "ref": "替换为出处"}
+        }
+      ],
+      "final": {
+        "text": "替换为最后落在稿子里的句子",
+        "ref": "替换为行号",
+        "version": "替换为版本",
+        "status": "pending"
+      },
+      "rechecks": [
+        {
+          "by": {"role": "writer", "mode": "self_check"},
+          "what": "替换为回读了什么",
+          "result": {"text": "替换为结论", "ref": "替换为出处"},
+          "on_final_version": null
+        }
+      ],
+      "links": {
+        "run_id": null,
+        "review_ids": [],
+        "finding_ids": [],
+        "teacher_return_id": null,
+        "case_id": null
+      },
+      "gaps": ["替换为记录里没写的那几栏；都写了就留空数组"]
+    }
+  },
+  "cards": {
+    "替换为卡的编号": {
+      "id": "替换为卡的编号",
+      "title": "替换为一个看得懂的标题",
+      "version": 1,
+      "judgment": "替换为一句话：什么场面、起什么作用的句子、怎么处置，因为什么",
+      "grounds": [
+        {"text": "替换为一条依据：这句话在这一拍里干什么，改了以后丢的是什么", "case_id": "替换为案例编号", "quote": "替换为从原文逐字摘的短引", "ref": "替换为原文出处"}
+      ],
+      "cases": [
+        {"case_id": "替换为案例编号", "evidence_kind": "kept", "said_by": "替换为谁说的", "author_level": "none", "scene": "替换为哪一场戏"}
+      ],
+      "conditions": [
+        "替换为对着稿子能答是或否的一句：讲这句话的作用",
+        "替换为对着稿子能答是或否的一句：讲场面"
+      ],
+      "exceptions": [
+        {"text": "替换为命中就不用的情形", "case_id": "替换为挂的案例编号"}
+      ],
+      "counterexamples": {
+        "searched": ["替换为找过的案例编号"],
+        "found": [],
+        "note": "替换为没找到的写：找过，没找到"
+      },
+      "not_looked_at": ["字数", "词频", "句数", "有没有某个词", "替换为这张卡不许变成的规则"],
+      "default_disposition": "flag_only",
+      "status": "candidate",
+      "status_history": [
+        {"status": "candidate", "date": "替换为日期", "author_quote": null, "source_ref": null, "comparison_seen": null}
+      ],
+      "evidence": "thin",
+      "used_in_distillation": {"chapters": [], "scenes": []},
+      "ledger": [
+        {"chapter": "替换为哪一章", "used": 0, "agreed": 0, "disagreed": 0, "untouched": 0, "missed": 0, "comparison": false, "refs": []}
+      ],
+      "rule_location": null,
+      "versions": [
+        {"version": 1, "date": "替换为换下这一版的日期", "change": "替换为这一次改了什么：条件收窄、例外增加，或者拆成两张", "reason": "替换为为什么改", "source_ref": "替换为出处：案例编号，或者作者原话的位置",
+         "before": {"judgment": "替换为这一版的那一句判断", "conditions": ["替换为这一版的适用条件"], "exceptions": [{"text": "替换为这一版的例外", "case_id": "替换为挂的案例编号"}]}}
+      ]
+    }
+  },
+  "self_audit": {
+    "finding": {
+      "id": "替换为自审项编号",
+      "issue": "替换为给作者的一句话：为什么标这一处",
+      "evidence": "替换为原句",
+      "scope": "替换为位置和行号",
+      "judgment_id": "替换为卡的编号",
+      "judgment_version": 1,
+      "case_ids": ["替换为最像的案例编号"],
+      "disposition": "flag_only",
+      "conditions_checked": {"替换为条件原文": true},
+      "exceptions_checked": {"替换为例外原文": false},
+      "alternatives": []
+    },
+    "teacher_finding": {
+      "self_audit_match": null
+    },
+    "decision": {
+      "finding_id": "替换为自审项编号",
+      "decision": "defer",
+      "reason": "替换为作者定下的取舍和原话出处",
+      "ledger": "untouched",
+      "matched": null,
+      "teacher_saw_self_audit": false
+    }
+  }
+}

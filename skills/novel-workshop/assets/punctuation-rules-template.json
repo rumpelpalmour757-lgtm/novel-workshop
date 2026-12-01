@@ -1,0 +1,14 @@
+{
+  "project": "作品名／分支（复制到作品目录后填写）",
+  "note": "只填本作品已确认的写法。ability_tags 列能力、物品等名称（不带括号）；panel_prefixes 列系统面板整句的开头。未确认的项保持空列表。ignore 每条只豁免一处：规则编号、行号、命中原文、理由缺一不可。characters 列主要人物，同一个人的几个称呼写成一个列表；dense_paragraph、long_speech 是段落负担和长段对白的复核线，只决定回读哪里，按作品文风调。",
+  "ability_tags": [],
+  "panel_prefixes": [],
+  "tag_brackets": [["【", "】"]],
+  "quote_pairs": [["“", "”"], ["‘", "’"]],
+  "short_chain": {"max_chars": 6, "min_run": 3},
+  "short_paragraph_run": {"max_chars": 12, "min_run": 4},
+  "dense_paragraph": {"max_chars": 150, "max_people": 3, "min_clauses": 6},
+  "long_speech": {"max_chars": 100, "min_sentences": 4},
+  "characters": [],
+  "ignore": []
+}

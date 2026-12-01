@@ -1,0 +1,34 @@
+{
+  "id": "replace-case-id",
+  "project_id": "replace-project-id",
+  "group_id": "replace-scene-group",
+  "task": "chapter_revision",
+  "tags": [
+    "replace-mechanism"
+  ],
+  "status": "candidate",
+  "split": "development",
+  "before": "原稿占位，请替换并重新计算哈希。",
+  "after": "候选改稿占位，请替换并重新计算哈希。",
+  "decisions": [
+    "填写具体保留、删除、重写或不改的取舍。"
+  ],
+  "why": "填写可对照正文核查的简短编辑依据。",
+  "when": [
+    "填写适用语境。"
+  ],
+  "except": [],
+  "source": {
+    "ref": "填写实际来源位置。",
+    "version": "填写原稿与改稿版本。",
+    "reviewer": "未评审",
+    "reviewer_role": null,
+    "reviewer_mode": null,
+    "evidence": "尚未评审；不得直接作为认可稿使用。"
+  },
+  "author_acceptance": null,
+  "hashes": {
+    "before": "4ba691bcd09eec64771d526b00af6ac52aff304181cd1a01cb9e0fcb57e0fd30",
+    "after": "4b90a4e98be9fe7708fbe80045486478d0904581f62e09b3d485b5059848c36f"
+  }
+}

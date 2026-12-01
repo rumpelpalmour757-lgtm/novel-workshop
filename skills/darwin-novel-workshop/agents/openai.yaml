@@ -1,0 +1,13 @@
+interface:
+  display_name: Darwin · 小说工坊维护
+  short_description: 比较新旧写作方法，以真实任务验证改进，保留原版与实际评审依据
+  default_prompt: 用 $darwin-novel-workshop 评估小说写作工坊，先给出有依据的诊断与验证方案。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  allow_implicit_invocation: true
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas

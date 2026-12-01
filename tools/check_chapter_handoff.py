@@ -5,6 +5,17 @@ import argparse
 import json
 from pathlib import Path
 import re
+import sys
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
+
+def _utf8_stdio():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
 
 
 SOFT_RULES = (
@@ -92,6 +103,7 @@ def check(path):
 
 
 def main():
+    _utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manuscript", type=Path, help="V3 交接稿路径（UTF-8 文本，可带 BOM）")
     args = parser.parse_args()

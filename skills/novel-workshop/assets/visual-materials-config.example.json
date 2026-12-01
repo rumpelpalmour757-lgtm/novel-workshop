@@ -1,0 +1,70 @@
+{
+ "schema": "visual-materials-config/1",
+ "note": "视觉素材链路的配置样例（references/visual-materials.md）。复制到本书项目档案旁边改：searxng.url 填你自己跑的 SearXNG 实例（settings.yml 的 search.formats 要有 json）；Openverse 不登记也能用（限流低），登记了把 client id 和 secret 放进环境变量，这里只写变量名；openclip.weights_path 填下载好的权重文件，weights_sha256 填它的 sha256。密钥、私人图片和本机路径不写进要分享的文件。network.user_agent 写明是工坊，不能改成浏览器的样子，括号里只写邮箱地址或网址，只用英文字母、数字和常见符号，比如 novel-workshop-visual-materials/1 (me@example.org)；network 里的秒数写有限的数；每一节只收样例里有的键，代理、指纹、验证码一类的键脚本拒收；crawl4ai.check_robots_txt 不能关。page_reader.use 定谁读来源页：auto（默认，Crawl4AI 能用就用它，用不了就用工坊自带的读页）、crawl4ai（只用 Crawl4AI）、builtin（只用自带读页）；network.max_page_bytes 是自带读页一页最多读的字节数。",
+ "searxng": {
+  "url": "http://127.0.0.1:8888",
+  "categories": "images",
+  "language": "",
+  "safesearch": 1,
+  "engines": "",
+  "time_range": "",
+  "pages": 1
+ },
+ "openverse": {
+  "endpoint": "https://api.openverse.org/v1/images/",
+  "client_id_env": "OPENVERSE_CLIENT_ID",
+  "client_secret_env": "OPENVERSE_CLIENT_SECRET",
+  "license_type": "",
+  "page_size": 20
+ },
+ "network": {
+  "timeout_seconds": 20,
+  "retries": 1,
+  "max_image_bytes": 15000000,
+  "max_json_bytes": 5000000,
+  "user_agent": "novel-workshop-visual-materials/1",
+  "blocked_hosts": [],
+  "min_interval_seconds": 1,
+  "max_wait_seconds": 30,
+  "max_page_bytes": 3000000
+ },
+ "page_reader": {
+  "use": "auto"
+ },
+ "crawl4ai": {
+  "headless": true,
+  "page_timeout_ms": 30000,
+  "wait_for_images": true,
+  "scan_full_page": true,
+  "check_robots_txt": true,
+  "images_per_page": 3
+ },
+ "imagehash": {
+  "algorithms": ["phash", "dhash"],
+  "hash_size": 8,
+  "max_distance": 8
+ },
+ "openclip": {
+  "model": "ViT-B-32",
+  "pretrained": "laion2b_s34b_b79k",
+  "weights_path": "",
+  "weights_sha256": "",
+  "allow_download": false,
+  "cache_dir": "",
+  "device": "cpu",
+  "text_weight": 0.5,
+  "reference_weight": 0.5
+ },
+ "review": {
+  "mode": "host"
+ },
+ "budgets": {
+  "max_candidates": 40,
+  "max_pages": 10,
+  "max_images": 20,
+  "max_reviews": 8,
+  "recommend_min": 4,
+  "recommend_max": 6,
+  "max_requests": 200
+ }
+}
