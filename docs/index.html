@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>小说写作工坊 r5.60 · 离线交互展示台</title>
+  <title>小说写作工坊 r5.61 · 离线交互展示台</title>
   <meta name="description" content="用你惯用的 AI 写中文小说：从开书大纲、章节初稿到对白修订与跨章核实，每一版有迹可查，最后由作者定稿。含长篇五步流程、真实改稿逐句对照、83 张四层风格卡与起手请求生成器、本地工作台指南与诚实验证边界。">
   <link rel="icon" type="image/svg+xml" href="images/logo.svg">
   <link rel="stylesheet" href="styles.css">
@@ -14,7 +14,7 @@
       <div class="brand">
         <img src="images/logo.svg" alt="小说写作工坊图标">
         <div>
-          <div class="brand-title">小说写作工坊 <span class="badge badge-accent">r5.60 · MIT</span></div>
+          <div class="brand-title">小说写作工坊 <span class="badge badge-accent">r5.61 · MIT</span></div>
           <div class="brand-sub">离线交互展示台 · 零外部依赖 · 明暗双主题</div>
         </div>
       </div>
@@ -38,21 +38,21 @@
     <!-- ==================== Tab 1: 总览与整书循环 ==================== -->
     <section id="panel-overview" class="panel active" role="tabpanel" aria-labelledby="tab-overview">
       <div class="hero">
-        <div class="hero-eyebrow">r5.60 · 83 张风格卡 · MIT LICENSE</div>
+        <div class="hero-eyebrow">r5.61 · 83 张风格卡 · MIT LICENSE</div>
         <h1>用你惯用的 AI 写中文小说——每一版有迹可查，最后由作者定稿</h1>
         <p class="hero-lead">
-          从开书大纲、单章初稿、补现场、磨对白到跨章事实核实，工坊只提供可核查的协作方法与本地检查工具，不替作者做创作裁决。普通聊天上传便携 Markdown 就能起步；在 Codex 或 Claude Code 中安装完整包后，可按需启用本地只读/编辑工作台与脚本检查。
+          从开书大纲、单章初稿、补现场、磨对白到跨章事实核实，工坊只提供可核查的协作方法与本地检查工具，不替作者做创作裁决。普通聊天上传精简核心便携版就能起步；在 Codex / Claude Code / Agents 中安装完整包后，可在 Windows / macOS / Linux 原生运行本地工作台与脚本检查。
         </p>
         <div class="hero-cta">
           <button type="button" class="btn btn-primary" data-jump="diff">看真实改稿对照</button>
-          <a class="btn btn-navy" href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/portable-novel-workshop.md" target="_blank" rel="noopener">下载便携版 Markdown (r5.60)</a>
-          <a class="btn" href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/novel-workshop-commercial-r5.60.zip" target="_blank" rel="noopener">下载完整包 ZIP (r5.60)</a>
+          <a class="btn btn-navy" href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.61/portable-novel-workshop.md" target="_blank" rel="noopener">下载便携核心版 (r5.61)</a>
+          <a class="btn" href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.61/novel-workshop-commercial-r5.61.zip" target="_blank" rel="noopener">下载完整包 ZIP (r5.61)</a>
           <button type="button" class="btn" data-jump="cards">生成首条改稿请求</button>
         </div>
         <div class="grid-4">
           <div class="stat-box">
-            <div class="stat-val">r5.60</div>
-            <div class="stat-label">当前公开版（2026-11-26）</div>
+            <div class="stat-val">r5.61</div>
+            <div class="stat-label">当前公开版（2026-12-01）</div>
           </div>
           <div class="stat-box">
             <div class="stat-val">83 张</div>
@@ -431,8 +431,8 @@
       <div class="card section">
         <div class="section-head">
           <div>
-            <h2>r5.60 发布包、文档与第三方声明</h2>
-            <p>所有校验值核自 <code>docs/versions.md</code>；校验通过说明文件完整，不代表文笔质量保证。</p>
+            <h2>r5.61 发布包、文档与第三方声明</h2>
+            <p>所有发行产物与 <code>SHA256SUMS.txt</code> 由 GitHub Actions 在每次发版时自动构建校验；校验通过说明文件完整，不代表文笔质量保证。</p>
           </div>
         </div>
 
@@ -440,30 +440,30 @@
           <div class="download-card">
             <div>
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <strong>便携单文件 · <code>portable-novel-workshop.md</code></strong>
-                <span class="badge">1,375,662 字节</span>
+                <strong>便携核心单文件 · <code>portable-novel-workshop.md</code></strong>
+                <span class="badge">~330 KB · chat-core</span>
               </div>
-              <p class="field-hint" style="margin:6px 0;">普通聊天窗口直接上传即用，已内嵌 83 张风格卡库（不含可运行本地脚本）。</p>
-              <div class="sha-line">SHA-256: b207205d251d35b36e3d0fea660bf7047c1b3a4f00e2a9fff49dfd8443e4eda7</div>
+              <p class="field-hint" style="margin:6px 0;">普通聊天窗口直接上传即用，另配 <code>portable-style-cards-directions.md</code> 纯方向风格卡索引（不含示例与过量信号）。</p>
+              <div class="sha-line">校验值随 Release 附 SHA256SUMS.txt</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <a class="btn btn-sm btn-primary" href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/portable-novel-workshop.md" target="_blank" rel="noopener">下载便携 Markdown</a>
-              <button type="button" class="btn btn-sm" id="copyPortableShaBtn">复制 SHA-256</button>
+              <a class="btn btn-sm btn-primary" href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.61/portable-novel-workshop.md" target="_blank" rel="noopener">下载便携核心 Markdown</a>
+              <a class="btn btn-sm" href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.61/portable-style-cards-directions.md" target="_blank" rel="noopener">下载纯方向风格卡</a>
             </div>
           </div>
 
           <div class="download-card">
             <div>
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <strong>完整包 · <code>novel-workshop-commercial-r5.60.zip</code></strong>
-                <span class="badge badge-accent">3,862,927 字节 · 611 文件</span>
+                <strong>完整包 · <code>novel-workshop-commercial-r5.61.zip</code></strong>
+                <span class="badge badge-accent">Windows / macOS / Linux</span>
               </div>
-              <p class="field-hint" style="margin:6px 0;">含技能目录、本地工作台、全部检查脚本与 <code>PACKAGE-MANIFEST.json</code> 逐文件校验清单。</p>
-              <div class="sha-line">SHA-256: f468c4611e1fcd65b59eab0f96e7b64daae035076673a427d91e0f273c61e83c</div>
+              <p class="field-hint" style="margin:6px 0;">含技能目录、外置风格包、全部跨平台检查脚本（含 <code>nw_cli.py</code>）与 <code>PACKAGE-MANIFEST.json</code> 校验清单。</p>
+              <div class="sha-line">校验值随 Release 附 SHA256SUMS.txt</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <a class="btn btn-sm btn-primary" href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.60/novel-workshop-commercial-r5.60.zip" target="_blank" rel="noopener">下载完整包 ZIP</a>
-              <button type="button" class="btn btn-sm" id="copyZipShaBtn">复制 SHA-256</button>
+              <a class="btn btn-sm btn-primary" href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.61/novel-workshop-commercial-r5.61.zip" target="_blank" rel="noopener">下载完整包 ZIP</a>
+              <a class="btn btn-sm" href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/tag/r5.61" target="_blank" rel="noopener">查看 r5.61 发布页</a>
             </div>
           </div>
         </div>
@@ -494,7 +494,7 @@
 
   <footer class="footer">
     <div>
-      <strong>小说写作工坊 r5.60</strong> · MIT License · Copyright (c) 2026 Celeste
+      <strong>小说写作工坊 r5.61</strong> · MIT License · Copyright (c) 2026 Celeste
     </div>
     <div style="display:flex; gap:14px; flex-wrap:wrap;">
       <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop" target="_blank" rel="noopener">GitHub 首页</a>

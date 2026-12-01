@@ -1,6 +1,6 @@
 # 本地工作台与检查工具
 
-[← 返回首页](../README.md) · 适用版本 `2026-11-26-r5.60`
+[← 返回首页](../README.md) · 适用版本 `2026-12-01-r5.61`
 
 这些都是可选的。只在聊天里写作用不到它们；除维护用的 `darwin_eval.py`（在 `skills/darwin-novel-workshop/scripts/`）外，都在完整包的 `skills/novel-workshop/` 里；便携单文件里没有可运行的脚本。完整命令见包内 `USAGE.md` 第五节和 `skills/novel-workshop/references/local-workbench.md`。
 
@@ -64,7 +64,7 @@ node scripts/oh-story/dashboard-server.mjs --root "D:/小说/我的作品" --ope
 r5.46 到 r5.58 的写作台有两个可选的侧栏：“改稿建议”（自备 Gemini API Key，r5.46 起）和“Google AI”（用 Google 的官方程序登录，r5.49 起，只用模拟程序测过）。r5.59 把两个都删了，连同它们的接通检查脚本（`gemini-check.mjs`、`acp-check.mjs`）和双击检查的启动器（`check-gemini`、`check-acp`），一共 11 个文件；服务里对应的接口也不在了。
 
 - 读稿、改稿、草稿、对比、保存前备份这些本地功能照旧；拆文索引、人物关系图、演示启动器也照旧。
-- 要请模型改一段，在对话里交给当前会话，或者你自己交给你选的教师。章节门里初稿交教师的默认设置（gemini-4-argon，思考等级选“高”，可以改，见[四个可选模块](modules.md#章节门)）没有变：那是你自己交给教师，不经过写作台。
+- 要请模型改一段，在对话里交给当前会话，或者你自己交给你选的教师。章节门里初稿交教师的默认设置从作者/作品档案或当次约定读取（见[四个可选模块](modules.md#章节门)），不绑定具体模型：那是你自己交给教师，不经过写作台。
 - 以前用过这两个侧栏的，电脑上留着的密钥和本机记录，工坊不碰；不再用的，可以自己删。它们都在本机用户配置目录里（Windows：`%APPDATA%\novel-workshop\`；macOS：`~/Library/Application Support/novel-workshop/`；Linux：`~/.config/novel-workshop/`）：“改稿建议”的是 `gemini.json`、`gemini-status.json`、`gemini-check-report.txt`；“Google AI”的是 `acp.json`、`acp-status.json`、`acp-events.jsonl` 这几样 `acp` 开头的文件。删了 `gemini.json`，Key 本身在 Google 那边照样有效；自己装的官方程序和它记着的登录不是工坊的，工坊不动。完整的清单见包内 `skills/novel-workshop/references/local-workbench.md`“r5.59 起没有 AI 侧栏”。
 - 同一个文件夹里的 `workbench.json` 是启动器记的作品目录，还在用。
 - 从 r5.58 升级时，删掉的 11 个文件随旧版进 `.novel-workshop-backups/<时间>/`；退回 r5.58，两个侧栏就回来。
@@ -72,9 +72,12 @@ r5.46 到 r5.58 的写作台有两个可选的侧栏：“改稿建议”（自�
 
 ## 检查与辅助工具
 
-需要 Python 3.9 或更新版本，在 `skills/novel-workshop` 目录运行。`scripts/` 顶层有 19 个脚本（r5.54-merged 多了 `chapter_gate.py`、`learning_loop.py`、`demonstration_memory.py` 三个），另有 `scripts/dialogue_lint/` 目录（入口 `run_lint.py`，也是 r5.54-merged 多的）和 `scripts/oh-story/` 下的几个拆文工具。脚本只给要回去读的位置，不打分，也不判断文字是不是 AI 写的；命中不等于必须改，没命中也不说明写得好。
+需要 Python 3.9 或更新版本，在 `skills/novel-workshop` 目录运行（r5.61 起通过 `_platform_io.py` 兼容 Windows 与 POSIX）。`scripts/` 顶层除了 20 个单脚本与子目录工具外，还可直接调用统一高频入口 **`nw_cli.py`**（`precheck`、`scan-chapter`、`gate-status`），原有单脚本仍完整保留向后兼容。脚本只给要回去读的位置，不打分，也不判断文字是不是 AI 写的；命中不等于必须改，没命中也不说明写得好。
 
 | 脚本 | 作用 |
+| --- | --- |
+| `nw_cli.py` | 统一常用入口（r5.61 新增）：`precheck` 聚合写前检查，`scan-chapter` 聚合语感+标点+对白分栏+可选细节/事实/交接扫描，`gate-status` 查询四项交付状态 |
+| `check_chapter_handoff.py` | 交接稿只读核对（r5.61 正式并入）：检查合并冲突、工作标记、重复行与套话 |
 | --- | --- |
 | `punctuation_lint.py` | 标点与断句，给出行列、规则编号和等级，只读；可带作品的标点规则文件；`--baseline` 对照原稿，只列修改后新出现的问题 |
 | `prose_lint.py` | 语感扫描和分场检测（重复词、段尾否定、等长短句连排、三连排比等）；`--hint deai` 加去 AI 味的复核提示（r5.48），`--hint deai-extra` 再加四项（r5.49）；r5.54-merged 多一个 `--hint xian`：叙述里“先”字的复核，只定位和计数，默认不开，不随 `deai` 开 |
@@ -82,7 +85,7 @@ r5.46 到 r5.58 的写作台有两个可选的侧栏：“改稿建议”（自�
 | `detail_check.py` | `compare`：原稿里有、修订稿里没了的说法和动态补语；`changes`：逐句列出删了、加了、改了哪几句，`--keep` 核对指定要留的句子（r5.49）；`anchors`：维护时用的写作对照例，r5.59 起对照例可以带 `no_new_dialogue`，带了的核对时找出新加的台词，有就不通过（同一句拆成两句不算新加），没带的结果不变；只换格式、不动字句时怎样用 `changes` 加 `--keep` 对照、它核不到什么，见表下那一段（r5.57） |
 | `fact_guard.py` | 跨章事实主张比对、列出要回查的章节；按故事时间核人物知情（r5.51）；只核对已登记的主张。谁拿着东西、伤势、地点仍按章节先后比，倒叙章里早于主线的这几样它查不了；r5.60 没有改这个脚本，只在说明页里补了倒叙章怎样记，见[详细用法](usage.md#长篇写到后面前后对不上) |
 | `rule_register.py` | 几份规则文件互相打架时，核对冲突登记表、列出待定项、查新叫法在各章的已有用法；新规则入册以后，已采纳的章不自动改，`collide` 能列出旧叫法在哪一章哪一行，工坊照这个列给你定（r5.58 写明，脚本没有改） |
-| `workflow_guard.py` | 交付门：冻结输入、审稿绑定具体版本、输出四项状态、记录你的采纳（也能照实记录跳过审稿）；核对交出去的文件是不是检查过的那一版（`status --deliverable`），跳过审稿采纳的那一版这样核对不上，“说定本”是 BLOCK；还没有收回采纳的命令：你收回采纳以后，同一版仍显示 `AUTHOR=ACCEPTED`，不能照它说已定稿（r5.57 照实写明，脚本没有改，见[详细用法](usage.md#交付状态)） |
+| `workflow_guard.py` | 交付门：冻结输入、审稿绑定具体版本、输出四项状态、记录你的采纳（也能照实记录跳过审稿）；核对交出去的文件是不是检查过的那一版（`status --deliverable`），跳过审稿采纳的那一版这样核对不上，“说定本”是 BLOCK；**r5.61 已补上 `retract` 子命令记录作者收回采纳，并采用语义化宪法摘要避免纯备注改动产生假警报** |
 | `delivery_manifest.py` | 多章交付：核对约定章数、实际文件、漏章、空稿和旧审稿 |
 | `state_precheck.py` | 项目状态保存以前，列出候选要删、要改、要加的字段，只读（r5.49） |
 | `project_state.py` | 多人、多代理共用的项目状态文件，条件保存 |
@@ -92,9 +95,9 @@ r5.46 到 r5.58 的写作台有两个可选的侧栏：“改稿建议”（自�
 | `visual_materials_cli.py` | 可选的联网选图链路，见下文；r5.59 起读来源页和取图都守 robots.txt，同一站点的请求有间隔，另带一个只用标准库的自带读页（`visual_materials/static_reader.py`） |
 | `export_portable.py` | 导出核心文件夹、单文件或安装包（`--mode personal\|sale`、`--format portable\|install`），不自动发布；个人导出默认不带 `assets/project-packs/`，命令行说有几份没带，加 `--include-projects` 才带上整个文件夹，连同作者改法累计 `_author/`，只有 `_author/` 的也能用（r5.56）；`--mode sale` 一律不带，便携单文件不展开它；出错时打印 “Export stopped: …”、退出码 1；r5.59 起视觉链路那一组的导出清单加了自带读页 `static_reader.py`，商业版的清单去掉了写作台两个侧栏的 11 个文件 |
 | `workflow_demo.py` | 虚构三章演练，审稿与采纳都是模拟的，只用来熟悉流程 |
-| `chapter_gate.py` | 章节门读进度（只有 `status` 一个子命令，只读）：这一章停在七个阶段的哪一步，等你确认还是等教师回传，按什么策略走（`workflow_policy`），记录里缺了什么（`record_problems`）；写入走 `learning_loop.py apply`。默认不开，见[四个可选模块](modules.md#章节门) |
-| `learning_loop.py` | 学习循环和章节门的记录入口：`status`、`context`、`show` 只读，`apply` 一次交一个事件（带版本的条件保存，同一事件重发不重记）；不调用模型，不写小说。r5.59 加了几个可选的写法：登记示范时可以重写标签（`tags`），一章几场的适用判断可以按场写（`scopes`），这一稿是谁写的可以记下来（`role`）；收尾凭的是你本人的通过时记 `author_reviewed`（r5.58 记 `self_checked`）；不带新写法的旧事件照旧能用，结果和以前一样。见[四个可选模块](modules.md#学习循环) |
-| `demonstration_memory.py` | 示范记忆的只读选择器：`check` 核结构、哈希和认可绑的文字，`index` 列出全部符合筛选的案例（只给编号、状态、适用条件和例外这类元数据），`select` 取最多三条认可过的示范。r5.59 起认可选的来源字段 `after_by`（改后的文字是谁写的），案例带了它的，`index` 连同它一起列出；来源字段写成列表、对象这类非字符串时，`check` 不再抛错停下，照未知值报出来。r5.60 没有改这个脚本；包里说明页的命令示例和案例模板把任务名改成了 `chapter_revision`，`--task` 写案例里存的任务名，逐字相同才取得到。见[四个可选模块](modules.md#示范记忆) |
+| `chapter_gate.py` | 章节门读进度（只有 `status` 一个子命令，只读）：这一章停在七个阶段的哪一步，等你确认还是等教师回传，按什么策略走（`workflow_policy`），记录里缺了什么（`record_problems`）；r5.61 起支持透明回读已外置的 `learning-blobs/` 与已归档旧章 `learning-history/*.json`。写入走 `learning_loop.py apply`。默认不开，见[四个可选模块](modules.md#章节门) |
+| `learning_loop.py` | 学习循环和章节门的记录入口：`status`、`context`、`show` 只读，`apply` 一次交一个事件（带版本的条件保存，同一事件重发不重记）；r5.61 新增 `compact`（blob 去重）、`archive-chapters`（已定稿旧章迁入 `learning-history/`）与 `export-samples`（JSONL 导出），Markdown 账本默认使用多行缩进格式。见[四个可选模块](modules.md#学习循环) |
+| `demonstration_memory.py` | 示范记忆的只读选择器：`check`、`index`、`select`。r5.61 新增 `chapter_revision ↔ chapter_rewrite` 任务名兼容映射，不改封存账本即可召回历史章节示范。见[四个可选模块](modules.md#示范记忆) |
 | `dialogue_lint/run_lint.py` | 对白声纹与反模式检查（可选试用，r5.55 起为 1.2.0）：`scan` 只读扫描出报告，认“”「」『』，角色一栏只给数字，命中只标“复核”；`apply` 要带和 `scan` 相同的选项，重扫核对、校验候选改句以后写到新文件，不覆盖原稿。见[四个可选模块](modules.md#对白声纹与反模式检查) |
 | `oh-story/build_chapter_index.py` | 章节位置索引：章节范围、原文行号、字符数与内容哈希，不做文学分析 |
 | `oh-story/render_relation_chart.py` | 从已有的人物关系表生成 Mermaid 关系图，可选 PNG；不自行推断人物关系 |

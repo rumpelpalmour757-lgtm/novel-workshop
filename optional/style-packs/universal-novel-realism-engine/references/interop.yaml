@@ -1,0 +1,12 @@
+# 和题材包同用时的机器设置。裁决规则写在 与题材包同用.md；export_prompt.py 按 section 把对应小节带进提示词。
+# register：同用时默认的语域；downgrade：lint_text.py 里降为「提示」、不算问题的禁令。
+version: 17.1.2
+packs:
+  urban-martial:
+    name: 都市高武风格引擎库
+    short: 都市高武
+    skill: urban-martial-style-engines
+    register: modern
+    downgrade: [RULE_47_anatomical_geometry]
+    doc: references/与题材包同用.md
+    section: 都市高武风格引擎库

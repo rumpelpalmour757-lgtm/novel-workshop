@@ -1,0 +1,13 @@
+interface:
+  display_name: 小说写作工坊
+  short_description: 从设定、大纲到正文、续写与改稿，保持人物、能力和伏笔连贯
+  default_prompt: 用 $novel-workshop 处理我提供的小说材料，按当前要求完成创作或修改，保持人物、设定与前后章节一致。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

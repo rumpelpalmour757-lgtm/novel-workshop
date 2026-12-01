@@ -1,0 +1,36 @@
+# 跨章状态追踪表：复制到小说项目里（比如和「本书设定.yaml」放在一起），每写完一章更新一次。
+# 写下一章之前先读它：账目、伤病、衣物、称呼、伏笔、母题器物要接得上。
+# export_prompt.py --state 状态追踪.yaml 会把它原样附进提示词，贴进别的AI也带着这些状态。
+# 下面是示例，照着改成你的书；各栏的含义见 references/state_schema.yaml。
+
+book: 示例·寒门武圣
+updated_to: 第12章
+
+ledger:            # 账目：每笔带零头，余额闭环
+  - {chapter: 11, item: 修理厂结工钱, amount: '+486.5', balance: '1218.5'}
+  - {chapter: 12, item: 买二手护腕, amount: '-337', balance: '881.5'}
+stash:             # 钱和要紧东西藏在哪
+  - 床底横梁：五百二十
+  - 旧火机壳：一张银行卡
+paper:             # 借据、当票、缴费单、合同
+  - {chapter: 9, what: 借周老头六百一十，没写借条}
+
+body:              # 伤病与职业痕迹：写到这个人就要有代偿
+  - {who: 林川, mark: 右腕扭伤, since: 第10章, effect: 换左手端碗，写字发歪, until: ''}
+  - {who: 周老头, mark: 左膝旧伤, since: 开篇, effect: 阴雨天下楼扶栏杆, until: ''}
+garments:          # 贴身衣物与随身物的磨损
+  - {who: 林川, item: 修理厂工装, state: 领口汗碱发硬，左肘磨出毛边}
+
+address:           # 称谓温度计：谁怎么叫谁，变过就记下来
+  - {from: 林川, to: 周老头, history: [周师傅, 老周], now: 老周}
+intimacy:          # 亲疏的物理刻度：共伞倾斜、改叫全名、推拉回合
+  - {between: 林川与苏晚, chapter: 8, note: 共伞歪了三寸，淋湿的是林川右肩}
+
+clues:             # 已经亮给读者的物理破绽：破局只能用这里有过的
+  - {chapter: 5, flaw: 来收保护费的人袖口有干硬的浆糊, points_to: '', paid_off: ''}
+
+motif:             # 核心母题器物三次变奏
+  item: 周老头的停走怀表
+  establish: 第3章，怀表停在四点十七，他每天照样给它上弦
+  fracture: ''
+  resolution: ''

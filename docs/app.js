@@ -2,9 +2,9 @@
   "use strict";
 
   const THEME_KEY = "novel_workshop_showcase_theme";
-  const RELEASE_VERSION = "r5.60";
-  const PORTABLE_SHA256 = "b207205d251d35b36e3d0fea660bf7047c1b3a4f00e2a9fff49dfd8443e4eda7";
-  const ZIP_SHA256 = "f468c4611e1fcd65b59eab0f96e7b64daae035076673a427d91e0f273c61e83c";
+  const RELEASE_VERSION = "r5.61";
+  const PORTABLE_SHA256 = "见 r5.61 Release 内 SHA256SUMS.txt";
+  const ZIP_SHA256 = "见 r5.61 Release 内 SHA256SUMS.txt";
 
   /* ==================== 逐字节原样嵌入的 demo/ 文件 ==================== */
   const DEMO_BEFORE_MD = "夜色如墨，最后一班渡船缓缓驶离码头，江面被灯光镀上一层淡淡的金色。丁穗静静地站在售票窗后，微微攥紧了手里的钥匙。\n\n这是她第一次独自锁门。她知道，从今晚起，这扇窗口就是她的责任。一股说不清的暖流涌上心头，她深吸一口气，嘴角勾起一抹浅浅的笑。\n\n“都对上了吗？”老郝在电话里问。\n\n“对上了，一分不差。”丁穗轻轻地说。\n\n“那就好。”老郝顿了顿，“你比我想的要稳。”\n\n挂了电话，空气仿佛凝固了。丁穗缓缓合上账本，心头一紧，眼眶微微发热。真正的成长不是不再害怕，而是带着害怕把事情做完。这一刻，她终于明白了什么叫独当一面。\n";

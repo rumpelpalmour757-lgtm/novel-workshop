@@ -18,9 +18,9 @@
 
 ## 卡库的版本
 
-- **当前卡库**在[当前完整包](../novel-workshop-commercial-r5.60.zip)（r5.60，`skills/novel-workshop/assets/style-cards/cards.json`）和[便携单文件](../portable-novel-workshop.md)里，用这两种下载就已经带着它，校验值见[版本、下载与来源](versions.md#当前版本)。本页的目录按 r5.60 的卡库逐条核对过。
+- **当前卡库**直接位于仓库的 [cards.json](../skills/novel-workshop/assets/style-cards/cards.json)（r5.61 / r5.60 同版 83 张卡），纯方向便携索引位于 [portable-style-cards-directions.md](../portable-style-cards-directions.md)（约 104 KB，仅含适用场景与写法方向，不含示例与过量信号）；完整规则另嵌入[便携核心版](../portable-novel-workshop.md)与 [Releases](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases)。
 - **r5.60 改了卡库**（r5.54、r5.54-merged 到 r5.59 各版的卡库是同一个文件，r5.60 和它们不再逐字节相同）。照维护者认过的清单改了 17 张卡，卡数没有变，还是 83 张：补了 7 处句末标点，把停在冒号上的两句收完整，并了一处只剩一条的条目；把 16 处说明里无条件的“永远”“绝不”“必须”改写成有条件的方向；两张赛博卡（`cyber-wasteland-industrial`、`cyberpunk-gibson-sprawl`）的适用场景改写过，挑卡时好分开；补了一组不同用（`wei-jin-xuanxue-poetic` 和 `high-kinetic-combat`）。换的字和拟改句是工坊起草、维护者认过的，不是维护者给的卡组里的原文。卡组的全局组合规则（`composition`，几张同用的上限和先后都在这里）、全局的相反写法和别的 66 张卡没有动（拿两版的卡库逐张比过）。
-- **仓库根目录的[粘贴版](../novel-style-cards-portable-r5.45.md)和[独立风格技能 ZIP](../novel-style-cards-r5.45.zip)** 是 r5.45 时导出的，卡片文字比当前版旧。之后卡库清理过：r5.48 改了 98 处（删掉 64 处套话示范和现成反应，把 34 处无条件的硬限制，比如句长上限、“必须”“严禁”“切成短句”这类，改写成有条件的方向），r5.49 又改写 8 处（两版合计改写 42 处），r5.50 改了卡库的全局组合规则，r5.60 又改了 17 张卡（见上一条）。要用当前的卡，用完整包或单文件。
+- **已归档的 r5.45 风格卡独立包**曾在早先仓库根目录提供；因卡片文字在 r5.48—r5.60 多轮清理并重排了加载规则，现已在根目录替换为现行的 [portable-style-cards-directions.md](../portable-style-cards-directions.md)，旧版可在历史提交或 Releases 查阅。
 
 > [!WARNING]
 > 粘贴版和独立风格技能 ZIP 的入口说明（ZIP 里是 `SKILL.md`）都是 r5.45 写的，和现行做法主要有这几处不同：
@@ -253,8 +253,8 @@ hardboiled-confrontation。
 
 ## 复制与导入
 
-- **普通聊天**：用[便携单文件](../portable-novel-workshop.md)就够了，当前卡库已经在里面。只想单独带卡，可以用[粘贴版](../novel-style-cards-portable-r5.45.md)（r5.45 的卡片文字，约 274 KB；入口规则是旧的，见上面的[提醒](#卡库的版本)），超出输入上限时改成上传文件，或按场景只提供选中的几张卡。
-- **技能目录环境**：完整工坊里就有风格卡，不用另导。只要风格模块，可以导入[独立风格技能 ZIP](../novel-style-cards-r5.45.zip)（r5.45 的卡片文字，入口规则也是旧的），解压后把里面的 `novel-style-cards/` 文件夹整个导入，保留卡库文件和来源许可记录。
+- **普通聊天**：上传[便携核心版](../portable-novel-workshop.md)与现行纯方向索引[portable-style-cards-directions.md](../portable-style-cards-directions.md)（只含适用场景与叙述方向，不含示例句与过量信号），超出输入上限时按场景只提供选中的几张卡。
+- **技能目录环境**：完整包 `skills/novel-workshop/assets/style-cards/cards.json` 已自带 83 张风格卡，不用另导；两个外置题材风格包在 `optional/style-packs/`，需要时加 `python install.py --include-style-packs` 安装。
 - **已经使用完整工坊或单文件**：直接用上面的自然语言请求调用。
 - **只贴入口、不贴卡库**：不行。没有读到卡库时，AI 应说明实际读取范围，不能把猜测称为已加载 83 张卡。
 
