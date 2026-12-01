@@ -1,22 +1,17 @@
-# 建立 GitHub 发布版本（Releases）。
-# 用法：先在 docs/releases/ 下放两份文件并合进 main：
-#   <标签>.md      第一行是标题（# 开头），其余是发布说明
-#   <标签>.assets  要附上的文件，一行一个，路径相对仓库根目录；写成 路径@提交号 时，取那次提交里的文件
-#                  （旧版本的附件用这个固定下来，免得根目录换了新文件以后被换掉）
-# 然后在 Actions 页手动运行这个工作流，填上标签（例如 r5.55）。
-# 已经有同名发布版本的，默认不覆盖，直接报错停下；要改标题、说明或换附件，运行时把 replace 选成 true。
-name: 发布版本
+name: 发布 · 建立 GitHub Release 与附件
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "版本标签，例如 r5.55（docs/releases/ 下要有同名的 .md 和 .assets）"
+        description: 要发布的版本标签（如 r5.61）
         required: true
+        type: string
       replace:
-        description: "已经有这个发布版本时，用 docs/releases/ 里的说明改标题和说明，并替换同名附件"
-        type: boolean
+        description: 已经发布过的版本，重新上传并替换附件和说明
+        required: false
         default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -29,35 +24,57 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 核对发布说明和附件
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 检查版本标签和发布说明
         env:
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           case "$TAG" in
-            ''|*[!A-Za-z0-9._-]*) echo "标签只能用字母、数字、点、下划线和连字符：$TAG"; exit 1 ;;
+            *[!0-9A-Za-z._-]*|"")
+              echo "无效的版本标签：$TAG"; exit 1 ;;
           esac
-          test -f "docs/releases/$TAG.md" || { echo "缺发布说明 docs/releases/$TAG.md"; exit 1; }
-          test -f "docs/releases/$TAG.assets" || { echo "缺附件清单 docs/releases/$TAG.assets"; exit 1; }
-          mkdir -p "$RUNNER_TEMP/assets"
+          test -f "docs/releases/$TAG.md" || { echo "缺少发布说明 docs/releases/$TAG.md"; exit 1; }
+
+      - name: 生成或检出该版本的交付物
+        id: prep
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/release-$TAG"
+          mkdir -p "$out"
           : > "$RUNNER_TEMP/files.txt"
-          while IFS= read -r line; do
-            [ -z "$line" ] && continue
-            case "$line" in
-              *@*)
-                path="${line%@*}"; ref="${line##*@}"
-                case "$ref" in ''|*[!0-9a-f]*) echo "提交号只能是十六进制：$line"; exit 1 ;; esac
-                out="$RUNNER_TEMP/assets/$(basename "$path")"
-                git show "$ref:$path" > "$out" || { echo "取不到：$line"; exit 1; }
-                ;;
-              *)
-                test -f "$line" || { echo "附件不存在：$line"; exit 1; }
-                out="$line"
-                ;;
-            esac
-            sha256sum "$out"
-            printf '%s\n' "$out" >> "$RUNNER_TEMP/files.txt"
-          done < "docs/releases/$TAG.assets"
+          if [ -f "docs/releases/$TAG.assets" ]; then
+            while IFS= read -r line; do
+              case "$line" in
+                ""|"#"*) continue ;;
+              esac
+              case "$line" in
+                *@*) file="${line%%@*}"; ref="${line##*@}" ;;
+                *)   file="$line";        ref="$GITHUB_SHA" ;;
+              esac
+              test -n "$file" && test -n "$ref" || { echo "无法解析这一行：$line"; exit 1; }
+              case "$file" in
+                /*|*..*|*/*) echo "只支持仓库根目录的文件：$file"; exit 1 ;;
+              esac
+              git cat-file -e "$ref:$file" 2>/dev/null || { echo "在提交 $ref 里找不到文件：$file"; exit 1; }
+              git show "$ref:$file" > "$out/$file"
+              echo "$out/$file" >> "$RUNNER_TEMP/files.txt"
+            done < "docs/releases/$TAG.assets"
+          else
+            python -B -m unittest discover -s skills/novel-workshop/tests -v
+            python -B -m unittest discover -s skills/novel-workshop/scripts/dialogue_lint/tests -v
+            python -B -m unittest discover -s tests -p "test_*.py" -v
+            python -B tools/build_release.py --version "$TAG" --out-dir "$out"
+            for name in "novel-workshop-commercial-$TAG.zip" portable-novel-workshop.md portable-style-cards-directions.md LICENSE THIRD-PARTY-NOTICES.md SHA256SUMS.txt; do
+              test -f "$out/$name" || { echo "Missing built asset: $name"; exit 1; }
+              echo "$out/$name" >> "$RUNNER_TEMP/files.txt"
+            done
+          fi
 
       - name: 建立或更新发布版本
         env:
