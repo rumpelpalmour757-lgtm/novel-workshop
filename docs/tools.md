@@ -1,8 +1,8 @@
 # 本地工作台与检查工具
 
-[← 返回首页](../README.md) · 适用版本 `2026-12-01-r5.61`
+[← 返回首页](../README.md) · 适用版本 `2026-12-03-r5.62`
 
-这些都是可选的。只在聊天里写作用不到它们；除维护用的 `darwin_eval.py`（在 `skills/darwin-novel-workshop/scripts/`）外，都在完整包的 `skills/novel-workshop/` 里；便携单文件里没有可运行的脚本。完整命令见包内 `USAGE.md` 第五节和 `skills/novel-workshop/references/local-workbench.md`。
+这些都是可选的。只在聊天里写作用不到它们；除维护用的 `darwin_eval.py`（在 `skills/darwin-novel-workshop/scripts/`）外，都在完整包的 `skills/novel-workshop/` 里；便携单文件里没有可运行的脚本。完整命令见 `skills/novel-workshop/references/local-workbench.md`（r5.60 及以前的包内 `USAGE.md` 第五节也写过，r5.61 起包里不带那一页）。
 
 这一页讲的是工作台和脚本做什么：脚本只核对程序能核对的东西，不评价文笔。工坊整体是让 AI 照着做的方法，不是效果保证。用工坊写、改的稿子，只和不用工坊的 AI 写、改的稿子比过一次（r5.46，规模小，执行和评审都是同一类模型）：改 AI 腔重的稿子，排第一的都是不用工坊的；从头起草，工坊多数在前。之后没有再比过。对白是不是更像人、更有感情，没有验证；好不好由你读了定。
 
@@ -142,7 +142,7 @@ python3 scripts/dialogue_lint/run_lint.py scan 正文/第05章.txt --config 本�
 
 风格卡那五条里，`load` 默认只印方向，加 `--examples` 才印例子，`review` 是 r5.60 新加的。后四条属于默认不开的四个模块；事件文件怎么写、实际跑出来是什么样，见[四个可选模块](modules.md)。`--task` 写案例里存的任务名（r5.60 起包里的示例写 `chapter_revision`；四个可选模块一页的演示是早先按 `dialogue_revision` 存的，那一页的命令照旧写那个名字）。
 
-整包测试在交付包目录运行 `python tests/run_tests.py`。r5.60 一共 2,118 项，照包内 `VERIFICATION.md` 本版一节：在 Linux、Python 3.13.17 上跳过 5 项，其余 2,113 项全部通过；在 Linux、Python 3.9.25 上跳过 81 项（多跳的是没装 Pillow 的 63 项、没装 PyYAML 的 2 项和 Crawl4AI 要 3.10 以上的 11 项），其余 2,037 项全部通过；两遍都在 Linux 上跑，原生 Windows、macOS 上没有跑。其中章节门的测试 45 项，学习循环 69 项，对白声纹的测试目录 120 项，这几组和 r5.55 到 r5.59 相同；示范记忆 19 项，项数和 r5.59 相同（案例模板的任务名改成了 `chapter_revision`，测试跟着核这一处）。r5.60 新加六个测试文件，一共 113 项：技法卡模板 20 项（`tests/test_r560_technique_card.py`），技法卡在写作流程里怎样用 18 项（`tests/test_r560_technique_pipeline.py`），风格卡 20 项（`tests/test_r560_style_cards.py`），四份记录 26 项（`tests/test_r560_records.py`），章节确认和学习循环补的那一种情形 14 项（`tests/test_r560_confirm.py`），版本号和本版说明 15 项（`tests/test_r560_package.py`）。此前各版新加的测试文件照旧在：r5.56 三个（安装器和导出器 40 项、页面说法 21 项、版本号和本版说明 7 项），r5.57 两个（页面说法和脚本行为 27 项、版本号和本版说明 10 项），r5.58 五个（点名改一处 10 项、新规则入册 11 项、转来别人的话怎么记 17 项、匿名对照材料检查 17 项、版本号和本版说明 14 项），r5.59 九个（技法库 25 项、自我纠错 42 项、学习循环的新写法 19 项、维护 48 项、裁决带 `packets` 11 项、引句只有标点 11 项、取图的规矩 61 项、自带读页 25 项、版本号和本版说明 13 项）；其中几份钉着旧说法的跟着 r5.60 改过，测试里写了为什么改。网络一律用本机的临时服务或注入的替身，Crawl4AI 一律用替身。写作台的 Node 检查（`node tests/workbench_check.mjs skills/novel-workshop`）r5.59 起是 12 项（r5.58 是 32 项）；r5.60 没有改写作台，包内 `VERIFICATION.md` 本版一节没有记这一项，这一页拿 r5.60 包的一份副本跑了一次（2026-11-26，Linux，Node.js 22.22.0），12 项全过。这一页没有重跑全套。测试检查脚本行为，比如标点定位、事实比对、审稿版本绑定、回传绑错版拒收、升级带上记录、对不上时停下、取图前先问 robots.txt，不评价文学质量；这一版的测试只说明条文在、脚本照写明的做法跑，不说明写得更好，也不说明技法卡、风格卡更好用。
+r5.61 起完整包里不带 `tests/`；r5.62 起整套回归测试放回仓库的 `tests/`，在仓库根目录运行 `python -I -B tests/run_tests.py`（说明见仓库 [`tests/README.md`](../tests/README.md)），CI 配了 Linux 和 Windows 两支（r5.62 这一套还没在 CI 上跑过，未验证）。下面是 r5.60 包里的情况：整包测试在交付包目录运行 `python tests/run_tests.py`。r5.60 一共 2,118 项，照包内 `VERIFICATION.md` 本版一节：在 Linux、Python 3.13.17 上跳过 5 项，其余 2,113 项全部通过；在 Linux、Python 3.9.25 上跳过 81 项（多跳的是没装 Pillow 的 63 项、没装 PyYAML 的 2 项和 Crawl4AI 要 3.10 以上的 11 项），其余 2,037 项全部通过；两遍都在 Linux 上跑，原生 Windows、macOS 上没有跑。其中章节门的测试 45 项，学习循环 69 项，对白声纹的测试目录 120 项，这几组和 r5.55 到 r5.59 相同；示范记忆 19 项，项数和 r5.59 相同（案例模板的任务名改成了 `chapter_revision`，测试跟着核这一处）。r5.60 新加六个测试文件，一共 113 项：技法卡模板 20 项（`tests/test_r560_technique_card.py`），技法卡在写作流程里怎样用 18 项（`tests/test_r560_technique_pipeline.py`），风格卡 20 项（`tests/test_r560_style_cards.py`），四份记录 26 项（`tests/test_r560_records.py`），章节确认和学习循环补的那一种情形 14 项（`tests/test_r560_confirm.py`），版本号和本版说明 15 项（`tests/test_r560_package.py`）。此前各版新加的测试文件照旧在：r5.56 三个（安装器和导出器 40 项、页面说法 21 项、版本号和本版说明 7 项），r5.57 两个（页面说法和脚本行为 27 项、版本号和本版说明 10 项），r5.58 五个（点名改一处 10 项、新规则入册 11 项、转来别人的话怎么记 17 项、匿名对照材料检查 17 项、版本号和本版说明 14 项），r5.59 九个（技法库 25 项、自我纠错 42 项、学习循环的新写法 19 项、维护 48 项、裁决带 `packets` 11 项、引句只有标点 11 项、取图的规矩 61 项、自带读页 25 项、版本号和本版说明 13 项）；其中几份钉着旧说法的跟着 r5.60 改过，测试里写了为什么改。网络一律用本机的临时服务或注入的替身，Crawl4AI 一律用替身。写作台的 Node 检查（`node tests/workbench_check.mjs skills/novel-workshop`）r5.59 起是 12 项（r5.58 是 32 项）；r5.60 没有改写作台，包内 `VERIFICATION.md` 本版一节没有记这一项，这一页拿 r5.60 包的一份副本跑了一次（2026-11-26，Linux，Node.js 22.22.0），12 项全过。这一页没有重跑全套。测试检查脚本行为，比如标点定位、事实比对、审稿版本绑定、回传绑错版拒收、升级带上记录、对不上时停下、取图前先问 robots.txt，不评价文学质量；这一版的测试只说明条文在、脚本照写明的做法跑，不说明写得更好，也不说明技法卡、风格卡更好用。
 
 ## 可选视觉链路
 
@@ -162,8 +162,9 @@ python3 scripts/dialogue_lint/run_lint.py scan 正文/第05章.txt --config 本�
 
 - 检查脚本和安装脚本要 Python 3.9 或更新版本；工作台要 Node.js 18 或更新版本；Crawl4AI 要 Python 3.10 以上，找图链路的自带读页不受这个限制（r5.59）。
 - Windows 上命令写 `python` 或 `py`。交付门、标点、文字检查、台词分栏、灵感库、视觉素材、事实比对、批量清单、冲突登记表、风格卡这几个脚本按设计可以在 Windows 上运行，输出都是 UTF-8。
-- `project_state.py` 使用 POSIX 文件锁，只支持 Linux、macOS 等系统，原生 Windows 不支持；依赖它的三章演练在 Windows 上会说明原因后退出。
-- 四个模块的脚本只用 Python 标准库。`learning_loop.py`（读和写）和 `chapter_gate.py status` 用的是和 `project_state.py` 同一种文件锁，原生 Windows 同样不支持；每次读写会在记录旁边留一个 `.记录文件名.lock` 的空文件。`demonstration_memory.py` 和 `dialogue_lint/run_lint.py` 不用文件锁，按写法不挑系统。四个模块都没有在 Windows 上跑过。
+- 哪些系统上跑过（r5.62 照 CI 实际写）：CI（`.github/workflows/ci.yml`）只在 GitHub 托管的 `ubuntu-latest` 和 `windows-latest` 两种运行器上跑，Python 3.12；r5.62 起 CI 配的是整套回归测试 `tests/run_tests.py`，外加拿它查刚构建的包。r5.62 这一套在 CI 上还没有跑过（分支没推送，Linux、Windows 两支都没有结果），未验证；托管 `windows-latest` 上跑通过的只有 r5.61 的 268 项。macOS 不在 CI 里，没有跑过；Windows 桌面真机（包括 Windows 11）没有跑过，未验证。本机开发和发布前的全量测试只在 Linux 上跑。
+- r5.61 起 `project_state.py`、`learning_loop.py` 从 `_platform_io.py` 取加锁和原子写（POSIX 用 `fcntl`，Windows 用 `msvcrt`），`workflow_guard.py` 自带同样的两条分支，`chapter_gate.py status` 经 `learning_loop.py` 读写；`nw_cli.py` 只调用别的脚本，不加锁。r5.60 及以前这几个脚本在原生 Windows 上会报不支持后退出。Windows 一支在 Linux 上的模拟里测过，r5.61 的 268 项在 CI 的 Windows 运行器上跑通过，r5.62 的整套在 Windows 上没有跑过；真机未验证，macOS 未验证。
+- 四个模块的脚本只用 Python 标准库。`learning_loop.py` 每次读写会在记录旁边留一个 `.记录文件名.lock` 的空文件。`demonstration_memory.py` 和 `dialogue_lint/run_lint.py` 不用文件锁，按写法不挑系统。
 - r5.55 起，`chapter_gate.py status` 和 `dialogue_lint/run_lint.py` 加 Python 隔离模式（`python3 -I`）也能启动（r5.54-merged 下会报 `ModuleNotFoundError`）；按普通写法 `python3 scripts/…` 运行也行。包里写明 `chapter_gate.py`、`learning_loop.py` 照普通写法跑也不在技能目录里留 `__pycache__`；`run_lint.py` 的代码里也设了不写缓存。
 - `dialogue_lint/` 这一组：r5.54-merged 在 Python 3.9 上一导入就报错，r5.55 修了；包内验证记录写着这一组的测试在 Python 3.9.25 上也过。这一页没有在 3.9 上重跑。
 - 一组 Windows 上的测试问题在 r5.25 修过，只在 Linux 上模拟 Windows 的换行和缺少 fcntl 重跑过，还没有在 Windows 上重跑。遇到问题，保留命令和完整输出，到仓库的 [Issues](https://github.com/rumpelpalmour757-lgtm/novel-workshop/issues) 提；包内说明里请你“发给维护者”的地方，也发到那里。

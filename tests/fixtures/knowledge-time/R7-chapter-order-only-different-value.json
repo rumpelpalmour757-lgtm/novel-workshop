@@ -1,0 +1,63 @@
+{
+ "group": "跨章倒叙",
+ "note": "审查发现：只知道章节先后，第2章写甲已得知，第3章写那天早上还不知道。可能是倒叙，不判冲突，待核。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "甲拆开信，这才知道铜匣被取走了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "那天早上，甲还不知道铜匣的事。\n"
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "text_statement",
+   "quote": "那天早上，甲还不知道铜匣的事"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-03-01": "KNOWLEDGE_PENDING"
+  }
+ }
+}

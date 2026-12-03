@@ -1,0 +1,66 @@
+{
+ "group": "读者先知",
+ "note": "提取错误：把叙述者告诉读者的一句记成了 known_by.甲。程序看不出来，两版都判一致——这一类取决于提取。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "没有人看见，天亮前铜匣就被人从后柜取走了。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "甲在码头等了一夜船。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "那天早上九点，甲站在当铺门口，没有进去。\n他早就知道铜匣被人取走了，进去也没用。\n"
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章 叙述（误记）",
+   "time": "06:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他早就知道铜匣被人取走了",
+   "time": "09:00"
+  }
+ ],
+ "expect": {
+  "status": "CONSISTENT",
+  "claims": {
+   "C-03-01": "CONSISTENT"
+  },
+  "limitation": true
+ }
+}

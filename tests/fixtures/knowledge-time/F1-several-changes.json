@@ -1,0 +1,141 @@
+{
+ "group": "多次状态变更",
+ "note": "08:00不知道，10:00得知被取走，14:00得知被送回；第4章倒叙到几个时刻。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  },
+  "event:returned": {
+   "name": "铜匣被送回",
+   "aliases": [
+    "送回"
+   ],
+   "kind": "event"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "八点，甲还不知道铜匣的事。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "十点整，邮差把一封信交到甲手里。\n他拆开一看，这才知道铜匣已经被人取走了。\n"
+  },
+  "3": {
+   "status": "accepted",
+   "text": "两点，掌柜告诉甲：铜匣被人送回来了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 4,
+  "text": "九点半，甲还什么都不知道。\n九点半，他已经知道铜匣被取走了。\n十点半，他知道铜匣被取走了。\n中午，他已经知道铜匣被送回来了。\n傍晚，他知道铜匣被送回来了。\n"
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "time": "08:00",
+   "persist": true
+  },
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "10:00",
+   "change": true,
+   "persist": true
+  },
+  {
+   "id": "F-03-01",
+   "entity": "event:returned",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 3,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第03章",
+   "time": "14:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-04-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "text_statement",
+   "quote": "九点半，甲还什么都不知道",
+   "time": "09:30"
+  },
+  {
+   "id": "C-04-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "九点半，他已经知道铜匣被取走了",
+   "time": "09:30"
+  },
+  {
+   "id": "C-04-03",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "十点半，他知道铜匣被取走了",
+   "time": "10:30"
+  },
+  {
+   "id": "C-04-04",
+   "entity": "event:returned",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "中午，他已经知道铜匣被送回来了",
+   "time": "12:00"
+  },
+  {
+   "id": "C-04-05",
+   "entity": "event:returned",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "傍晚，他知道铜匣被送回来了",
+   "time": "18:00"
+  }
+ ],
+ "expect": {
+  "status": "CONFLICTS",
+  "claims": {
+   "C-04-01": "CONSISTENT",
+   "C-04-02": "CONFLICT",
+   "C-04-03": "CONSISTENT",
+   "C-04-04": "TIME_CONFLICT",
+   "C-04-05": "CONSISTENT"
+  }
+ }
+}

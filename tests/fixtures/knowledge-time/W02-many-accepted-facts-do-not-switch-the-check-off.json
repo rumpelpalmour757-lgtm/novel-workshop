@@ -1,0 +1,287 @@
+{
+ "group": "多次状态变更",
+ "note": "第四轮审查：同 V10 的情形放进一部长书：第1—12章（D1—D12）各有一条没写时刻的“还不知道”，第13章 D13 08:00 得知；本章重讲得知那一刻、写了没写时间的“忘了”、D13 10:00 写知道。事实多了也不能跳过按故事时间的最后一步，10:00那条待核。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "第1天，甲还不知道铜匣的事。\n",
+   "story_time": "D1"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "第2天，甲还不知道铜匣的事。\n",
+   "story_time": "D2"
+  },
+  "3": {
+   "status": "accepted",
+   "text": "第3天，甲还不知道铜匣的事。\n",
+   "story_time": "D3"
+  },
+  "4": {
+   "status": "accepted",
+   "text": "第4天，甲还不知道铜匣的事。\n",
+   "story_time": "D4"
+  },
+  "5": {
+   "status": "accepted",
+   "text": "第5天，甲还不知道铜匣的事。\n",
+   "story_time": "D5"
+  },
+  "6": {
+   "status": "accepted",
+   "text": "第6天，甲还不知道铜匣的事。\n",
+   "story_time": "D6"
+  },
+  "7": {
+   "status": "accepted",
+   "text": "第7天，甲还不知道铜匣的事。\n",
+   "story_time": "D7"
+  },
+  "8": {
+   "status": "accepted",
+   "text": "第8天，甲还不知道铜匣的事。\n",
+   "story_time": "D8"
+  },
+  "9": {
+   "status": "accepted",
+   "text": "第9天，甲还不知道铜匣的事。\n",
+   "story_time": "D9"
+  },
+  "10": {
+   "status": "accepted",
+   "text": "第10天，甲还不知道铜匣的事。\n",
+   "story_time": "D10"
+  },
+  "11": {
+   "status": "accepted",
+   "text": "第11天，甲还不知道铜匣的事。\n",
+   "story_time": "D11"
+  },
+  "12": {
+   "status": "accepted",
+   "text": "第12天，甲还不知道铜匣的事。\n",
+   "story_time": "D12"
+  },
+  "13": {
+   "status": "accepted",
+   "text": "第十三天八点，甲这才知道铜匣被人取走了。\n",
+   "story_time": "D13"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第02章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 3,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第03章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-04-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 4,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第04章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-05-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 5,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第05章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-06-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 6,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第06章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-07-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 7,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第07章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-08-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 8,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第08章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-09-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 9,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第09章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-10-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 10,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第10章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-11-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 11,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第11章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-12-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 12,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第12章",
+   "change": false,
+   "persist": true
+  },
+  {
+   "id": "F-13-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 13,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第13章",
+   "change": true,
+   "time": "D13 08:00",
+   "persist": true
+  }
+ ],
+ "candidate": {
+  "chapter": 14,
+  "text": "第十三天八点，甲这才知道铜匣被人取走了。\n他喝了那碗药，把铜匣的事忘得一干二净。\n十点，他知道铜匣被人取走了。\n"
+ },
+ "claims": [
+  {
+   "id": "C-14-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "甲这才知道铜匣被人取走了",
+   "time": "D13 08:00",
+   "change": true
+  },
+  {
+   "id": "C-14-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "witnessed_action",
+   "quote": "把铜匣的事忘得一干二净",
+   "change": true
+  },
+  {
+   "id": "C-14-03",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他知道铜匣被人取走了",
+   "time": "D13 10:00"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-14-01": "CONSISTENT",
+   "C-14-03": "KNOWLEDGE_PENDING"
+  }
+ }
+}

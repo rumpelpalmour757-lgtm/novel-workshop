@@ -1,0 +1,63 @@
+{
+ "group": "跨章倒叙",
+ "note": "第三轮审查：已采纳 D1 09:00 写知道（不是变化）；本场也在 D1 09:00：一致，原因写“同一时刻”，不写“之前”。",
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "九点，甲站在当铺门口，他知道铜匣被人取走了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 2,
+  "text": "九点，甲在当铺门口站着。\n他知道铜匣被人取走了。\n"
+ },
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "time": "D1 09:00"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他知道铜匣被人取走了",
+   "time": "D1 09:00"
+  }
+ ],
+ "expect": {
+  "status": "CONSISTENT",
+  "claims": {
+   "C-02-01": "CONSISTENT"
+  },
+  "reason": {
+   "C-02-01": "同一时刻"
+  }
+ }
+}

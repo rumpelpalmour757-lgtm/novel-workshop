@@ -1,0 +1,90 @@
+{
+ "group": "同章先后",
+ "note": "第三轮审查：本章 story_time D3，得知只写09:00（第几天不明），10:00写知道，前文D2 20:00还不知道：待核。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  },
+  "person:yi": {
+   "name": "乙",
+   "aliases": [
+    "乙"
+   ],
+   "kind": "person"
+  },
+  "event:other": {
+   "name": "钥匙丢了",
+   "aliases": [
+    "钥匙"
+   ],
+   "kind": "event"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "第二天晚上八点，甲还不知道铜匣的事。\n"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第02章",
+   "time": "D2 20:00"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "甲这才知道铜匣已经被人取走了",
+   "time": "09:00",
+   "change": true
+  },
+  {
+   "id": "C-03-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他知道铜匣已经不在了",
+   "time": "D3 10:00"
+  }
+ ],
+ "candidate": {
+  "chapter": 3,
+  "text": "九点，伙计跑来，甲这才知道铜匣已经被人取走了。\n十点，他知道铜匣已经不在了，没再去当铺。\n"
+ },
+ "story_time": "D3",
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-03-01": "CHANGE_PROPOSED",
+   "C-03-02": "KNOWLEDGE_PENDING"
+  }
+ }
+}

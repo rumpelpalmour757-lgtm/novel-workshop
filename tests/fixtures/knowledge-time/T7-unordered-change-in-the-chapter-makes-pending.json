@@ -1,0 +1,75 @@
+{
+ "group": "同章先后",
+ "note": "第二轮审查：前文D1 07:00不知道；本章写了得知（change，没写时刻），又写D1 09:00还不知道。得知和09:00谁先谁后排不出，09:00那场待核，不判一致。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "第一天七点，甲还不知道铜匣的事。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "伙计跑来，甲这才知道铜匣被取走了。\n第一天九点，甲还不知道铜匣的事。\n"
+ },
+ "story_time": "D1",
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第02章",
+   "time": "D1 07:00"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "甲这才知道铜匣被取走了",
+   "change": true
+  },
+  {
+   "id": "C-03-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "text_statement",
+   "quote": "第一天九点，甲还不知道铜匣的事",
+   "time": "D1 09:00"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-03-01": "CHANGE_PROPOSED",
+   "C-03-02": "KNOWLEDGE_PENDING"
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "group": "跨章倒叙",
+ "note": "局限（提取）：作者报的第一种情况，只是本章写了章级 story_time 11:00—12:00（主线），倒叙到九点的一场没写自己的 time，就按章级时间算成11:00以后，判一致（r5.50 也判一致）。程序看不出这一场是倒叙：有倒叙的章，倒叙那一场必须写自己的 time，或者这一章不写章级 story_time。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "十点整，邮差把一封信交到甲手里。\n他拆开一看，这才知道铜匣已经被人取走了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "十一点，甲回到家里，坐下喝茶。\n他想起那天早上九点，自己站在当铺门口，没有进去。\n他早就知道铜匣被人取走了，进去也没用。\n"
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "10:00",
+   "change": true,
+   "persist": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他早就知道铜匣被人取走了"
+  }
+ ],
+ "expect": {
+  "status": "CONSISTENT",
+  "claims": {
+   "C-03-01": "CONSISTENT"
+  },
+  "limitation": true
+ },
+ "story_time": {
+  "from": "11:00",
+  "to": "12:00"
+ }
+}

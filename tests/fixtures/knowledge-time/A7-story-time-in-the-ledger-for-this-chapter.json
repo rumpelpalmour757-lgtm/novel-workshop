@@ -1,0 +1,69 @@
+{
+ "group": "跨章倒叙",
+ "note": "同A5，但本章的 story_time 写在账本的章节项里（claims 顶层没写）：一样能排先后。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "story_time": "D1",
+   "text": "伙计跑来告诉甲：铜匣被人取走了。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "甲在码头等了一夜船。\n"
+  },
+  "3": {
+   "status": "candidate",
+   "story_time": "D2",
+   "text": "第二天，甲站在当铺门口，没有进去。\n他早就知道铜匣被人取走了，进去也没用。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "第二天，甲站在当铺门口，没有进去。\n他早就知道铜匣被人取走了，进去也没用。\n"
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第01章",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他早就知道铜匣被人取走了"
+  }
+ ],
+ "expect": {
+  "status": "CONSISTENT",
+  "claims": {
+   "C-03-01": "CONSISTENT"
+  }
+ }
+}

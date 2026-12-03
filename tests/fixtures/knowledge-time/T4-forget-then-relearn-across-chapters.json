@@ -1,0 +1,89 @@
+{
+ "group": "多次状态变更",
+ "note": "第二轮审查：07:00不知道；第2章09:30忘了（change false）、10:00又得知（change true）；本章写09:00得知（change）。09:30的“忘了”说明那以前知道，和本章不冲突，待作者采纳。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "七点，甲还不知道铜匣的事。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "九点半，甲喝了那碗药，把铜匣的事忘了。\n十点，他读到那封信，又知道了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "回到九点，伙计告诉甲铜匣被取走了，甲这才知道。\n"
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "time": "07:00"
+  },
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "09:30",
+   "change": true
+  },
+  {
+   "id": "F-02-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "10:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "伙计告诉甲铜匣被取走了，甲这才知道",
+   "time": "09:00",
+   "change": true
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-03-01": "CHANGE_PROPOSED"
+  }
+ }
+}

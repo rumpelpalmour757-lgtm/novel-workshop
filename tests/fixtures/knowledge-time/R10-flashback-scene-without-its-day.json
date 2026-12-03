@@ -1,0 +1,66 @@
+{
+ "group": "跨章倒叙",
+ "note": "审查发现：第3章整章是第二天（story_time D2），其中一场倒回第一天九点，主张只写了 09:00。不能把它当成第二天九点判一致；第几天不明，待核。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "第一天十点整，甲拆开信，这才知道铜匣被取走了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "第二天，甲又去了当铺。\n他想起前一天早上九点，自己早就知道铜匣被取走了。\n"
+ },
+ "story_time": "D2",
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "time": "D1 10:00",
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "change": true,
+   "source": "第02章"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "自己早就知道铜匣被取走了",
+   "time": "09:00"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-03-01": "KNOWLEDGE_PENDING"
+  }
+ }
+}

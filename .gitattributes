@@ -1,0 +1,12 @@
+# r5.62: text files are checked out with LF on every platform, so a Windows checkout has the same bytes as the
+# release ZIP (the delivery gate binds five scripts by sha256, and the regression tests pin file hashes).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
+# r5.62 review: r5.60 shipped the Windows launchers and two files of the optional typesafe-ai skill with CRLF; r5.61's
+# "eol=lf for everything" changed their bytes. They are checked out (and packed) with CRLF again, as in r5.60.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+optional/typesafe-ai/LICENSE text eol=crlf
+optional/typesafe-ai/SKILL.md text eol=crlf

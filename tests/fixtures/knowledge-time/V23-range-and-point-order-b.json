@@ -1,0 +1,81 @@
+{
+ "group": "多次状态变更",
+ "note": "第三轮审查：同V22，账本里两条事实的顺序反过来。",
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "这一上午甲得知铜匣被取走了；十一点，邮差把信交到他手里，他这才知道。\n",
+   "story_time": {
+    "from": "D1 08:00",
+    "to": "D1 11:00"
+   }
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "十一点，邮差把信交到甲手里，甲这才知道铜匣被人取走了。\n"
+ },
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "D1 11:00",
+   "change": true
+  },
+  {
+   "id": "F-02-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "甲这才知道铜匣被人取走了",
+   "time": "D1 11:00",
+   "change": true
+  }
+ ],
+ "expect": {
+  "status": "CONSISTENT",
+  "claims": {
+   "C-03-01": "CONSISTENT"
+  }
+ }
+}

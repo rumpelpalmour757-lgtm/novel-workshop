@@ -1,0 +1,91 @@
+{
+ "group": "多次状态变更",
+ "note": "第二轮审查：10:00信刚递到手里还不知道（第3章，已采纳的倒叙），10:00拆信得知（第2章，change）。同一分钟里写了变化的那条在后；11:00知道，一致，账本不报问题。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "七点，甲还不知道铜匣的事。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "十点整，甲拆开信，这才知道铜匣被取走了。\n"
+  },
+  "3": {
+   "status": "accepted",
+   "text": "十点整，信刚递到甲手里，还没拆开，甲还不知道。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 4,
+  "text": "十一点，甲知道铜匣被取走了。\n"
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "time": "07:00"
+  },
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "10:00",
+   "change": true
+  },
+  {
+   "id": "F-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 3,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第03章",
+   "time": "10:00"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-04-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "甲知道铜匣被取走了",
+   "time": "11:00"
+  }
+ ],
+ "expect": {
+  "status": "CONSISTENT",
+  "claims": {
+   "C-04-01": "CONSISTENT"
+  }
+ }
+}

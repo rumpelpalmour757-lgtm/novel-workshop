@@ -1,0 +1,73 @@
+{
+ "group": "跨章倒叙",
+ "note": "第二轮审查：第3章的已采纳旧版在账本里写了 story_time 11:00；改写成倒叙的新稿不能沿用旧版的时间。主张没写时间，只知道章节先后，待核。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "十点整，邮差把一封信交到甲手里。\n他拆开一看，这才知道铜匣已经被人取走了。\n"
+  },
+  "3": {
+   "status": "accepted",
+   "story_time": "11:00",
+   "text": "十一点，甲又去了当铺。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "那天早上九点，甲站在当铺门口，没有进去。\n他早就知道铜匣被人取走了，进去也没用。\n"
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "10:00",
+   "change": true,
+   "persist": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他早就知道铜匣被人取走了"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-03-01": "KNOWLEDGE_PENDING"
+  },
+  "reason": {
+   "C-03-01": "属于另一版稿子"
+  }
+ }
+}

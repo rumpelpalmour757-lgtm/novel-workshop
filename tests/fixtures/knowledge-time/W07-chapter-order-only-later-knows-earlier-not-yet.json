@@ -1,0 +1,63 @@
+{
+ "group": "跨章倒叙",
+ "note": "第四轮审查：只知道章节先后：第2章（已采纳）写甲早就知道了（状态，没写时间），第3章写那天早上甲还不知道（没写时间）。可能是倒叙、他在中间得知，待核，不判冲突（和写了时间的V33一样）。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "甲早就知道铜匣被人取走了。\n"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第02章",
+   "change": false
+  }
+ ],
+ "candidate": {
+  "chapter": 3,
+  "text": "那天早上，甲还不知道铜匣的事。\n"
+ },
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "text_statement",
+   "quote": "甲还不知道铜匣的事"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-03-01": "KNOWLEDGE_PENDING"
+  }
+ }
+}

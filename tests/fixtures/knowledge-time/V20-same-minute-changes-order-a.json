@@ -1,0 +1,77 @@
+{
+ "group": "多次状态变更",
+ "note": "第三轮审查：已采纳 D2 09:00 同一分钟里写了忘了和得知（两条 change），先后排不出；本章 D1 10:00 写知道：待核。和V21是同一批事实换了顺序，结论必须一样。",
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "第二天九点，乙告诉甲铜匣被取走了；丙也在那时说那是谣言，甲先信了哪一个、后来信了哪一个，正文没交代。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "头一天十点，甲站在当铺门口，他知道铜匣被人取走了。\n"
+ },
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "D2 09:00",
+   "change": true
+  },
+  {
+   "id": "F-02-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "D2 09:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他知道铜匣被人取走了",
+   "time": "D1 10:00"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-03-01": "KNOWLEDGE_PENDING"
+  }
+ }
+}

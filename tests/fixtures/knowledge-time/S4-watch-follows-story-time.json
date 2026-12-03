@@ -1,0 +1,101 @@
+{
+ "group": "持续状态提示",
+ "note": "第二轮审查：知情链 07:00 不知道→10:00 得知→第3章已采纳的倒叙 09:00 不知道，都标 persist。第4章写在11:00、提到铜匣却没有知情主张：持续状态提示要按故事时间显示 10:00 得知那一条，不显示章节最后的那一条。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "七点，甲还不知道铜匣的事。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "十点整，甲拆开信，这才知道铜匣被取走了。\n"
+  },
+  "3": {
+   "status": "accepted",
+   "text": "倒回那天早上九点，甲还不知道铜匣的事。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 4,
+  "text": "十一点，甲站在当铺门口，看着那只空了的铜匣架子。\n"
+ },
+ "story_time": "11:00",
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "time": "07:00",
+   "persist": true
+  },
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "10:00",
+   "change": true,
+   "persist": true
+  },
+  {
+   "id": "F-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 3,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第03章",
+   "time": "09:00",
+   "persist": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-04-01",
+   "entity": "person:jia",
+   "attribute": "position",
+   "value": "当铺门口",
+   "basis": "witnessed_action",
+   "quote": "甲站在当铺门口",
+   "time": "11:00"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-04-01": "NO_BASELINE"
+  },
+  "watch": [
+   {
+    "id": "W-F-02-01",
+    "phrase": "true"
+   }
+  ]
+ }
+}

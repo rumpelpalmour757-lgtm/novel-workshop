@@ -4,22 +4,32 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 要发布的版本标签（如 r5.61）
+        description: 要发布的版本标签（如 r5.62）。已经发布过的版本不覆盖：修补请换一个新版本号
         required: true
         type: string
-      replace:
-        description: 已经发布过的版本，重新上传并替换附件和说明
-        required: false
-        default: false
-        type: boolean
 
+# r5.62: no "replace" input any more. A published version is never rebuilt or re-uploaded (r5.61's replace=true rebuilt
+# from whatever commit was dispatched and clobbered the assets without moving the tag). Releases are dispatched from
+# main only, and only for a commit whose CI workflow (ci.yml) run finished with success.
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
     steps:
+      - name: 只从 main 发布，且该提交的 CI 已通过
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          test "$REF" = "refs/heads/main" || { echo "只允许从 main 派发发布：$REF"; exit 1; }
+          ok="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.total_count')"
+          test "${ok:-0}" -ge 1 || { echo "提交 $GITHUB_SHA 没有成功的 CI（ci.yml）运行，不发布"; exit 1; }
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -28,8 +38,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 检查版本标签和发布说明
+      - name: 检查版本标签、发布说明，已发布的版本不覆盖
         env:
+          GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
@@ -38,11 +49,20 @@ jobs:
               echo "无效的版本标签：$TAG"; exit 1 ;;
           esac
           test -f "docs/releases/$TAG.md" || { echo "缺少发布说明 docs/releases/$TAG.md"; exit 1; }
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "已经有 $TAG 这个发布版本，不覆盖。修补请用新的版本号发布"; exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            tagged="$(git rev-parse "refs/tags/$TAG^{commit}")"
+            test "$tagged" = "$GITHUB_SHA" || { echo "标签 $TAG 指向 $tagged，不是这次构建的提交 $GITHUB_SHA，不发布"; exit 1; }
+          fi
 
       - name: 生成或检出该版本的交付物
         id: prep
         env:
           TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          NW_PRIVATE_TERMS_JSON: ${{ secrets.NW_PRIVATE_TERMS_SHA256 }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/release-$TAG"
@@ -61,37 +81,41 @@ jobs:
               case "$file" in
                 /*|*..*|*/*) echo "只支持仓库根目录的文件：$file"; exit 1 ;;
               esac
+              # r5.62: the commit named after @ must be on main (an ancestor of this commit) and have a successful CI run.
+              sha="$(git rev-parse -q --verify "$ref^{commit}")" || { echo "不是一个提交：$ref"; exit 1; }
+              git merge-base --is-ancestor "$sha" "$GITHUB_SHA" || { echo "提交 $ref 不在 main 上，不发布"; exit 1; }
+              ok="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$sha&status=success&per_page=1" --jq '.total_count')"
+              test "${ok:-0}" -ge 1 || { echo "提交 $sha 没有成功的 CI（ci.yml）运行，不发布"; exit 1; }
+              ref="$sha"
               git cat-file -e "$ref:$file" 2>/dev/null || { echo "在提交 $ref 里找不到文件：$file"; exit 1; }
               git show "$ref:$file" > "$out/$file"
               echo "$out/$file" >> "$RUNNER_TEMP/files.txt"
             done < "docs/releases/$TAG.assets"
           else
-            python -B -m unittest discover -s skills/novel-workshop/tests -v
-            python -B -m unittest discover -s skills/novel-workshop/scripts/dialogue_lint/tests -v
-            python -B -m unittest discover -s tests -p "test_*.py" -v
-            python -B tools/build_release.py --version "$TAG" --out-dir "$out"
-            for name in "novel-workshop-commercial-$TAG.zip" portable-novel-workshop.md portable-style-cards-directions.md LICENSE THIRD-PARTY-NOTICES.md SHA256SUMS.txt; do
+            # r5.62: no release without the private-term list (repository secret NW_PRIVATE_TERMS_SHA256)
+            python -I -B tools/private_terms.py where
+            python -I -B tests/run_tests.py
+            python -B tools/build_release.py --version "$TAG" --out-dir "$out" --require-private-terms
+            # the package that is about to be published is checked with the whole suite as well
+            python -I -B -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$out/novel-workshop-commercial-$TAG.zip" "$RUNNER_TEMP/pkg"
+            python -I -B tests/run_tests.py --package-root "$RUNNER_TEMP/pkg"
+            for name in "novel-workshop-commercial-$TAG.zip" portable-novel-workshop.md portable-novel-workshop-full.md portable-style-cards-directions.md LICENSE THIRD-PARTY-NOTICES.md SHA256SUMS.txt; do
               test -f "$out/$name" || { echo "Missing built asset: $name"; exit 1; }
               echo "$out/$name" >> "$RUNNER_TEMP/files.txt"
             done
           fi
 
-      - name: 建立或更新发布版本
+      - name: 建立发布版本（标签指向这次构建的提交）
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-          REPLACE: ${{ inputs.replace }}
         run: |
           set -euo pipefail
           title="$(head -n 1 "docs/releases/$TAG.md" | sed 's/^#[[:space:]]*//')"
-          tail -n +2 "docs/releases/$TAG.md" > "$RUNNER_TEMP/notes.md"
+          # relative links in the notes are rewritten to this commit's files (a release page does not resolve them)
+          python -I -B tools/release_notes.py "docs/releases/$TAG.md" "https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA" > "$RUNNER_TEMP/notes.md"
           mapfile -t files < "$RUNNER_TEMP/files.txt"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            if [ "$REPLACE" != "true" ]; then
-              echo "已经有 $TAG 这个发布版本，不覆盖（要更新请把 replace 选成 true）"; exit 1
-            fi
-            gh release edit "$TAG" --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
-            gh release upload "$TAG" "${files[@]}" --clobber
-          else
-            gh release create "$TAG" "${files[@]}" --target "$GITHUB_SHA" --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+            echo "已经有 $TAG 这个发布版本，不覆盖"; exit 1
           fi
+          gh release create "$TAG" "${files[@]}" --target "$GITHUB_SHA" --title "$title" --notes-file "$RUNNER_TEMP/notes.md"

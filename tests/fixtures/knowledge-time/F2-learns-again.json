@@ -1,0 +1,66 @@
+{
+ "group": "多次状态变更",
+ "note": "第1章08:00已经得知；第3章10:00又写“这才知道”（change）：和前文冲突。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "八点，伙计跑来告诉甲：铜匣被人取走了。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "甲在码头等了一夜船。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "十点整，邮差把一封信交到甲手里。\n他拆开一看，这才知道铜匣已经被人取走了。\n"
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第01章",
+   "time": "08:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "他拆开一看，这才知道铜匣已经被人取走了",
+   "time": "10:00",
+   "change": true
+  }
+ ],
+ "expect": {
+  "status": "CONFLICTS",
+  "claims": {
+   "C-03-01": "TIME_CONFLICT"
+  }
+ }
+}

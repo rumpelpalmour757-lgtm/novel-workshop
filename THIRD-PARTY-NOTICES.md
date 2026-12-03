@@ -15,7 +15,7 @@
 
 | 组件 | 版权行 | 包里的哪些文件 | 包内的许可文件 |
 |:-----|:-------|:---------------|:---------------|
-| [Oh Story](https://github.com/zenstory-ai/oh-story-claudecode) | Copyright (c) 2025-2026 oh-story-claudecode | **取自上游**：`skills/novel-workshop/scripts/oh-story/` 下的 `inspect_existing_assets.py`、`render_relation_chart.py`、`build_chapter_index.py`（只加了一行导入路径）。**在上游文件上改编**：同目录的 `dashboard-server.mjs`，以及 `skills/novel-workshop/assets/dashboard/` 的 `index.html`、`app.js`、`styles.css`、`tokens.css`。**参考后重写**：11 篇方法参考，各篇末尾记了参照的上游文件 | `skills/novel-workshop/assets/third-party/oh-story-LICENSE.txt`、`oh-story-0.8.4-LICENSE.txt`；便携单文件里也附了全文 |
+| [Oh Story](https://github.com/zenstory-ai/oh-story-claudecode) | Copyright (c) 2025-2026 oh-story-claudecode | **取自上游**：`skills/novel-workshop/scripts/oh-story/` 下的 `inspect_existing_assets.py`、`render_relation_chart.py`、`build_chapter_index.py`（只加了一行导入路径）。**在上游文件上改编**：同目录的 `dashboard-server.mjs`，以及 `skills/novel-workshop/assets/dashboard/` 的 `index.html`、`app.js`、`styles.css`、`tokens.css`。**参考后重写**：11 篇方法参考，各篇末尾记了参照的上游文件 | `skills/novel-workshop/assets/third-party/oh-story-LICENSE.txt`、`skills/novel-workshop/assets/third-party/oh-story-0.8.4-LICENSE.txt`；便携单文件里也附了全文 |
 | [darwin-skill](https://github.com/alchaincyf/darwin-skill) | Copyright (c) 2026 alchaincyf (花叔) | `skills/darwin-novel-workshop/`：用了它候选迭代和配对比较的思路，目录里的文件是面向小说工坊重写的 | `skills/darwin-novel-workshop/LICENSE` |
 | TypeSafe AI | Copyright (c) 2026 TypeSafe AI | `optional/typesafe-ai/SKILL.md`：可选的开发技能，正文保持原样，默认不安装 | `optional/typesafe-ai/LICENSE` |
 

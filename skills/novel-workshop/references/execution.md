@@ -183,7 +183,7 @@ python3 scripts/workflow_guard.py accept run-state.json --event-id accept-1 --de
 
 `record` 把本次结果绑定到执行上下文（`workflow-context/2`）：当前规划代次、规格与冻结来源的路径和哈希、候选稿路径和哈希、可更新的 claims 路径和哈希，以及各检查脚本（本脚本、标点、文字、事实、项目状态脚本）的哈希。检查期间输入变动会拒绝记录。之后这些任一项改变，机器检查和编辑裁决都显示 STALE：改了稿、改了 claims、`replan` 进入新代次（即使正文不变）、检查工具升级，都要重新检查并审稿，不要手改旧记录让它重新变绿。候选稿始终从当前规划读取，不沿用上一轮记录的旧路径。旧版状态没有上下文绑定时按 STALE 处理。缺失候选稿或 claims 时 INPUT_READY 为 BLOCKED。
 
-状态更新使用操作系统文件锁，进程中断会释放锁；`.flock` 文件留在原处不删除。旧版 `.lock` 会阻止写入，确认旧进程结束后将旧锁归档再重试。锁不能替代跨文件事务。Linux、macOS 用 `fcntl`，Windows 用 `msvcrt`；两者都没有时报 `UNSUPPORTED_PLATFORM`，不写状态文件。`project_state.py`、`learning_loop.py` 自 r5.61 起同样通过共享平台层 `_platform_io.py` 支持 POSIX `fcntl` 与原生 Windows `msvcrt`，见 [state-storage.md](state-storage.md)。
+状态更新使用操作系统文件锁，进程中断会释放锁；`.flock` 文件留在原处不删除。旧版 `.lock` 会阻止写入，确认旧进程结束后将旧锁归档再重试。锁不能替代跨文件事务。Linux、macOS 用 `fcntl`，Windows 用 `msvcrt`；两者都没有时报 `UNSUPPORTED_PLATFORM`，不写状态文件。Windows 这一支在作者的 Windows 电脑上跑过一次：2026-10-20 作者用 r5.24 跑全部测试，“进程被杀以后锁会放开”那一项照常执行、不在失败和错误里（记录里没过的 99 项分别归在测试的写法、冲突登记表工具和当时按设计不支持 Windows 的 `project_state.py` 上）；r5.25 以后的版本还没有在 Windows 上重跑，r5.61 改过的 Windows 分支在作者的 Windows 电脑上也没有跑过，未验证。`project_state.py`、`learning_loop.py` 自 r5.61 起同样通过共享平台层 `_platform_io.py` 支持 POSIX `fcntl` 与原生 Windows `msvcrt`，见 [state-storage.md](state-storage.md)。
 
 `status` 不写入任何内容，它重新计算交付门的四项：INPUT_READY、MECHANICAL、EDITORIAL、AUTHOR（含义见 [quality-loop.md](quality-loop.md)），再从四项推算 `stage`（阶段）和 `permissions`（能不能说已审、能不能说是定本等的裁决），对应关系见 [quality-loop.md](quality-loop.md)“阶段与权限”。
 

@@ -63,7 +63,7 @@
 <!-- NOVEL_WORKSHOP_LEARNING_END -->
 ````
 
-Markdown 写入需全文 SHA256 条件检查、稳定 POSIX 文件锁和同目录原子替换；冲突时重读，不强制覆盖。读取（`status`、`context`、`show`）和写入走同一把锁，所以 Windows 原生环境没有受支持的锁时，这几个读取命令同样不能用，只有 `demonstration_memory.py` 的 `check`、`index`、`select` 可以直接读；写入使用宿主提供的受保护保存或交付待应用补丁，不降级成无锁覆盖，其余命令在 WSL、macOS 或 Linux 下运行。每次读写会在记录旁边留下一个 `.<记录文件名>.lock` 的空文件，它是锁的一部分，留着不用管，也不要删。记录成功不认证外部来源、评审独立性或文学质量。
+Markdown 写入需全文 SHA256 条件检查、操作系统文件锁和同目录原子替换；冲突时重读，不强制覆盖。锁经 `project_state.py` 的 `_platform_io.py` 加：POSIX 用 `fcntl`，原生 Windows 用 `msvcrt`（原生 Windows 这一支 r5.61 才加，没有在 Windows 真机上验证）。读取（`status`、`context`、`show`）和写入走同一把锁，所以加不上锁的环境里（比如没有这两种锁的平台，或者 r5.60 及以前的脚本放在原生 Windows 上），这几个读取命令同样不能用，只有 `demonstration_memory.py` 的 `check`、`index`、`select` 可以直接读；写入使用宿主提供的受保护保存或交付待应用补丁，不降级成无锁覆盖，其余命令换到能加锁的环境（WSL、macOS、Linux）运行。每次读写会在记录旁边留下一个 `.<记录文件名>.lock` 的空文件，它是锁的一部分，留着不用管，也不要删。记录成功不认证外部来源、评审独立性或文学质量。
 
 **稿件正文在记录里存几份。** 一轮的输入全文存在这一轮的 `input_text`，每一版稿子的全文存在 `drafts`，登记成案例时再各存一份改前和改后。`current_draft` 和事件账本 `learning_events` 只记哈希和字数，不再重复正文；一轮选中的示范按哈希冻结，改前改后只记哈希和字数，正文留在案例里；章节门各阶段展示的内容和教师回传原文同样只在章节记录里存一份。早先版本写下的记录里这些位置还留着全文，照常能读，不用迁移。学习记录和人物设定共用一个 `story-state.json` 时，`project_state.py read` 会把这些稿件一并打印出来；只看进度用 `status`，或者 `show --brief`。
 

@@ -1,0 +1,112 @@
+{
+  "schema": "summary-judgment-cases/1",
+  "note": "工坊自编的回归材料（r5.24），对应作者 2026-10-20 转来的问题记录里建议的回归案例：A（系统解锁复述、保全结果复述、第二次胜利总结要认出来）、B（专业因果、人物余惊、有铺垫的收束要留）、D（字面工具没有提示，照样要读语境）、E（读完确实没有要改的，零修改通过）。材料全是新写的，不含作者稿件。写在 r5.24 方法文字定稿之后，没有拿它回头调方法文字；但它和方法出自同一个维护者，不算独立的留出验证，也没有用它做过新旧方法的对照。答案是编辑判断，程序核对不了对错：测试只核对材料本身立得住（每处要删的复述在前文确有出处，每处要留的写了删掉以后具体少什么），以及 prose_lint.py 查不出这些复述。",
+  "chapters": {
+    "chapter-a.md": {
+      "expected": "chapter-a-revised.md",
+      "changes": 3
+    },
+    "chapter-b.md": {
+      "expected": "chapter-b.md",
+      "changes": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "A1",
+      "file": "chapter-a.md",
+      "kind": "system_unlock_restatement",
+      "decision": "delete",
+      "quote": "如今她能看的，不止这一台机器的记录了。",
+      "earlier": [
+        "【权限更新：可读取本站全部日志。】"
+      ],
+      "why": "面板刚宣布了新权限，下一句旁白换个说法再说一遍；紧接着她就用上了这项权限往前翻日志，删掉不丢东西。"
+    },
+    {
+      "id": "A2",
+      "file": "chapter-a.md",
+      "kind": "preservation_restatement",
+      "decision": "delete",
+      "quote": "外联线剪断了，日志拷了出来，对方没能再删下去一行。",
+      "earlier": [
+        "把那根标着“外联”的线剪断",
+        "屏幕上的删除停在一点五十二分",
+        "闻笛把剩下的日志全部拷进U盘"
+      ],
+      "why": "剪线、删除停住、拷走日志，上一段刚一步步演完，这句把结果再报一遍，没有新的认识或情绪。"
+    },
+    {
+      "id": "A3",
+      "file": "chapter-a.md",
+      "kind": "second_victory_summary",
+      "decision": "delete",
+      "quote": "日志保住了，删记录的人也没得手。这一夜，先乱了阵脚的是对面。",
+      "earlier": [
+        "闻笛把剩下的日志全部拷进U盘",
+        "在交接单上签了字",
+        "“这一回，是咱们先到了一步。”老葛说"
+      ],
+      "why": "结果前文演过、站长签字确认过，老葛也已经说过一次；章尾由旁白再报一遍，又替读者宣布谁乱了阵脚。删掉后章尾停在亮着的窗户和下一句上，少的只是一句宣布。"
+    },
+    {
+      "id": "B1",
+      "file": "chapter-a.md",
+      "kind": "professional_causality",
+      "decision": "keep",
+      "quote": "这门得先泄压。里外温差太大，一拉开，霜会一下子糊住镜头，咱们要的那段录像就白找了。",
+      "loss_if_deleted": "两人在门口等指针回零的那一段就没有了缘由；读者也不知道录像会毁在开门这一下，后面等待的分量跟着没了。"
+    },
+    {
+      "id": "B2",
+      "file": "chapter-a.md",
+      "kind": "lingering_fright",
+      "decision": "keep",
+      "quote": "车开出去好一段，闻笛从后视镜里看，老头还坐在条凳上，钥匙一直没撒手。",
+      "loss_if_deleted": "危险过去以后，看门老头还攥着那把没敢用的钥匙：这一夜的惊吓落在一个局外人身上，只有这一句写；删掉，他就只剩一句台词。"
+    },
+    {
+      "id": "B3",
+      "file": "chapter-a.md",
+      "kind": "set_up_ending",
+      "decision": "keep",
+      "quote": "那句“只是去看看压缩机”，今晚是圆不回来了。",
+      "loss_if_deleted": "开头她跟母亲说只是去看看压缩机、十点前回来，这一句接上它，把亮着的窗户变成她要面对的母亲；删掉，窗户只是景，开头那句话也就没有着落。",
+      "earlier": [
+        "出门前，闻笛跟母亲说只是去帮老葛看看压缩机，十点前回来。"
+      ]
+    },
+    {
+      "id": "B4",
+      "file": "chapter-a.md",
+      "kind": "character_voice",
+      "decision": "keep",
+      "quote": "“这一回，是咱们先到了一步。”老葛说着，把剪钳收回工具包。",
+      "loss_if_deleted": "这是老葛当场松下来的一句，结果第一次从人物嘴里说出来，带着他的口气；和章尾旁白那句同样的意思，作用不同。删掉，老葛这一夜就没有一句自己的话。"
+    },
+    {
+      "id": "E1",
+      "file": "chapter-b.md",
+      "kind": "callback_with_emotion",
+      "decision": "keep",
+      "quote": "想起姑妈信里那句“船晃别怕，它晃了几十年了”，手就松了一点。",
+      "loss_if_deleted": "第一次一个人过河的紧张，靠姑妈信里的一句话松下来；删掉，她抓栏杆的手就一直没有着落，姑妈这个人也只剩寄票。"
+    },
+    {
+      "id": "E2",
+      "file": "chapter-b.md",
+      "kind": "practical_explanation",
+      "decision": "keep",
+      "quote": "“水退了，靠不了大码头，”船工朝下游指了指，“得在沙洲后头那个小码头上岸，多走一里地。”",
+      "loss_if_deleted": "她为什么在小码头上岸、为什么多走一里，只有这句交代；删掉，后面的青苔石阶和天黑透就接不上。"
+    },
+    {
+      "id": "E3",
+      "file": "chapter-b.md",
+      "kind": "purposeful_small_action",
+      "decision": "keep",
+      "quote": "她蹲下来，用手指把泥抹掉，抹不干净，就算了。",
+      "loss_if_deleted": "抹泥、抹不干净就算了，是她第一次出门的小心和随后的将就；删掉，她到了岸上就没有一个自己的动作。"
+    }
+  ]
+}

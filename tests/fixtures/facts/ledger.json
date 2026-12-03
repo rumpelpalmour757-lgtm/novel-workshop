@@ -1,0 +1,205 @@
+{
+  "schema": "fact-ledger/1",
+  "note": "中性虚构测试素材：复现“记录当事实、未知当定论、新旧委托混淆、一致当同一”四类错误。",
+  "entities": {
+    "item:copper-box": {
+      "name": "铜匣",
+      "aliases": [
+        "铜匣"
+      ],
+      "kind": "item"
+    },
+    "item:tin-strip": {
+      "name": "锡封条",
+      "aliases": [
+        "锡封条",
+        "封条"
+      ],
+      "kind": "item"
+    },
+    "item:old-seal": {
+      "name": "旧印",
+      "aliases": [
+        "旧印"
+      ],
+      "kind": "item"
+    },
+    "task:escort": {
+      "name": "护送委托",
+      "aliases": [
+        "护送",
+        "药箱"
+      ],
+      "kind": "task"
+    },
+    "task:east-dock": {
+      "name": "东码头清点",
+      "aliases": [
+        "东码头"
+      ],
+      "kind": "task"
+    },
+    "person:shen-qi": {
+      "name": "沈七",
+      "aliases": [
+        "沈七"
+      ],
+      "kind": "person"
+    }
+  },
+  "chapters": {
+    "5": {
+      "status": "accepted",
+      "file": "第05章.md",
+      "sha256": "d5344e9b3de29aaa2e8e25b3cb5678bd6f645ed18f6bb5573002e048e790eb36"
+    },
+    "8": {
+      "status": "accepted",
+      "file": "第08章.md",
+      "sha256": "131dae12f296bff8e1c7dd69901d25943acebbff21608e9c6c99846612527483"
+    },
+    "9": {
+      "status": "accepted",
+      "file": "第09章.md",
+      "sha256": "939e6c812a824ccead896e54a2b8b425dea5293a70f6803db0587e72ca53cba3"
+    },
+    "10": {
+      "status": "accepted",
+      "file": "第10章.md",
+      "sha256": "dddf2d0210f1494f54e3656c943bab33ce183834bd4c5c112f6120ae21f7f33b"
+    },
+    "11": {
+      "status": "accepted",
+      "file": "第11章.md",
+      "sha256": "af365ea2576265608181ed90988ab801da382fddef778a7612984bdb6a7f68c6"
+    },
+    "12": {
+      "status": "candidate",
+      "file": "第12章.md"
+    }
+  },
+  "facts": [
+    {
+      "id": "F-05-01",
+      "entity": "task:east-dock",
+      "attribute": "status",
+      "value": "已结清",
+      "chapter": 5,
+      "layer": "accepted",
+      "basis": "text_statement",
+      "change": true,
+      "source": "第05章 L3：在单子上盖了“已结清”"
+    },
+    {
+      "id": "F-08-01",
+      "entity": "item:copper-box",
+      "attribute": "seen_at",
+      "value": "库房",
+      "time": "09:20",
+      "chapter": 8,
+      "layer": "accepted",
+      "basis": "witnessed_action",
+      "change": true,
+      "source": "第08章 L3：九点二十，铜匣已经摆在库房的条案上"
+    },
+    {
+      "id": "F-08-02",
+      "entity": "item:copper-box",
+      "attribute": "holder",
+      "value": "巡查队",
+      "chapter": 8,
+      "layer": "accepted",
+      "basis": "witnessed_action",
+      "change": true,
+      "source": "第08章 L5：巡查员当场贴了封签，把铜匣装进木箱带走了"
+    },
+    {
+      "id": "F-08-03",
+      "entity": "person:shen-qi",
+      "attribute": "reached_box",
+      "value": "否",
+      "chapter": 8,
+      "layer": "accepted",
+      "basis": "witnessed_action",
+      "change": true,
+      "source": "第08章 L4：被巡查员拦在门房，没能靠近条案"
+    },
+    {
+      "id": "F-08-04",
+      "entity": "item:copper-box",
+      "attribute": "record.signed_by",
+      "value": "沈七",
+      "time": "11:12",
+      "chapter": 8,
+      "layer": "accepted",
+      "basis": "record",
+      "change": true,
+      "source": "第08章 L6：登记簿上后来补了一行：11:12，沈七签收"
+    },
+    {
+      "id": "F-09-01",
+      "entity": "task:escort",
+      "attribute": "status",
+      "value": "待验收",
+      "chapter": 9,
+      "layer": "accepted",
+      "basis": "text_statement",
+      "change": true,
+      "source": "第09章 L3：报酬三百银角，验收后付清"
+    },
+    {
+      "id": "F-09-02",
+      "entity": "task:escort",
+      "attribute": "amount",
+      "value": 300,
+      "chapter": 9,
+      "layer": "accepted",
+      "basis": "text_statement",
+      "change": true,
+      "source": "第09章 L3：报酬三百银角"
+    },
+    {
+      "id": "F-10-01",
+      "entity": "item:tin-strip",
+      "attribute": "returned",
+      "value": "未知",
+      "chapter": 10,
+      "layer": "accepted",
+      "basis": "record_absence",
+      "change": true,
+      "source": "第10章 L3：没有找到归还记录"
+    },
+    {
+      "id": "F-11-01",
+      "entity": "item:old-seal",
+      "attribute": "mark_matches_pattern",
+      "value": "是",
+      "chapter": 11,
+      "layer": "accepted",
+      "basis": "witnessed_action",
+      "change": true,
+      "source": "第11章 L3：纸上的印痕和旧印的纹样一模一样"
+    },
+    {
+      "id": "F-11-02",
+      "entity": "item:old-seal",
+      "attribute": "used_for_mark",
+      "value": "未知",
+      "chapter": 11,
+      "layer": "accepted",
+      "basis": "text_statement",
+      "change": true,
+      "source": "第11章 L3：只比对了纹样，没有确认用的是哪枚印"
+    },
+    {
+      "id": "F-12-90",
+      "entity": "item:copper-box",
+      "attribute": "holder",
+      "value": "沈七",
+      "chapter": 12,
+      "layer": "candidate",
+      "basis": "record",
+      "source": "旧待修稿第12章：凭签收记录认定（候选层，不进入基线）"
+    }
+  ]
+}
