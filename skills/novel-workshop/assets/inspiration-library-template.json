@@ -1,0 +1,117 @@
+{
+ "schema": "inspiration-library/2",
+ "book": "（书名）",
+ "revision": 0,
+ "note": "复制到本书的项目档案，命名为 inspiration/library.json；作者给的图放在旁边的 inspiration/images/。用法见 references/inspiration-library.md（宪法 CON-012），找图的整条链路见 references/visual-materials.md。下面三条是格式示例，填库时换成本书的条目。subjects 写这张图给谁用；observation 写看过什么：original 看了原图、thumbnail 只看了缩略图、author_text 作者用文字说的、none 没看过（没看过的 seen 空着），看了图的写看的那一版图的 sha256；网页上的标题和说明写进 page_text，不当看到的东西；推荐候选时把适合借的部分写进 suggest；作者挑中以后在 take 里一条一样写借哪几样，每样写 stable（稳定的）或 scene（只用这一场），整张都用写“整张”，decision 写谁定的、哪天、原话；skip 写作者不要的，adapt 写本书怎样改；写进作者采纳的正文以后在 established 里记成了本书的事实。图和设定对不上的写进 conflicts，以设定为准。写库只走 scripts/inspiration_write.py（核修订号 revision）。网上的图只记链接、来源和授权，不成批下载；图本身只在自用版。",
+ "entries": [
+  {
+   "id": "IMG-001",
+   "kind": "place",
+   "title": "修车铺里间（作者拍的照片）",
+   "subjects": [
+    "修车铺里间"
+   ],
+   "status": "picked",
+   "source": {
+    "type": "author_file",
+    "file": "images/IMG-001.jpg",
+    "sha256": "（文件的 sha256，64 位小写）",
+    "creator": "作者",
+    "license": "作者自己的图"
+   },
+   "observation": {
+    "scope": "original",
+    "image_sha256": "（看的那一版图的 sha256，和上面 source.sha256 一样）",
+    "seen": "左边窗户进来的冷光；墙上按尺寸挂着一排扳手，最下面空了一格；地上一只沾油的千斤顶；门口铁皮檐往下滴水。",
+    "by": "工坊（宿主助手打开图片文件看的）",
+    "date": "2026-10-23"
+   },
+   "take": [
+    {
+     "part": "布局：墙上按尺寸挂一排扳手，最下面空了一格",
+     "scope": "stable",
+     "subject": "修车铺里间"
+    },
+    {
+     "part": "光：左边窗户进来的冷光",
+     "scope": "scene"
+    },
+    {
+     "part": "门口往下滴水的铁皮檐",
+     "scope": "stable"
+    }
+   ],
+   "skip": [
+    "地上的千斤顶"
+   ],
+   "adapt": "扳手换成本书铁匠铺打的样式",
+   "decision": {
+    "by": "作者",
+    "date": "2026-10-23",
+    "words": "要墙上那排扳手、窗户的光和门口的铁皮檐，千斤顶不要"
+   },
+   "established": [],
+   "use": [
+    {
+     "chapter": 7,
+     "scene": "S1"
+    }
+   ],
+   "conflicts": [
+    "照片里有电动扳手，本书这一带没有电，不写"
+   ],
+   "note": ""
+  },
+  {
+   "id": "WEB-001",
+   "kind": "prop",
+   "title": "旧式手摇报警器",
+   "subjects": [
+    "镇口的报警器"
+   ],
+   "status": "candidate",
+   "source": {
+    "type": "link",
+    "url": "https://commons.wikimedia.org/wiki/File:（文件名）",
+    "image_url": "https://upload.wikimedia.org/（图片地址）",
+    "site": "维基共享资源",
+    "creator": "（来源页写的作者）",
+    "license": "（来源页写的授权，看不到就写“未核，只作写作参考”）",
+    "retrieved": "2026-10-23",
+    "provider": "openverse"
+   },
+   "observation": {
+    "scope": "none"
+   },
+   "page_text": "（来源页的标题和图注：这是网页说的，不是看到的）",
+   "use": [],
+   "conflicts": [],
+   "note": "搜到了还没人看过的候选：看过以后写 observation，再推荐给作者"
+  },
+  {
+   "id": "Q-001",
+   "kind": "light",
+   "title": "第七章第二场：雨夜的修车铺门口",
+   "subjects": [
+    "修车铺门口"
+   ],
+   "status": "to_find",
+   "source": {
+    "type": "search",
+    "queries": [
+     "雨夜 修车铺 门口 铁皮檐",
+     "auto repair shop night rain awning"
+    ],
+    "where": "视觉素材链路（references/visual-materials.md）；对话里的图片搜索；维基共享资源"
+   },
+   "use": [
+    {
+     "chapter": 7,
+     "scene": "S2"
+    }
+   ],
+   "conflicts": [],
+   "note": "还没找到图：给作者的搜索词"
+  }
+ ]
+}

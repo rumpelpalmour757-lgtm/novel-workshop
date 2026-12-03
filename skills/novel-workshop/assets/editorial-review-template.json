@@ -1,0 +1,42 @@
+{
+  "schema": "editorial-review/2",
+  "note": "复制到作品目录后按实际审稿填写，占位文字全部替换，不能原样提交。candidate_sha256 是被审这一版候选稿字节的 SHA-256 小写值（照抄 workflow_guard.py status 输出里的 candidate_sha256，或对文件本身算；Windows 存文件时换行是 CRLF，拿内存里的文字算会对不上）。evidence 的短引从这一版逐字摘取，严格模式要三处，分别在开头、中段、结尾。machine_dispositions 对 check 列出的每个复核项各写一条。dimensions 六项都要写：status 取 met（达到）、issue（有问题）、not_reviewed（未看）、not_applicable（不适用，只限 continuity 和 revision_comparison，而且任务里确实没有前文或修订前的版本）；note 写看了什么、问题在哪或为什么没看；issue 至少附一条原文短引。expression 是逐句表达检查的记录，严格模式记 PASS 必须有：segments 按顺序首尾相接盖住全文（局部任务写 scope local，盖住授权的行和前后各一个非空行，回读时连着前后各一个自然段看衔接），每段一句说明，一段最多约 800 个非空白字符；decisions 写有定位的修改（before/after）和保留（quote），没有就留空，不为凑数编造；保留理由写删掉以后具体少了什么，“有余韵”“保留一处收束”只说了种类和数量，不是理由。scenes 是分场结论（整章写作、整章重写和整章审稿要写，CON-011）：节拍卡上每个核心博弈戏、动作危机戏一条，id 和卡上的 Scene ID 一样；polarity_shifted 写进场和出场的处境翻转了没有（没翻转就是 flat-scene，不能 PASS）；prop_embodiment_score 写 1—5，重头对手戏里道具、人物的动作和身体反应、他当场注意到和选择的东西撑不撑得起这一场，不按个数打分（低于 3 不能 PASS）；note 写从哪种处境到哪种处境、靠什么撑着。其他场（兑现、靠近、停留、探索）不写 scenes，它变了什么写进 dimensions 的 narrative_function（NWC-1.5）。工具只核对写没写全，不替任何一项补结论。整章写作和整章修改按修改的五道工序走（references/revision-passes.md）：expression 每段的 note 写清这一段过了哪几遍、改了什么；第一遍扫描的命中在 machine_dispositions 里逐处定留或改；第三遍按人物分栏读台词改了哪几句、第五遍朗读做没做、谁做的，写进工作记录；没做的写进 limits。",
+  "verdict": "替换为 PASS、NEEDS_REVISION 或 FAIL",
+  "candidate_sha256": "替换为被审候选稿字节的 SHA-256",
+  "reviewer": {"mode": "self_check", "label": "替换为实际审稿方式，例如：同一模型在本对话中自查"},
+  "checked_against": ["替换为实际读过的要求、原稿版本与位置、已确认设定"],
+  "inputs_read": ["替换为 checks.json 里冻结的来源路径，例如 original.md"],
+  "evidence": [
+    {"quote": "替换为候选稿开头逐字存在的一句", "in": "candidate"},
+    {"quote": "替换为候选稿中段逐字存在的一句", "in": "candidate"},
+    {"quote": "替换为候选稿结尾逐字存在的一句", "in": "candidate"}
+  ],
+  "issues": [],
+  "machine_dispositions": [
+    {"id": "替换为 check 结果里的复核项 id", "decision": "keep", "reason": "替换为保留的具体作用，或改用 issue"}
+  ],
+  "dimensions": [
+    {"id": "paragraphing", "status": "met", "note": "替换为：读了哪些段，分段是否跟着动作主体和视线焦点走"},
+    {"id": "dialogue_punctuation", "status": "met", "note": "替换为：对白语气、引号、停顿和一次给出的信息量；接不接对方的话，各人口气分不分得开"},
+    {"id": "scene_reconstruction", "status": "met", "note": "替换为：人物在哪、往哪去、障碍是什么、怎么做到的"},
+    {"id": "narrative_function", "status": "met", "note": "替换为：删改的文字各承担什么作用，有没有丢掉必要信息"},
+    {"id": "continuity", "status": "not_reviewed", "note": "替换为：对照了哪些前文和事实账；没读就保留 not_reviewed 并写原因"},
+    {"id": "revision_comparison", "status": "met", "note": "替换为：对照了哪一版原稿，目标问题解决没有，有没有带进新问题"}
+  ],
+  "expression": {
+    "scope": "chapter",
+    "segments": [
+      {"from": "替换为第一段开头几个字", "to": "替换为第一段结尾几个字", "note": "替换为：这一段里的重复说明、总结旁白、短句和小动作怎样判的，改了或保留了什么"},
+      {"from": "替换为下一段开头几个字", "to": "替换为下一段结尾几个字", "note": "替换为：这一段的说明，各段不能相同"}
+    ],
+    "decisions": [
+      {"decision": "change", "before": "替换为原句", "after": "替换为改后的句子，删去就写空字符串", "judgment": "替换为：这句在上下文里做了什么", "reason": "替换为：为什么改"},
+      {"decision": "keep", "quote": "替换为保留的原句", "judgment": "替换为：这句在上下文里做了什么", "reason": "替换为：删掉以后连着前后读，具体少了什么（情绪、口吻、关系或认识）"}
+    ]
+  },
+  "scenes": [
+    {"id": "替换为节拍卡上的 Scene ID，例如 S1", "polarity_shifted": true, "prop_embodiment_score": 4, "note": "替换为：开场是什么处境、收场是什么处境，哪样道具、哪几个动作或反应、人物注意到的什么撑着这一场"}
+  ],
+  "counter_evidence": "替换为排除过的其他解释，例如是否读错版本、是否把人物猜测当成事实",
+  "limits": "替换为没有覆盖的范围，例如第6章以后未读"
+}

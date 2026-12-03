@@ -1,0 +1,22 @@
+{
+  "schema": "author-feedback-log/2",
+  "note": "每条作者反馈一条记录。status 只用 open（待修）、fixed_pending_test（已修待测）、verified（已验证）、wontfix（不修，必须写 reason）。原话照录，不改写；涉及作者原文的内容只放在该作品的项目配置里。cause 是工坊拟的原因，不是作者的话：五类照 novel-workshop 的 references/quality-loop.md“单元之间的经验回流”里的复盘（没有规则管到；有规则管到、这一次没照做；照规则做了反而改坏；作者的取舍；看不出原因），前面标“拟”，作者一句话可以改，作者改了照作者的。rule_ref 写管到这一处的那一页那一节，没有规则管到、看不出原因的留空。记成“没照做”的，照 novel-workshop 的 references/skill-evaluation.md“根据结果修订并停止”改读取和查验，不另加规则（r5.59 起，schema 第 2 版加了这两项）。",
+  "entries": [
+    {
+      "id": "FB-001",
+      "date": "YYYY-MM-DD",
+      "author_words": "作者的原话",
+      "source": "消息位置或文件与行号",
+      "chapters": [],
+      "rules": ["CON-010"],
+      "problem": "问题类型，例如：治长段后改成了碎句",
+      "cause": "拟：五类之一，例如：有规则管到、这一次没照做",
+      "rule_ref": "管到这一处的那一页那一节，例如：novel-workshop/references/dialogue-craft.md“谁在说：读者认不认得出”",
+      "status": "open",
+      "reason": "",
+      "regression_case": "",
+      "tests": [],
+      "evidence": "修复后用什么核对的：测试名、对照评测、作者确认"
+    }
+  ]
+}

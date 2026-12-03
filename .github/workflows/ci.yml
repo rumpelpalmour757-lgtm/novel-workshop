@@ -1,0 +1,39 @@
+name: CI · 跨平台验证与防泄密门禁
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 设置 Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 运行核心单测（novel-workshop/tests）
+        run: python -B -m unittest discover -s skills/novel-workshop/tests -v
+
+      - name: 运行对白声纹单测（dialogue_lint/tests）
+        run: python -B -m unittest discover -s skills/novel-workshop/scripts/dialogue_lint/tests -v
+
+      - name: 运行公开版隐私、链接与打包门禁（tests/test_public_repo_gate.py）
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: 演练发布构建并核对无缓存残留
+        run: |
+          python -B tools/build_release.py --version ci-smoke --out-dir dist
+          python -B -c "import pathlib; bad=[str(p) for p in pathlib.Path('.').rglob('*') if '__pycache__' in p.parts or p.suffix in ('.pyc','.pyo')]; assert not bad, bad"

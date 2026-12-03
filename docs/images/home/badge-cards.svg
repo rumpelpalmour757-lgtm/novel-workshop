@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="101" height="26" viewBox="0 0 101 26" role="img" aria-label="风格卡 83 张">
+  <defs>
+    <clipPath id="r"><rect width="101" height="26" rx="6"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="53" height="26" fill="#475569"/>
+    <rect x="53" width="48" height="26" fill="#216083"/>
+  </g>
+  <rect x="0.5" y="0.5" width="100" height="25" rx="5.5" fill="none" stroke="#64748B" stroke-opacity="0.35"/>
+  <g fill="#FFFFFF" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11.5">
+    <text x="26.5" y="17.2" font-weight="500">风格卡</text>
+    <text x="77.0" y="17.2" font-weight="700">83 张</text>
+  </g>
+</svg>

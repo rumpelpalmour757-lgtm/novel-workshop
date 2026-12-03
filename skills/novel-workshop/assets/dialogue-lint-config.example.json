@@ -1,0 +1,15 @@
+{
+  "profiles": {},
+  "cold_protagonist_names": [],
+  "aliases": {},
+  "speaker_overrides": [],
+  "stress_speakers": [],
+  "suspicious_expressions": [],
+  "min_profile_quotes": 3,
+  "genre_id": null,
+  "genre_overrides": {},
+  "scene_overrides": [],
+  "system_brackets": {
+    "enabled": false
+  }
+}

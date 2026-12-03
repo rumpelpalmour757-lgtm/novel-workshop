@@ -1,0 +1,68 @@
+{
+  "schema": "fact-ledger/1",
+  "note": "复制到作品目录后只填本轮会用到的硬事实。layer：accepted 已采纳正文／author_confirmed 作者确认／candidate 候选稿／abandoned 已废弃／summary 摘要／plan 规划；只有前两层且来源有效的事实进入核对基线。accepted 事实的来源章须在 chapters 登记为 accepted 或 author_confirmed；来源章未登记、未采纳或已废弃会阻断。basis：witnessed_action 正文当场动作／text_statement 正文明确陈述／author_confirmed 作者确认／record 单据登记／record_absence 没有记录／testimony 转述／inference 推断／plan 规划／summary 摘要。单据和推断只能支撑 record. 或 belief.<人物>. 开头的属性，不能直接支撑实际状态。值写“未知”表示原文没有定论。状态变化有直接证据时用布尔值 change: true，不用字符串。persist: true 表示这个状态会一直起作用，直到正文写出它变了（伤势、窄路、积水、谁拿着东西、谁知道什么）；之后的章节一提到这个实体，check 就会列出它，要求审稿回应。下面的示例标在伤势上。“谁知道什么”标 persist 代价大：提示挂在那件事上，正文一提到它就弹，那个人物没出场也弹，标上以后再记不带 persist 的知情事实也不停；只在这个人不知情是后面几场戏成立的前提时才标（连续性模块“持续状态”）。人物知不知道某件事，记在那件事上，属性写 known_by.人物名。人物知情按故事时间核：事实可以写 time（\"09:20\"，跨天 \"D2 09:20\"）；一整章都在某段故事时间里的，在 chapters 里给这一章写 story_time（\"D2\"，或 {\"from\": \"D2 08:00\", \"to\": \"D2 12:00\"}），没写 time 的事实就按它。D 是故事里的第几天，不是第几章；倒叙的一场写它发生的那天。章级 story_time 只在整章都在那段时间里时才写，章里有倒叙的，倒叙那一场的事实写自己的 time。账本里登记的这一章是另一版稿子（哈希对不上）或已废弃的稿子时，它的 story_time 不给新稿用，新稿的时间写在 claims 里。故事跨了几天，time 本身就要写第几天（D2 09:20）：章节写了 story_time（D1）、time 却只写钟点的，程序不替它补第几天，判待核（KNOWLEDGE_PENDING）。得知的那一刻记 change: true（要有直接证据）；倒叙里更早的一场写他已经知道，账上记了得知的那一刻、或者记了那之前他还不知道（值 false，写 time），才会报冲突，否则只能判待核。只有读者知道的记 known_by.读者，人物的猜测和误信记 belief.人物.，都不算人物知道。持有、伤势、地点这类状态程序仍按章节先后比，写了 time 也不看：倒叙章里早于主线的这几样不入账，不标 change，在 chapters 里这一章加一栏 note，写一句“倒叙，早于第几章，主线状态没变”（程序不读 note）；程序不核倒叙部分，要人回前文对着读。",
+  "author_confirmation_note": "作者独立确认的事实需要 layer=author_confirmed、basis=author_confirmed，source 写明真实作者决定的出处与内容；编辑核实该决定后才可不依赖来源章状态。普通正文引用不能冒充作者确认。",
+  "entities": {
+    "item:example": {
+      "name": "示例物件",
+      "aliases": [
+        "示例物件"
+      ],
+      "kind": "item"
+    },
+    "person:example": {
+      "name": "示例人物",
+      "aliases": [
+        "示例人物"
+      ],
+      "kind": "person"
+    }
+  },
+  "chapters": {
+    "1": {
+      "status": "accepted",
+      "file": "第01章.md",
+      "sha256": "采纳时该章文件的 SHA-256",
+      "story_time": {
+        "from": "D1 07:00",
+        "to": "D1 12:00"
+      }
+    }
+  },
+  "facts": [
+    {
+      "id": "F-01-01",
+      "entity": "item:example",
+      "attribute": "holder",
+      "value": "持有人",
+      "chapter": 1,
+      "layer": "accepted",
+      "basis": "witnessed_action",
+      "change": true,
+      "source": "第01章 第12行：段首短引",
+      "depends_on": []
+    },
+    {
+      "id": "F-01-02",
+      "entity": "item:example",
+      "attribute": "known_by.某人物",
+      "value": false,
+      "chapter": 1,
+      "layer": "accepted",
+      "basis": "text_statement",
+      "source": "第01章 第20行：段首短引",
+      "time": "D1 08:00"
+    },
+    {
+      "id": "F-01-03",
+      "entity": "person:example",
+      "attribute": "injury.左手",
+      "value": "骨裂",
+      "chapter": 1,
+      "layer": "accepted",
+      "basis": "text_statement",
+      "persist": true,
+      "source": "第01章 第25行：段首短引"
+    }
+  ]
+}

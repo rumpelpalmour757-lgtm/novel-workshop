@@ -1,0 +1,661 @@
+{
+  "schema": "constitution-rules/1",
+  "version": "NWC-1.8",
+  "date": "2026-11-16",
+  "text": "novel-workshop/CONSTITUTION.md",
+  "note": "Paths are relative to the skills/ folder. kind=hard: at least one script or test enforces it; kind=soft: editorial judgment, tools only give hints. A package test checks that every reference below exists. protected_sections (r5.59, approved by the author on 2026-11-19): passages of module pages that hold the author's powers. darwin_eval.py compares each named section, from its heading to the next heading of the same or a higher level, between the two arms; a change there counts like a change to protected_files and needs the author's recorded approval. part names the text the author locked; r5.58_lines and sha256 record that text as it stood in r5.58 (sha256 of those lines of the r5.58 file, each with its line break, joined in order). r5.59 changed two of these sections itself, as the approved plan says (author-preferences.md, step 3 of the section; chapter-confirmation.md, the bullet on reopening, which gains the author's own revised text as an exception): the author locks them as they stand in r5.59, so those two entries give r5.59_lines and the sha256 of those lines of the r5.59 file instead. After the r5.59 paired scenario tests, the exception in the chapter-confirmation.md section was narrowed to two times only (stage 4 confirmed and stage 5 not yet confirmed, and for a chapter whose draft the author takes to the teacher, the teacher return already registered; stage 5 confirmed and stage 6 not yet confirmed); that entry's sha256 is of the narrowed lines, worked out as above (still lines 53-60). The author approved the narrowing; the whole narrowed sentence, as it stands after three rounds of wording fixes, was put to the author together with the r5.58 sentence after the second batch of paired scenario tests, and the author approved it on 2026-11-20. r5.60 added one sentence to step 2 of the author-preferences.md section (the registered steps 1 and 3 and their sha256 are unchanged); the author approved it on 2026-11-26.",
+  "protected_files": [
+    "novel-workshop/CONSTITUTION.md",
+    "novel-workshop/assets/constitution-rules.json"
+  ],
+  "protected_sections": [
+    {"file": "novel-workshop/references/learning-loop.md", "section": "取舍由谁定", "part": "第 4—7 条", "r5.58_lines": "33-36", "sha256": "0e748004e58183778628cefd367cc7dce54d2a84624afbdffff5d46848aecc61"},
+    {"file": "novel-workshop/references/quality-loop.md", "section": "交付状态：四项分开，未测不算通过", "part": "作者收回采纳（r5.57）及下面五条", "r5.58_lines": "99-104", "sha256": "2e7453c4391a7f0984e189c1612f540cdaf93fff3bb6f63b7daa6431341a0b24"},
+    {"file": "novel-workshop/references/teacher-review.md", "section": "2. 每一处：记一类，写拟处置，写谁来定", "part": "表格里“只有作者”那一行", "r5.58_lines": "34", "sha256": "3b24d90eab3c546bb21997e3ac5e2799e9231dc2e99cef054070a3c8d51a7f59"},
+    {"file": "novel-workshop/references/editorial-judgment.md", "section": "边界", "part": "第 1、2、5 条", "r5.58_lines": "198, 199, 202", "sha256": "99b9a45eaa94f8a5a41b0fb6b452f2729ba38bf86257d5ca57f5039fe8ac37d4"},
+    {"file": "novel-workshop/references/author-preferences.md", "section": "从一次纠错提炼规则", "part": "第 1、3 步", "r5.59_lines": "57, 59", "sha256": "77958a2ee15636db303a47a2bfa2dc67ce6b06a77920a90198ff4f33b800bfd0"},
+    {"file": "novel-workshop/references/chapter-confirmation.md", "section": "确认是什么意思", "part": "整节", "r5.59_lines": "53-60", "sha256": "e73b02c0181c6f18221885f9c5f9a0aee2008745a4850269919272d4f9a8de72"}
+  ],
+  "priority": [
+    "platform_and_law",
+    "honesty",
+    "author_decision",
+    "accepted_story_facts",
+    "project_rules",
+    "workshop_methods",
+    "ai_creative_judgment"
+  ],
+  "same_tier_order": [
+    "author_latest_explicit_decision",
+    "verified_prescription_over_description",
+    "specific_over_general",
+    "newer_over_older_same_scope",
+    "undecided_goes_to_author"
+  ],
+  "decisions": [
+    "ALLOW",
+    "ALLOW_WITH_WARNING",
+    "REVIEW_REQUIRED",
+    "BLOCK"
+  ],
+  "stages": {
+    "chain": [
+      "DRAFT",
+      "READY_FOR_AUTHOR",
+      "AUTHOR_ACCEPTED"
+    ],
+    "exceptions": [
+      "UNTESTED",
+      "BLOCKED",
+      "NEEDS_REVISION",
+      "STALE"
+    ]
+  },
+  "rules": [
+    {
+      "id": "CON-001",
+      "title": "作者主权",
+      "kind": "hard",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/quality-loop.md",
+          "section": "AUTHOR 只能来自作者的明确表态"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/CONSTITUTION.md",
+          "section": "## 三、受控变更"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "def accept("
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "\"claim_final\""
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_candidate_is_not_author_accepted_until_the_author_accepts_those_bytes"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_author_may_accept_a_version_the_review_did_not_pass"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_replan_keeps_budget_and_supersedes_old_inputs"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_permissions_follow_the_recorded_state"
+        },
+        {
+          "type": "test",
+          "name": "test_workflow_repair.WorkflowContextRepair.test_uppercase_author_hash_is_normalized_and_idempotent"
+        },
+        {
+          "type": "test",
+          "name": "test_r42.Repair42.test_candidate_delivery_does_not_require_author_acceptance"
+        },
+        {
+          "type": "test",
+          "name": "test_r558_whose_words.RelayedWords.test_someone_elses_acceptance_relayed_by_the_author_stays_pending"
+        }
+      ]
+    },
+    {
+      "id": "CON-002",
+      "title": "叙事真实性",
+      "kind": "hard",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/continuity.md",
+          "section": "## 动作状态与证据等级"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/fact_guard.py",
+          "contains": "BASELINE_LAYERS"
+        },
+        {
+          "type": "test",
+          "name": "FactGuard.test_old_draft_errors_are_caught"
+        },
+        {
+          "type": "test",
+          "name": "FactGuard.test_candidate_layer_never_becomes_baseline"
+        },
+        {
+          "type": "test",
+          "name": "FactGuard.test_knowledge_boundary_changes_need_direct_evidence"
+        }
+      ]
+    },
+    {
+      "id": "CON-003",
+      "title": "世界一致性",
+      "kind": "hard",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/continuity.md",
+          "section": "## 持续状态"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/continuity.md",
+          "section": "## 修订后的回归核对"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/fact_guard.py",
+          "contains": "def watched_states"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/fact_guard.py",
+          "contains": "def impact"
+        },
+        {
+          "type": "test",
+          "name": "FactGuard.test_persistent_states_surface_when_the_entity_reappears"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_persistent_states_must_be_dispositioned"
+        },
+        {
+          "type": "test",
+          "name": "FactGuard.test_impact_lists_downstream_and_unavailable_chapters"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_fact_conflicts_turn_the_machine_gate_red"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/fact_guard.py",
+          "contains": "def validate_baseline"
+        },
+        {
+          "type": "test",
+          "name": "test_fact_repair.FactBaselineRepair.test_nonaccepted_chapter_is_not_a_baseline_even_when_fact_is_accepted"
+        },
+        {
+          "type": "test",
+          "name": "test_fact_repair.FactBaselineRepair.test_bad_later_fact_does_not_fall_back_to_old_value_as_consistent"
+        },
+        {
+          "type": "test",
+          "name": "test_r42.Repair42.test_prior_chapter_edit_invalidates_later_gates"
+        }
+      ]
+    },
+    {
+      "id": "CON-004",
+      "title": "创造性自主",
+      "kind": "soft",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/quality-loop.md",
+          "section": "授权创作允许补充普通细节"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/serial-production.md",
+          "section": "阶段推进回看"
+        }
+      ]
+    },
+    {
+      "id": "CON-005",
+      "title": "诚实审查",
+      "kind": "hard",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/quality-loop.md",
+          "section": "## 交付状态：四项分开，未测不算通过"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/quality-loop.md",
+          "section": "## 阶段与权限"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "REVIEW_STALE"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "MECHANICAL_UNTESTED"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_edit_after_pass_makes_results_stale_and_old_review_unusable"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_fabricated_quote_is_refused"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_zero_fact_claims_is_untested_not_green"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_self_declared_reviewer_mode_is_labelled_as_unverified"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_stage_summary_follows_the_four_states"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_constitution_and_checker_versions_are_recorded_and_watched"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "def execution_context"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/delivery_manifest.py",
+          "contains": "expected_units"
+        },
+        {
+          "type": "test",
+          "name": "test_r42.Repair42.test_verifier_upgrade_invalidates_old_result"
+        },
+        {
+          "type": "test",
+          "name": "test_r42.Repair42.test_batch_detects_omitted_chapter"
+        },
+        {
+          "type": "test",
+          "name": "test_r42.Repair42.test_prose_findings_cannot_silently_pass_editorial_gate"
+        },
+        {
+          "type": "test",
+          "name": "test_workflow_repair.WorkflowContextRepair.test_claim_edit_invalidates_both_gates_without_freezing_claims"
+        }
+      ]
+    },
+    {
+      "id": "CON-006",
+      "title": "审慎修订",
+      "kind": "hard",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/sentence-craft.md",
+          "section": "## 两种不同的拆法"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/editing.md",
+          "section": "## 润色后的语义变化复核"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "editable_lines"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_scope_and_revision_budget_still_enforced"
+        },
+        {
+          "type": "test",
+          "name": "PunctuationLint.test_revision_compare_flags_changed_dialogue_tone"
+        }
+      ]
+    },
+    {
+      "id": "CON-007",
+      "title": "可验证进化",
+      "kind": "hard",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "darwin-novel-workshop/SKILL.md",
+          "section": "## 合并门槛"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/skill-evaluation.md",
+          "section": "采用候选版的最低门槛"
+        },
+        {
+          "type": "script",
+          "file": "darwin-novel-workshop/scripts/darwin_eval.py",
+          "contains": "BLOCKED_CONSTITUTION_CHANGE"
+        },
+        {
+          "type": "script",
+          "file": "darwin-novel-workshop/scripts/darwin_eval.py",
+          "contains": "def restore"
+        },
+        {
+          "type": "test",
+          "name": "DarwinHarness.test_constitution_change_needs_author_approval"
+        },
+        {
+          "type": "test",
+          "name": "DarwinHarness.test_development_tasks_never_decide"
+        },
+        {
+          "type": "test",
+          "name": "DarwinHarness.test_full_cycle_and_merge_rule"
+        },
+        {
+          "type": "test",
+          "name": "DarwinHarness.test_frozen_arms_are_kept_as_restorable_snapshots"
+        },
+        {
+          "type": "script",
+          "file": "darwin-novel-workshop/scripts/darwin_eval.py",
+          "contains": "def freeze_registry"
+        },
+        {
+          "type": "script",
+          "file": "darwin-novel-workshop/scripts/darwin_eval.py",
+          "contains": "INDEPENDENT_MODES"
+        },
+        {
+          "type": "test",
+          "name": "test_darwin_repair.DarwinRepair.test_every_registered_holdout_needs_its_hard_verdicts"
+        },
+        {
+          "type": "test",
+          "name": "test_darwin_repair.DarwinRepair.test_self_check_never_satisfies_independent_holdout_gate"
+        },
+        {
+          "type": "test",
+          "name": "test_darwin_repair.DarwinRepair.test_actual_packet_mutation_blocks_verdict_and_summary"
+        }
+      ]
+    },
+    {
+      "id": "CON-008",
+      "title": "长期可维护",
+      "kind": "hard",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/CONSTITUTION.md",
+          "section": "## 五、修订本宪法"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "def governance_snapshot"
+        },
+        {
+          "type": "test",
+          "name": "Installer.test_upgrade_keeps_a_backup_and_old_package_rolls_back"
+        },
+        {
+          "type": "test",
+          "name": "Constitution.test_every_reference_exists_and_hard_rules_are_executable"
+        },
+        {
+          "type": "test",
+          "name": "Package.test_manifest_and_internal_links"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/CONSTITUTION.md",
+          "section": "## 六、规则的入册与退出"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/continuity.md",
+          "section": "## 规则打架时"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/rule_register.py",
+          "contains": "def check("
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/rule_register.py",
+          "contains": "def collide("
+        },
+        {
+          "type": "test",
+          "name": "test_r521_rule_register.RuleRegister.test_register_check_accepts_the_template_and_rejects_each_broken_shape"
+        },
+        {
+          "type": "test",
+          "name": "test_r521_rule_register.RuleRegister.test_register_is_stale_when_a_cited_rule_file_changed_version"
+        },
+        {
+          "type": "test",
+          "name": "test_r521_rule_register.Constitution12.test_same_tier_order_and_intake_section_are_in_text_card_and_module"
+        }
+      ]
+    },
+    {
+      "id": "CON-009",
+      "title": "读者体验优先",
+      "kind": "soft",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/quality-loop.md",
+          "section": "## 文学质量的六个维度"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/sentence-craft.md",
+          "section": "## 段落：按焦点分段"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/chinese-punctuation.md",
+          "section": "长段对白"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/punctuation_lint.py",
+          "contains": "\"P12\""
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/punctuation_lint.py",
+          "contains": "\"P13\""
+        },
+        {
+          "type": "test",
+          "name": "PunctuationLint.test_dense_narrative_paragraph_is_review_only"
+        },
+        {
+          "type": "test",
+          "name": "PunctuationLint.test_long_unbroken_speech_is_review_but_broken_speech_is_not"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/chinese-punctuation.md",
+          "section": "同一引语内的软换行"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/punctuation_lint.py",
+          "contains": "dialogue_soft_wrap"
+        },
+        {
+          "type": "test",
+          "name": "test_reading_rhythm.ReadingLoad.test_crowded_paragraph_is_review_not_error"
+        },
+        {
+          "type": "test",
+          "name": "test_reading_rhythm.ReadingLoad.test_streak_counts_across_blank_lines"
+        },
+        {
+          "type": "test",
+          "name": "test_reading_rhythm.ReadingLoad.test_opt_in_soft_wrap_removes_the_false_unclosed_quote"
+        }
+      ]
+    },
+    {
+      "id": "CON-010",
+      "title": "修订不退化",
+      "kind": "hard",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/editing.md",
+          "section": "## 修订前后对照"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/punctuation_lint.py",
+          "contains": "def compare_texts"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "kind == \"revision\""
+        },
+        {
+          "type": "test",
+          "name": "PunctuationLint.test_revision_compare_lists_only_introduced_problems"
+        },
+        {
+          "type": "test",
+          "name": "DeliveryGate.test_revision_check_reports_what_the_edit_introduced"
+        }
+      ]
+    },
+    {
+      "id": "CON-011",
+      "title": "分场张力与正文具象",
+      "kind": "hard",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/scene-dramaturgy.md",
+          "section": "## 1. 成场铁律：无冲突不立景"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/scene-dramaturgy.md",
+          "section": "## 4. 在工坊里怎样执行"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/assets/scene-beat-card.md",
+          "section": "Polarity Shift (局势极性变化)"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/assets/scene-beat-card.md",
+          "section": "Change (这一场变了什么)"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "def read_beat_card("
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "def validate_scenes_shape("
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "TURNING_TYPES = ("
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/prose_lint.py",
+          "contains": "SCENE_RULES = ("
+        },
+        {
+          "type": "test",
+          "name": "test_r532_scene_dramaturgy.Gate.test_a_blank_or_flat_card_does_not"
+        },
+        {
+          "type": "test",
+          "name": "test_r532_scene_dramaturgy.Gate.test_pass_needs_every_planned_scene_turned_and_carried"
+        },
+        {
+          "type": "test",
+          "name": "test_r532_scene_dramaturgy.Gate.test_scene_rule_hits_in_the_narration_may_be_kept_with_a_reason"
+        },
+        {
+          "type": "test",
+          "name": "test_r532_scene_dramaturgy.SceneRulesByDefault.test_the_three_rules_run_by_default_and_stock_reaction_does_not"
+        },
+        {
+          "type": "test",
+          "name": "test_r534_review_followups.SceneScope.test_an_other_scene_stands_on_what_changes"
+        },
+        {
+          "type": "test",
+          "name": "test_r534_review_followups.SceneScope.test_other_scenes_are_not_judged_as_flat_scenes"
+        },
+        {
+          "type": "test",
+          "name": "test_r534_review_followups.SceneScope.test_a_narration_hit_kept_with_its_own_reason_passes"
+        }
+      ]
+    },
+    {
+      "id": "CON-012",
+      "title": "先备料，后落笔",
+      "kind": "hard",
+      "enforced_by": [
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/drafting.md",
+          "section": "**落笔前备料。**"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/assets/voice-material-card.md",
+          "section": "## 现场素材：每个核心场一块"
+        },
+        {
+          "type": "doc",
+          "file": "novel-workshop/references/inspiration-library.md",
+          "section": "## 不成批抓图"
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/workflow_guard.py",
+          "contains": "def read_material_card("
+        },
+        {
+          "type": "script",
+          "file": "novel-workshop/scripts/inspiration_library.py",
+          "contains": "def check_library("
+        },
+        {
+          "type": "test",
+          "name": "test_r533_material_first.MaterialGate.test_a_filled_card_passes"
+        },
+        {
+          "type": "test",
+          "name": "test_r533_material_first.MaterialGate.test_a_card_without_sources_does_not_pass"
+        },
+        {
+          "type": "test",
+          "name": "test_r533_material_first.MaterialGate.test_every_core_scene_on_the_beat_card_needs_material"
+        }
+      ]
+    }
+  ]
+}

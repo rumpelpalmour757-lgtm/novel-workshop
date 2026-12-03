@@ -1,0 +1,15 @@
+# 跨章状态追踪结构：长篇里要接得上的账目、伤病、衣物、称谓、伏笔与母题器物。
+# 小说项目里用 templates/状态追踪.yaml 按章填写。
+version: 17.1.2
+schema:
+  finances_deeds_and_odd_change:
+    description: 追踪带零头的精确收支、九出十三归借据/中保人陷阱、当铺鬼画符当票、ICU热敏缴费单与分拆藏匿位置。
+  body_garments_and_occupational_marks:
+    limbs_and_sanity: 追踪外伤、经脉负荷、孕晚脚肿、宿醉铜锈舌苔、握笔十年中指死茧、纤夫锁骨血槽、耳背听岔或观音土胀肚。
+    garments_and_poise: 追踪贴身衣物磨损（领口汗碱、凤冠压僵脖颈、哭丧蒲团下厚棉护膝、转手四家的磨角礼盒、前朝旧军装棉袄内衬）。
+  relationships_and_address_thermometer:
+    address_shifts: 实时追踪角色间称谓温度变化（如‘三哥 -> 沈大人 -> 姓沈的 -> 那个人’）。
+    intimacy_and_subtext: 追踪共伞倾斜度、洞房抠红蜡油、久别重逢改叫全名、送礼推拉三回合、嘴硬心软的自欺借口。
+  fair_play_clues_and_motif_prop:
+    planted_physical_flaws: 记录已展示给读者的物理破绽（墨迹新旧、袖口干浆糊、表冠无声、少算两斤秤），供后续公平破局。
+    motif_prop_three_beats: 记录全书核心母题器物的三次变奏（一立执念、二破损染血、三终局托付或归于尘土）。

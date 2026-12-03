@@ -8,10 +8,10 @@
 
 ## 当前版本
 
-- 版本号：`2026-11-26-r5.60`
-- 完整包：[novel-workshop-commercial-r5.60.zip](../novel-workshop-commercial-r5.60.zip)，3,862,927 字节，解压后 611 个文件，SHA-256 `f468c4611e1fcd65b59eab0f96e7b64daae035076673a427d91e0f273c61e83c`。解压以后还可以用包内的 `PACKAGE-MANIFEST.json` 逐个核对，它登记了其余 610 个文件各自的 SHA-256。
-- 便携单文件：[portable-novel-workshop.md](../portable-novel-workshop.md)，1,375,662 字节，和 r5.60 完整包里的同名文件相同，SHA-256 `b207205d251d35b36e3d0fea660bf7047c1b3a4f00e2a9fff49dfd8443e4eda7`。
-- 风格卡库：完整包里的 `skills/novel-workshop/assets/style-cards/cards.json`，83 张，SHA-256 `1867b0cf45bd320f834259780658839fdf911afaf886eeb711d4101211a9bd22`。r5.60 照维护者认过的清单改了 17 张卡，卡数没变；r5.59、r5.58、r5.57、r5.56、r5.55、r5.54-merged、r5.54 的卡库是另一个文件（SHA-256 `b0ef657a0962501a0f1c5d9a3be526157881bbaced1d68e54a3052b64db3beae`）。便携单文件里“内嵌内容：assets/style-cards/cards.json”一节的内容与当前卡库相同；这个校验值只能对包里的那个文件算。
+- 版本号：`2026-12-01-r5.61`（完整发布说明见 [releases/r5.61.md](releases/r5.61.md)）
+- 仓库源码直读：主目录 `skills/novel-workshop/`、`skills/darwin-novel-workshop/`、`optional/`、`install.py`；商业发行压缩包与 `SHA256SUMS.txt` 由 Release 工作流统一构建并附在 [Releases r5.61](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/tag/r5.61)。
+- 精简便携核心版（根目录直读）：[portable-novel-workshop.md](../portable-novel-workshop.md)（`chat-core` 模式，较 `r5.60` 1.31 MB 缩减约 75%，不含脚本文档与原始 JSON；需全量时运行 `export_portable.py --portable-profile full`）。
+- 风格卡纯方向便携索引（根目录直读）：[portable-style-cards-directions.md](../portable-style-cards-directions.md)（83 张卡适用场景与写法方向，不含示例与过量信号；源码位于 [cards.json](../skills/novel-workshop/assets/style-cards/cards.json)）。
 
 文件名里的 commercial（包里叫“商业交付版”）只是版本名，指对外发布、不含维护者私人材料的那一版；许可见下文[来源与许可](#来源与许可)。
 
@@ -264,26 +264,23 @@ r5.54 那一轮的验证：当时的包内测试全部通过；新旧规则在�
 
 每一版改了什么、为什么改、怎样验证的，见包内 `CHANGELOG.md` 和 `VERIFICATION.md`。
 
-## 仓库里的下载文件
+## 仓库与 Releases 下载文件
 
-从 r5.54-merged 起，每个版本也发在 [Releases](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases) 页，附完整包、便携单文件、许可文件和这一版的说明。
+自 `r5.61` 起，仓库 `main` 直接维护展开后的源码、CI 与精简便携索引；商业版完整 ZIP 与校验和文件改由 GitHub Actions 自动构建并附在 [Releases](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases) 页，避免在代码树重复堆积历史二进制压缩包（`r5.54-merged` 至 `r5.60` 的所有历史 Releases 附件仍完整可下）。
 
-| 文件 | 格式、大小（字节） | 是什么 |
+| 版本 / 文件 | 格式与说明 | 获取位置 |
 | --- | --- | --- |
-| [portable-novel-workshop.md](../portable-novel-workshop.md) | MD，1,375,662 | **当前**便携单文件（r5.60），含当前风格卡库、交付门卡、改稿卡、四个模块和编辑判断的说明，不带脚本 |
-| [novel-workshop-commercial-r5.60.zip](../novel-workshop-commercial-r5.60.zip) | ZIP，3,862,927 | **当前**完整包（r5.60），611 个文件，带 `LICENSE` 和 `THIRD-PARTY-NOTICES.md` |
-| [novel-workshop-commercial-r5.59.zip](../novel-workshop-commercial-r5.59.zip) | ZIP，3,733,119 | 旧版：r5.59 完整包，605 个文件；技法卡模板是没分三个时候读的那一版，风格卡的 `load` 默认印示例，没有 `review` 命令和固定底色卡，卡库是改 17 张卡以前的，说明页没有“用技法卡”一段和补上的那一种少见情形 |
-| [novel-workshop-commercial-r5.58.zip](../novel-workshop-commercial-r5.58.zip) | ZIP，3,630,058 | 旧版：r5.58 完整包，610 个文件；写作台还带两个 AI 侧栏，找图链路没有自带读页、取图不查 robots.txt，技法卡模板是旧的，说明页没有复盘归因、整理一次、你交回改稿的例外这几段 |
-| [novel-workshop-commercial-r5.57.zip](../novel-workshop-commercial-r5.57.zip) | ZIP，3,558,991 | 旧版：r5.57 完整包，605 个文件；宪法是 NWC-1.7，脚本只有维护扩展的 `darwin_eval.py` 和 r5.58 不同，说明页没有点名改一处、转来的话怎么记这几段 |
-| [novel-workshop-commercial-r5.56.zip](../novel-workshop-commercial-r5.56.zip) | ZIP，3,520,499 | 旧版：r5.56 完整包，603 个文件；脚本和 r5.57 相同，说明页没有保真转换、收回采纳这两段 |
-| [novel-workshop-commercial-r5.55.zip](../novel-workshop-commercial-r5.55.zip) | ZIP，3,470,575 | 旧版：r5.55 完整包，600 个文件；它的安装器升级时不带 `assets/project-packs/` |
-| [novel-workshop-commercial-r5.54-merged.zip](../novel-workshop-commercial-r5.54-merged.zip) | ZIP，3,305,465 | 旧版：r5.54-merged 完整包，588 个文件；包里的许可说明写在定许可以前 |
-| [novel-workshop-commercial-r5.54.zip](../novel-workshop-commercial-r5.54.zip) | ZIP，3,182,125 | 旧版：r5.54 完整包，560 个文件；没有四个模块的脚本 |
-| [novel-style-cards-portable-r5.45.md](../novel-style-cards-portable-r5.45.md) | MD，274,235 | 风格卡粘贴版，r5.45 时的卡片文字，比当前卡库旧 |
-| [novel-style-cards-r5.45.zip](../novel-style-cards-r5.45.zip) | ZIP，115,189 | 独立风格技能 ZIP，r5.45 时的卡片文字，比当前卡库旧 |
-| [novel-workshop-commercial-r5.45.zip](../novel-workshop-commercial-r5.45.zip) | ZIP，1,678,292 | 旧版：r5.45 完整包，202 个文件 |
-| [novel-workshop-commercial-r5.10-1.zip](../novel-workshop-commercial-r5.10-1.zip) | ZIP，717,448 | 旧版：r5.10-1 完整包 |
-| [novel-workshop-install-2026-09-23.zip](../novel-workshop-install-2026-09-23.zip) | ZIP，83,442 | 旧版：文件名标为 2026-09-23 的安装包 |
+| **当前精简核心单文件**（r5.61） | MD（`chat-core`） | [portable-novel-workshop.md](../portable-novel-workshop.md) |
+| **当前风格卡纯方向索引**（r5.61） | MD（83 张，零示例） | [portable-style-cards-directions.md](../portable-style-cards-directions.md) |
+| **r5.61**（当前版） | 完整商业 ZIP / 便携版 / `SHA256SUMS.txt` | [Releases r5.61](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/tag/r5.61) |
+| **r5.60** | ZIP，3,862,927 字节，611 个文件 | [Releases r5.60](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/tag/r5.60) |
+| **r5.59** | ZIP，3,733,119 字节，605 个文件 | [Releases r5.59](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/tag/r5.59) |
+| **r5.58** | ZIP，3,630,058 字节，610 个文件 | [Releases r5.58](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/tag/r5.58) |
+| **r5.57** | ZIP，3,558,991 字节，605 个文件 | [Releases r5.57](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/tag/r5.57) |
+| **r5.56** | ZIP，3,520,499 字节，603 个文件 | [Releases r5.56](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/tag/r5.56) |
+| **r5.55** | ZIP，3,470,575 字节，600 个文件 | [Releases r5.55](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/tag/r5.55) |
+| **r5.54-merged** | ZIP，3,305,465 字节，588 个文件 | [Releases r5.54-merged](https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/tag/r5.54-merged) |
+| 更早快照（r5.10–r5.54、r5.45 风格卡） | 停留在历史 Git 提交树 | 可按需要从 r5.60 历史提交取回 |
 
 各文件的 SHA-256：
 

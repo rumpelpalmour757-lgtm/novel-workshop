@@ -1,0 +1,48 @@
+{
+  "schema": "rule-conflicts/1",
+  "project": "《作品名》",
+  "updated": "2026-01-01",
+  "note": "一部书的冲突登记表（宪法第一节“同一层之内”、第六节“规则的入册与退出”；做法见 references/continuity.md“规则打架时”）。复制到项目档案目录，改名 rule-conflicts.json，把下面的示例换成本书的内容。sources 记每份规则文件（label 是给人看的简称，可省；现行的 in_force、被取代的 superseded、作者还没定的 pending），原文照录的文件填 sha256（<!-- 原文开始 --> 之后的文字，用 rule_register.py 的 original_sha256 算，BOM 和 CRLF 换行不影响结果；文件换了版本而登记表没重核，check 会报。r5.24 及以前按字节记的摘要，文件逐字节没变就照样认，check 把它们列在 sources.legacy，附现在的摘要，可以照抄换上）。texts 记核对用的各章版本，路径相对 --texts-root。items 每条一个冲突：kind 是 conflict（两条规则打架）、mismatch（描述和正文对不上）、collision（新叫法撞上正文里的旧用法）、stale（同一份文件前后不一致）或 exception（登记一次的例外）；sides 列两边；status 是 open（写 ask，和 meanwhile：定之前怎么办，正文照已采纳的写、新写的能避开就避开）、decided（写 decided_by 和 resolution；who 是 author 要有原话和出处，是 workshop 要写 rule_applied 1 至 4，第 5 步只能作者定）或 closed（写 resolution）。下面的例子是随手编的，不是任何作品的内容。",
+  "sources": [
+    {"id": "rules-v2", "label": "条例第二版", "title": "作者的修订条例（第二版）", "file": "rules.md", "version": "第二版", "date": "2026-01-01", "status": "in_force",
+     "note": "原文照录在 file 里；要钉住版本时加 \"sha256\": \"…\""},
+    {"id": "rules-v1", "title": "作者的修订条例（第一版）", "file": null, "version": "第一版", "date": "2025-12-20", "status": "superseded", "superseded_by": "rules-v2",
+     "note": "旧版留在维护目录，这里只记它被谁取代"},
+    {"id": "handbook", "label": "语文手册", "title": "作者的语文手册", "file": "handbook.md", "version": "第一版", "date": "2025-12-28", "status": "in_force"},
+    {"id": "project", "title": "项目档案", "file": "PROJECT.md", "version": "2026-01-01", "date": "2026-01-01", "status": "in_force"},
+    {"id": "gbt-15834", "title": "GB/T 15834—2011 标点符号用法", "file": null, "version": "2011", "date": "2011-12-30", "status": "in_force", "external": true}
+  ],
+  "texts": {
+    "ch03-v2": "chapters/ch03-v2.md"
+  },
+  "items": [
+    {
+      "id": "RC-01", "kind": "collision", "title": "条例给新物件定的叫法，正文里已经指着别的东西",
+      "sides": [
+        {"source": "rules-v2", "where": "第一节口径表", "quote": "挎在身上的那只叫“行囊”"},
+        {"text": "ch03-v2", "line": 12, "quote": "她把行囊卸在门边"}
+      ],
+      "proposal": "第三章这只是另一个人的包；要么只管新章，要么前文另起名。条例原文不改，正文不动。",
+      "status": "open", "ask": "“行囊”只管新章那只，还是第三章这只要另起名？",
+      "meanwhile": "第三章不动；新章里这只包先写“她的包”，不用“行囊”。", "since": "2026-01-01"
+    },
+    {
+      "id": "RC-02", "kind": "mismatch", "title": "条例说第二章没改过，正文这一版改过一句",
+      "sides": [
+        {"source": "rules-v2", "where": "第三节第二章", "quote": "审校通过，无改动"},
+        {"text": "ch03-v2", "line": 40, "quote": "提灯的油只够半夜"}
+      ],
+      "status": "decided", "resolution": "按“这一轮没有再改”读；正文照已采纳的版本，条例原文不改，已列给作者知道。",
+      "decided_by": {"who": "workshop", "when": "2026-01-01", "rule_applied": 2}
+    },
+    {
+      "id": "RC-03", "kind": "exception", "title": "对话里的旧叫法按对话分层留着",
+      "sides": [
+        {"source": "rules-v2", "where": "第二节", "quote": "叙述统一，对话可按人物分层"},
+        {"text": "ch03-v2", "line": 55, "quote": "“你那盏提灯呢？”"}
+      ],
+      "status": "decided", "resolution": "这一处不再报；prose_lint 的规则文件里已登记 ignore。",
+      "decided_by": {"who": "author", "when": "2026-01-01", "words": "对白里的叫法不动。", "source": "作者 2026-01-01 的批注"}
+    }
+  ]
+}
