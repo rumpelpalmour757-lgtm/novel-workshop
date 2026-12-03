@@ -1,0 +1,102 @@
+{
+ "group": "多次状态变更",
+ "note": "第四轮审查：已采纳 D1 07:00、D1 08:00 连写两次得知（第二次当重讲），D1 09:00 喝药忘了，D1 10:00 拆信这才又知道；本章 D1 09:30 写这才知道：和10:00的“这才又知道”冲突。只放宽那次重复，不连带放宽别的。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "七点，甲这才知道铜匣被人取走了。\n八点，甲又这才知道一遍。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "九点，甲喝了药，把铜匣的事忘了。\n十点，他拆开信，这才又知道铜匣被人取走了。\n"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第01章",
+   "change": true,
+   "time": "D1 07:00"
+  },
+  {
+   "id": "F-01-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第01章",
+   "change": true,
+   "time": "D1 08:00"
+  },
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "change": true,
+   "time": "D1 09:00"
+  },
+  {
+   "id": "F-02-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "change": true,
+   "time": "D1 10:00"
+  }
+ ],
+ "candidate": {
+  "chapter": 3,
+  "text": "九点半，伙计跑来告诉甲，甲这才知道铜匣被人取走了。\n"
+ },
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "甲这才知道铜匣被人取走了",
+   "time": "D1 09:30",
+   "change": true
+  }
+ ],
+ "expect": {
+  "status": "CONFLICTS",
+  "claims": {
+   "C-03-01": "TIME_CONFLICT"
+  }
+ }
+}

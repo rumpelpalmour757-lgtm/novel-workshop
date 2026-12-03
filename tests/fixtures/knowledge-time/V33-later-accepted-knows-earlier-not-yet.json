@@ -1,0 +1,66 @@
+{
+ "group": "跨章倒叙",
+ "note": "第三轮复核：第2章（已采纳）写十点甲知道铜匣被取走了，记成状态（没写 change，不是“这才知道”）；第3章倒叙到九点写他还不知道。他可能在九点到十点之间得知，账上只是没记那一刻：待核，不判冲突。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "十点，甲知道铜匣已经被人取走了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "那天早上九点，甲站在当铺门口，还不知道铜匣已经被人取走了。\n"
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第02章",
+   "time": "10:00",
+   "change": false,
+   "persist": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "text_statement",
+   "quote": "还不知道铜匣已经被人取走了",
+   "time": "09:00"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-03-01": "KNOWLEDGE_PENDING"
+  }
+ }
+}

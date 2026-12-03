@@ -1,0 +1,80 @@
+{
+ "group": "多次状态变更",
+ "note": "第三轮审查：已采纳第2章“忘了”（没写时间）、第3章 D1 10:00 又得知；本章 D1 08:00 写知道：忘记可能在08:00和10:00之间，待核。",
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "甲喝了那碗药，醒来把铜匣的事忘得一干二净。\n"
+  },
+  "3": {
+   "status": "accepted",
+   "text": "十点，邮差又把信交到甲手里，他这才又知道铜匣被人取走了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 4,
+  "text": "那天早上八点，甲站在当铺门口。\n他知道铜匣被人取走了。\n"
+ },
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "change": true
+  },
+  {
+   "id": "F-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 3,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第03章",
+   "time": "D1 10:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-04-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他知道铜匣被人取走了",
+   "time": "D1 08:00"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-04-01": "KNOWLEDGE_PENDING"
+  }
+ }
+}

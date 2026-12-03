@@ -1,0 +1,82 @@
+{
+ "group": "多次状态变更",
+ "note": "第三轮审查：已采纳 D1 08:00 得知；本章重讲08:00那一刻（一致），又写了没写时间的“忘了”，D1 10:00 写知道：忘记可能在中间，10:00那条待核；重讲的那一刻仍是一致。",
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "八点，邮差把信交到甲手里，甲这才知道铜匣被人取走了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 2,
+  "text": "八点，邮差把信交到甲手里，甲这才知道铜匣被人取走了。\n甲喝了那碗药，把铜匣的事忘得一干二净。\n十点，甲站在当铺门口，他知道铜匣被人取走了。\n"
+ },
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第01章",
+   "time": "D1 08:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "甲这才知道铜匣被人取走了",
+   "time": "D1 08:00",
+   "change": true
+  },
+  {
+   "id": "C-02-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "witnessed_action",
+   "quote": "把铜匣的事忘得一干二净",
+   "change": true
+  },
+  {
+   "id": "C-02-03",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他知道铜匣被人取走了",
+   "time": "D1 10:00"
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-02-01": "CONSISTENT",
+   "C-02-02": "CHANGE_PROPOSED",
+   "C-02-03": "KNOWLEDGE_PENDING"
+  }
+ }
+}

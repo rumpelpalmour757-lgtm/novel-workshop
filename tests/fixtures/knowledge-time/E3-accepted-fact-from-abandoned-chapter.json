@@ -1,0 +1,65 @@
+{
+ "group": "废稿混入",
+ "note": "事实标成 accepted，来源章却已废弃：账本问题，两版都拦。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "abandoned",
+   "text": "八点，甲就知道铜匣被人取走了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "那天早上九点，甲站在当铺门口，没有进去。\n他早就知道铜匣被人取走了，进去也没用。\n"
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "08:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他早就知道铜匣被人取走了",
+   "time": "09:00"
+  }
+ ],
+ "expect": {
+  "status": "LEDGER_PROBLEMS",
+  "claims": {
+   "C-03-01": "LEDGER_PROBLEMS"
+  }
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "group": "同章先后",
+ "note": "审查发现：同一章把10:00同一时刻摘成两条主张（都写change），不是自相矛盾。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 2,
+  "text": "十点整，甲拆开信。\n他这才知道铜匣被取走了，手里的信纸抖了一下。\n"
+ },
+ "facts": [],
+ "claims": [
+  {
+   "id": "C-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "甲拆开信",
+   "time": "10:00",
+   "change": true
+  },
+  {
+   "id": "C-02-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "他这才知道铜匣被取走了",
+   "time": "10:00",
+   "change": true
+  }
+ ],
+ "expect": {
+  "status": "NEEDS_HUMAN",
+  "claims": {
+   "C-02-01": "NO_BASELINE",
+   "C-02-02": "NO_BASELINE"
+  }
+ }
+}

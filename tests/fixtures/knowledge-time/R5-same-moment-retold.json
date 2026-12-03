@@ -1,0 +1,66 @@
+{
+ "group": "同章先后",
+ "note": "审查发现：第3章换邮差的视角再讲一遍10:00拆信那一刻（change），和第2章是同一时刻，不算“已经知道了又写才知道”。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "十点整，甲拆开信，这才知道铜匣被取走了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "邮差记得，十点整，甲拆开信，这才知道铜匣被取走了。\n"
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "10:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "甲拆开信，这才知道铜匣被取走了",
+   "time": "10:00",
+   "change": true
+  }
+ ],
+ "expect": {
+  "status": "CONSISTENT",
+  "claims": {
+   "C-03-01": "CONSISTENT"
+  }
+ }
+}

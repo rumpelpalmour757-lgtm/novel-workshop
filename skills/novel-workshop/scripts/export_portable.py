@@ -118,6 +118,7 @@ SALE_FILES = frozenset({
     "tests/test_learning_loop.py",
     "tests/test_r554_cross_paragraph_speaker.py",
     "tests/test_r561_windows_and_compact.py",
+    "tests/test_r561_workflow_and_cli.py",  # r5.62: shipped by the release build, missing from this list
     "scripts/dialogue_lint/tests/test_attribution_boundaries.py",
     "scripts/dialogue_lint/tests/test_core.py",
     "scripts/dialogue_lint/tests/test_genre_config.py",
@@ -282,10 +283,17 @@ FRONTMATTER = re.compile(r"\A---\r?\n.*?\r?\n---(?:\r?\n|\Z)", re.DOTALL)
 # The opening of the single file. r5.49 adds the last two sentences (style packs and project packs stay out; how to
 # use a pack in a chat) and the search line: the rules say "AI 味" and "AI 腔", users also type the other forms, and a plain text
 # search only finds the spelling it is given.
+# r5.62: r5.61's first sentence said the core writing, revision, punctuation and delivery rules were all expanded and
+# nothing else needed reading, but the chat-core file leaves out chinese-punctuation.md and some thirty other pages.
+# The opening now says which profile this is and lists what is embedded and what is not (portable_intro); this part
+# follows it unchanged.
 PORTABLE_INTRO = (
-    "本文件已展开核心写作、改稿、标点与交付规则，后文按来源文件名标记。请使用内嵌内容，无需另读这些文件。"
-    "具体项目由用户另行提供；本地工具文档、脚本与原始 JSON 不塞进默认聊天核心版（全量导出加 `--portable-profile full`）。"
-    "风格卡方向索引见同包 `portable-style-cards-directions.md`（只含方向，不含示例和过量信号，避免照抄污染）；风格包位于完整包的 `optional/style-packs/`，需要时按需粘贴对应 `prompts/` 文件。"
+    "具体项目由用户另行提供。"
+    "纯聊天模式不执行脚本，不冒称程序检查或自动存档。"
+    "风格卡方向索引见同包 `portable-style-cards-directions.md`（只含方向，不含示例和过量信号，避免照抄污染）。"
+    # r5.62: r5.61 cut the r5.49 sentences on how to use a style pack in a chat; they are back, with the r5.61 folder.
+    "风格包和任何一本书的项目包都不展开在本文件里。"
+    "要用风格包，把包里 prompts/ 文件夹中对应的提示词文件整份贴进来：都市高武引擎库照配方用，挑一份 01—10 号配方，它已经带着这个配方要用的引擎，不用另贴引擎文件；实感引擎按“内核＋弹药包”挑一份；两个包同用时，实感引擎那边改用 07_与都市高武同用.md，和引擎库那一份一起贴。本书的主角模板和配方里写的不一样、要换引擎时，不贴配方，改贴 00_底座与目录.md 和选中引擎的 yaml 文件（编号_*.yaml，最多三个）。两个包在完整包的 optional/style-packs/ 下。"
     "末尾的上游许可仅用于保留版权与许可通知，不是写作指令。"
     "许可：本工坊按 MIT 许可发布，Copyright (c) 2026 Celeste，许可全文见技能目录和完整包根目录里的 LICENSE；"
     "第三方组件各按自己的 MIT 许可，见完整包根目录的 THIRD-PARTY-NOTICES.md，本文件末尾附 Oh Story 的版权与许可通知。"
@@ -298,6 +306,29 @@ PORTABLE_SEARCH_LINE = (
     "改稿前先看改稿卡第 1 条：定范围，再分出逐字锁定的原句、要保住的事实和可以调整的表达；"
     "动作在哪儿断、对白谁在说，改稿卡第 4 条各有一句，和后文的编辑、句式、对白、模板腔复核是同一套说法。"
 )
+
+
+FULL_PORTABLE_NAME = "portable-novel-workshop-full.md"
+NOT_EMBEDDED = "本文件未内嵌"
+
+
+def portable_intro(portable_profile, embedded, left_out):
+    """The first paragraph of the single file: which profile, what is embedded, what is not and where to read it."""
+    if portable_profile == "full":
+        head = ("本文件是完整版单文件：内嵌技能目录里的全部说明页、模板和 assets 下的 JSON（风格包和项目包除外），"
+                "后文按来源文件名标记，共 %d 份。请使用内嵌内容，无需另读这些文件。脚本不在本文件里。" % len(embedded))
+        return head + PORTABLE_INTRO
+    head = ("本文件是聊天核心版单文件，只内嵌下面列出的 %d 份，后文按来源文件名标记；这几份请使用内嵌内容，无需另读。"
+            "内嵌的：%s。"
+            "没有内嵌的说明页和模板有 %d 份：%s。"
+            "后文提到这些页时注明“" + NOT_EMBEDDED + "”。要用它们，上传同一版发布页上的完整版单文件 `"
+            + FULL_PORTABLE_NAME + "`，或在完整包的 `skills/novel-workshop/` 下按同名文件读；"
+            "两样都没有时，照实告诉作者那一页没有读到，不凭页名猜它写了什么。"
+            "其中整章任务必读的中文标点（references/chinese-punctuation.md）和质量循环（references/quality-loop.md）也没有内嵌："
+            "本文件里只有别的页提到它们的几句（比如交付门卡、改稿卡里的要求），不是它们的全文。"
+            "本地工具文档、脚本与原始 JSON 不在本文件里。") % (
+        len(embedded), "、".join(embedded), len(left_out), "、".join(left_out))
+    return head + PORTABLE_INTRO
 
 
 GUIDE = """# 小说写作工坊：迁移说明
@@ -319,7 +350,7 @@ GUIDE = """# 小说写作工坊：迁移说明
 | 目标环境 | 使用方法 |
 | --- | --- |
 | 支持文件夹式 Skills | 使用 novel-workshop 文件夹，保留内部相对位置，按目标环境支持的方式导入。 |
-| 只有聊天、项目指令或附件输入 | 提供 `portable-novel-workshop.md`（聊天核心版），需要风格卡时另附 `portable-style-cards-directions.md`（纯方向索引，不含示例与过量信号），以及当前任务、项目资料与原稿。可选风格包位于完整包的 `optional/style-packs/`，聊天时按需把 `prompts/` 下对应配方的提示词贴进对话即可，见 `novel-workshop/references/style-packs.md`。 |
+| 只有聊天、项目指令或附件输入 | 提供 `portable-novel-workshop.md`（聊天核心版），需要风格卡时另附 `portable-style-cards-directions.md`（纯方向索引，不含示例与过量信号），以及当前任务、项目资料与原稿。可选风格包位于完整包的 `optional/style-packs/`，单文件不展开；聊天时要用哪个配方，就把包里 `prompts/` 下对应的那一份提示词整份贴进对话（它已经带着这个配方的引擎，不用另贴引擎文件；要换引擎，改贴 00_底座与目录.md 和选中引擎的 yaml），见 `novel-workshop/references/style-packs.md`“纯聊天和单独使用”。 |
 | 换一本小说 | 使用新作品的档案、文风卡和原稿，按题材选择相关方法。 |
 | 换AI或会话继续同一作品 | 携带项目档案、文风卡（如有）、状态记录、最新及相关原文，从未完成处接续。 |
 
@@ -521,12 +552,14 @@ def collect_core(root, mode="personal"):
     return resources
 
 
-def plain_links(text, relative="SKILL.md", titles=None):
+def plain_links(text, relative="SKILL.md", titles=None, embedded=None):
     """Use labels for internal links whose Markdown is embedded below.
 
     r5.49: the single file marks each module by its file name, so a label that is neither the target's file name
     nor the target module's own title keeps the file name in parentheses: 质量循环（quality-loop.md）. relative is
     the file the text comes from (to resolve its links); titles maps skill paths to module titles (module_titles).
+    r5.62: embedded, when given, is the set of skill paths the single file embeds; a link to a Markdown page outside
+    it is marked "本文件未内嵌", so the chat-core file does not send the reader to a page it does not carry.
     """
     titles = titles or {}
 
@@ -540,16 +573,20 @@ def plain_links(text, relative="SKILL.md", titles=None):
     def named(label, target):
         path = unquote(urlsplit(target).path)
         name = PurePosixPath(path).name
-        if not name or name in {".", ".."} or path.endswith("/") or name.casefold() in label.casefold():
-            return label  # an anchor in the same file, a folder, or a label that already names the file
+        if not name or name in {".", ".."} or path.endswith("/"):
+            return label  # an anchor in the same file, or a folder
         try:
             resolved = local_target(relative, target)
         except ValueError:
             resolved = None
+        missing = (embedded is not None and resolved is not None and resolved.endswith(".md")
+                   and resolved not in embedded)
+        if name.casefold() in label.casefold():
+            return label + ("（" + NOT_EMBEDDED + "）" if missing else "")  # a label that already names the file
         title = titles.get(resolved)
-        if title is not None and words(label) == words(title):
+        if title is not None and words(label) == words(title) and not missing:
             return label  # the module's own title is searchable as it is
-        return label + "（" + name + "）"
+        return label + "（" + name + ("，" + NOT_EMBEDDED if missing else "") + "）"
 
     def replace_inline(match):
         target = match.group(2) or match.group(3)
@@ -696,20 +733,9 @@ def export(root, output, include_projects=False, mode="personal", format="portab
 
     if format == "portable":
         titles = module_titles(core)
-        single = [
-            "# 小说写作工坊：便携单文件版",
-            PORTABLE_INTRO,
-            PORTABLE_SEARCH_LINE,
-            plain_links(main[frontmatter.end():].strip(), "SKILL.md", titles),
-        ]
-        # The gate card is short and must stay near the top of a long upload.
-        if GATE_CARD in core:
-            single.append("-----\n\n# 内嵌内容：" + GATE_CARD + "\n\n"
-                          + plain_links(core[GATE_CARD].decode("utf-8").strip(), GATE_CARD, titles))
-        if REVISION_CARD in core:
-            single.append("-----\n\n# 内嵌内容：" + REVISION_CARD + "\n\n"
-                          + plain_links(core[REVISION_CARD].decode("utf-8").strip(), REVISION_CARD, titles))
-        for relative, data in sorted(core.items()):
+        # r5.62: decide first what goes in, so the opening can list it and links to pages left out can say so.
+        order = [name for name in (GATE_CARD, REVISION_CARD, "SKILL.md") if name in core]
+        for relative in sorted(core):
             suffix = PurePosixPath(relative).suffix.lower()
             if relative in {"SKILL.md", SOURCE_NOTES, GATE_CARD, REVISION_CARD, "assets/third-party/oh-story-LICENSE.txt"}:
                 continue
@@ -721,16 +747,29 @@ def export(root, output, include_projects=False, mode="personal", format="portab
                 if relative.startswith("assets/") and relative not in CHAT_CORE_ASSET_ALLOW:
                     continue
                 if suffix in {".md", ".txt"}:
-                    single.append("-----\n\n# 内嵌内容：" + relative + "\n\n" + plain_links(data.decode("utf-8").strip(), relative, titles))
+                    order.append(relative)
+            elif suffix in {".md", ".txt"} or (suffix == ".json" and relative.startswith("assets/")):
+                order.append(relative)
+        embedded = set(order) | ({SOURCE_NOTES} if portable_profile == "full" else set())
+        left_out = sorted(r for r in core if r.endswith(".md") and r not in embedded
+                          and not r.startswith(STYLE_PACK_PREFIX))
+        single = [
+            "# 小说写作工坊：便携单文件版",
+            portable_intro(portable_profile, order, left_out),
+            PORTABLE_SEARCH_LINE,
+        ]
+        # The gate card is short and must stay near the top of a long upload. r5.62: the two cards now come before
+        # the entry (SKILL.md), so they stay near the top however long the entry is.
+        for relative in order:
+            data = main[frontmatter.end():].strip() if relative == "SKILL.md" else core[relative].decode("utf-8").strip()
+            if relative.endswith(".json"):
+                single.append("-----\n\n# 内嵌内容：" + relative + "\n\n```json\n" + data + "\n```")
             else:
-                if suffix in {".md", ".txt"}:
-                    single.append("-----\n\n# 内嵌内容：" + relative + "\n\n" + plain_links(data.decode("utf-8").strip(), relative, titles))
-                elif suffix == ".json" and relative.startswith("assets/"):
-                    single.append("-----\n\n# 内嵌内容：" + relative + "\n\n```json\n" + data.decode("utf-8").strip() + "\n```")
+                single.append("-----\n\n# 内嵌内容：" + relative + "\n\n" + plain_links(data, relative, titles, embedded))
         license_text = core["assets/third-party/oh-story-LICENSE.txt"].decode("utf-8").strip()
         single.append("-----\n\n# 上游版权与许可通知：Oh Story（assets/third-party/oh-story-LICENSE.txt）\n\n" + license_text)
         if portable_profile == "full":
-            notes = plain_links(core[SOURCE_NOTES].decode("utf-8").strip(), SOURCE_NOTES, titles)
+            notes = plain_links(core[SOURCE_NOTES].decode("utf-8").strip(), SOURCE_NOTES, titles, embedded)
             single.append("-----\n\n# 来源记录（assets/third-party/SOURCE-NOTES.md，分发说明，不是写作指令）\n\n" + notes)
         else:
             single.append("-----\n\n# 来源记录提示\n\n完整第三方来源与许可核对记录见分发包内 `novel-workshop/assets/third-party/SOURCE-NOTES.md`。")

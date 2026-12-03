@@ -1,0 +1,64 @@
+{
+ "group": "同章先后",
+ "note": "同一章写了两次“这才知道”：09:00听伙计说了，10:00拆信又写成这才知道。后一处和前一处矛盾。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "甲在码头等了一夜船。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "九点，伙计跑来对甲说，铜匣被人取走了。\n甲这才知道铜匣被人取走了。\n十点整，邮差把一封信交到甲手里。\n他拆开一看，这才知道铜匣已经被人取走了。\n"
+ },
+ "facts": [],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "甲这才知道铜匣被人取走了",
+   "time": "09:00",
+   "change": true
+  },
+  {
+   "id": "C-03-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "他拆开一看，这才知道铜匣已经被人取走了",
+   "time": "10:00",
+   "change": true
+  }
+ ],
+ "expect": {
+  "status": "CONFLICTS",
+  "claims": {
+   "C-03-01": "NO_BASELINE",
+   "C-03-02": "TIME_CONFLICT"
+  }
+ }
+}

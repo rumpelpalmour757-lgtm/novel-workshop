@@ -1,0 +1,83 @@
+{
+  "schema": "fact-claims/1",
+  "chapter": 12,
+  "candidate": "chapters/第12章.md",
+  "candidate_sha256": "4688754a8184895736984ffdcb52de3b8bdef7181878d5396f29473421720967",
+  "extracted_by": "fixture",
+  "claims": [
+    {
+      "id": "c1",
+      "entity": "item:copper-box",
+      "attribute": "holder",
+      "value": "沈七",
+      "basis": "record",
+      "quote": "11:12沈七签收，铜匣就是他拿走的"
+    },
+    {
+      "id": "c2",
+      "entity": "item:copper-box",
+      "attribute": "first_seen",
+      "value": "库房",
+      "time": "10:40",
+      "basis": "record",
+      "quote": "入库录入时间是十点四十，铜匣那时才第一次进库房"
+    },
+    {
+      "id": "c3",
+      "entity": "task:escort",
+      "attribute": "status",
+      "value": "已结清",
+      "basis": "text_statement",
+      "quote": "护送的三百银角提前验收"
+    },
+    {
+      "id": "c4",
+      "entity": "item:tin-strip",
+      "attribute": "returned",
+      "value": "已归还",
+      "basis": "inference",
+      "quote": "封条早就还回去了"
+    },
+    {
+      "id": "c5",
+      "entity": "item:old-seal",
+      "attribute": "used_for_mark",
+      "value": "是",
+      "basis": "inference",
+      "quote": "说明他用的就是那枚旧印"
+    },
+    {
+      "id": "c6",
+      "entity": "item:copper-box",
+      "attribute": "record.signed_by",
+      "value": "沈七",
+      "basis": "record",
+      "quote": "登记簿上写着11:12沈七签收"
+    },
+    {
+      "id": "c7",
+      "entity": "item:tin-strip",
+      "attribute": "returned",
+      "value": "已归还",
+      "basis": "witnessed_action",
+      "change": true,
+      "quote": "林舟亲眼看着沈七把封条放回铁柜"
+    },
+    {
+      "id": "c8",
+      "entity": "person:shen-qi",
+      "attribute": "location",
+      "value": "东码头",
+      "basis": "text_statement",
+      "quote": "沈七这几天都在东码头"
+    },
+    {
+      "id": "c9",
+      "entity": "item:copper-box",
+      "attribute": "holder",
+      "value": "沈七",
+      "basis": "witnessed_action",
+      "quote": "这句话不在稿子里"
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+ "group": "多次状态变更",
+ "note": "第四轮审查：V24 的矛盾（第14章 D14 08:00 同一分钟写了知道又写不知道，都没写变化）前面再加13章、每章一条更早几天的“还不知道”：账本照样报问题，不能因为事实多了就不查。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "第1天，甲还不知道铜匣的事。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "第2天，甲还不知道铜匣的事。\n"
+  },
+  "3": {
+   "status": "accepted",
+   "text": "第3天，甲还不知道铜匣的事。\n"
+  },
+  "4": {
+   "status": "accepted",
+   "text": "第4天，甲还不知道铜匣的事。\n"
+  },
+  "5": {
+   "status": "accepted",
+   "text": "第5天，甲还不知道铜匣的事。\n"
+  },
+  "6": {
+   "status": "accepted",
+   "text": "第6天，甲还不知道铜匣的事。\n"
+  },
+  "7": {
+   "status": "accepted",
+   "text": "第7天，甲还不知道铜匣的事。\n"
+  },
+  "8": {
+   "status": "accepted",
+   "text": "第8天，甲还不知道铜匣的事。\n"
+  },
+  "9": {
+   "status": "accepted",
+   "text": "第9天，甲还不知道铜匣的事。\n"
+  },
+  "10": {
+   "status": "accepted",
+   "text": "第10天，甲还不知道铜匣的事。\n"
+  },
+  "11": {
+   "status": "accepted",
+   "text": "第11天，甲还不知道铜匣的事。\n"
+  },
+  "12": {
+   "status": "accepted",
+   "text": "第12天，甲还不知道铜匣的事。\n"
+  },
+  "13": {
+   "status": "accepted",
+   "text": "第13天，甲还不知道铜匣的事。\n"
+  },
+  "14": {
+   "status": "accepted",
+   "text": "第十四天八点，甲知道铜匣被取走了。八点，甲还不知道铜匣被取走了。\n"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "time": "D1 08:00",
+   "change": false
+  },
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第02章",
+   "time": "D2 08:00",
+   "change": false
+  },
+  {
+   "id": "F-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 3,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第03章",
+   "time": "D3 08:00",
+   "change": false
+  },
+  {
+   "id": "F-04-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 4,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第04章",
+   "time": "D4 08:00",
+   "change": false
+  },
+  {
+   "id": "F-05-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 5,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第05章",
+   "time": "D5 08:00",
+   "change": false
+  },
+  {
+   "id": "F-06-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 6,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第06章",
+   "time": "D6 08:00",
+   "change": false
+  },
+  {
+   "id": "F-07-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 7,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第07章",
+   "time": "D7 08:00",
+   "change": false
+  },
+  {
+   "id": "F-08-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 8,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第08章",
+   "time": "D8 08:00",
+   "change": false
+  },
+  {
+   "id": "F-09-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 9,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第09章",
+   "time": "D9 08:00",
+   "change": false
+  },
+  {
+   "id": "F-10-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 10,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第10章",
+   "time": "D10 08:00",
+   "change": false
+  },
+  {
+   "id": "F-11-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 11,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第11章",
+   "time": "D11 08:00",
+   "change": false
+  },
+  {
+   "id": "F-12-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 12,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第12章",
+   "time": "D12 08:00",
+   "change": false
+  },
+  {
+   "id": "F-13-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 13,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第13章",
+   "time": "D13 08:00",
+   "change": false
+  },
+  {
+   "id": "F-14-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 14,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第14章",
+   "time": "D14 08:00",
+   "change": false
+  },
+  {
+   "id": "F-14-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 14,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第14章",
+   "time": "D14 08:00",
+   "change": false
+  }
+ ],
+ "candidate": {
+  "chapter": 15,
+  "text": "第十四天九点，甲在当铺门口。\n"
+ },
+ "claims": [
+  {
+   "id": "C-15-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "text_statement",
+   "quote": "甲在当铺门口",
+   "time": "D14 09:00"
+  }
+ ],
+ "expect": {
+  "status": "LEDGER_PROBLEMS",
+  "claims": {
+   "C-15-01": "LEDGER_PROBLEMS"
+  }
+ }
+}

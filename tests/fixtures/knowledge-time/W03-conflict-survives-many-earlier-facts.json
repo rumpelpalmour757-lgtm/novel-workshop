@@ -1,0 +1,221 @@
+{
+ "group": "跨章倒叙",
+ "note": "第四轮审查：V01 的第1章再加11条没写时间的“还不知道”，照样判冲突（事实多了不能让检查失效）。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  },
+  "person:yi": {
+   "name": "乙",
+   "aliases": [
+    "乙"
+   ],
+   "kind": "person"
+  },
+  "event:other": {
+   "name": "钥匙丢了",
+   "aliases": [
+    "钥匙"
+   ],
+   "kind": "event"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "七点，甲还不知道铜匣的事。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "十一点，邮差把信交到甲手里，他拆开一看，这才知道铜匣被人取走了。\n"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "time": "07:00"
+  },
+  {
+   "id": "F-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "11:00",
+   "change": true
+  },
+  {
+   "id": "F-01-11",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  },
+  {
+   "id": "F-01-12",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  },
+  {
+   "id": "F-01-13",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  },
+  {
+   "id": "F-01-14",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  },
+  {
+   "id": "F-01-15",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  },
+  {
+   "id": "F-01-16",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  },
+  {
+   "id": "F-01-17",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  },
+  {
+   "id": "F-01-18",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  },
+  {
+   "id": "F-01-19",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  },
+  {
+   "id": "F-01-20",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  },
+  {
+   "id": "F-01-21",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "change": false
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "伙计跑来告诉甲，铜匣被人取走了",
+   "change": true
+  },
+  {
+   "id": "C-03-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "甲知道铜匣已经不在了",
+   "time": "10:00"
+  }
+ ],
+ "candidate": {
+  "chapter": 3,
+  "text": "伙计跑来告诉甲，铜匣被人取走了。\n十点，甲知道铜匣已经不在了，没再去当铺。\n"
+ },
+ "expect": {
+  "status": "CONFLICTS",
+  "claims": {
+   "C-03-01": "CHANGE_PROPOSED",
+   "C-03-02": "TIME_CONFLICT"
+  }
+ }
+}

@@ -27,6 +27,13 @@ back, the older installer reports "Existing skill differs" (r5.55's does): do no
 that message suggests, for the same older package; that moves the whole folder, records included, into the backup
 again. Older packages (r4.3 and earlier) have no --upgrade: move the two
 installed skill folders out of <dest> first, or move the backed-up folders back from the backup folder.
+
+The optional style packs (r5.62): from r5.61 on the package keeps them in optional/style-packs/, and
+--include-style-packs copies them into the installed novel-workshop/assets/style-packs/ (r5.60 and earlier shipped
+them there as part of the skill). The files under assets/style-packs/ never make the installed version look different
+from this one. An --upgrade without --include-style-packs carries the installed style packs into the new version,
+each file checked by its SHA-256, and says so (--dry-run too); with --include-style-packs this package's copies
+replace them, and the installed ones stay in the backup folder.
 """
 import argparse
 import hashlib
@@ -90,6 +97,10 @@ BACKUPS = '.novel-workshop-backups'
 # r5.56: the user's own files in a skill folder. They are not package content: an upgrade copies them into the new
 # version, and they never make an installed version look different from this one.
 USER_FILES = {'novel-workshop': 'assets/project-packs/'}
+# r5.62: the optional style packs, put here by --include-style-packs (and shipped here by r5.60 and earlier). They are
+# not compared when deciding whether the installed version is this one; an upgrade without --include-style-packs
+# carries them into the new version.
+STYLE_PACKS = {'novel-workshop': 'assets/style-packs/'}
 KEEP = ('installed', 'package')
 LISTED = 20  # a message names at most this many files
 
@@ -148,6 +159,12 @@ def split(files, prefix):
     """(program files, user files) of a {relative path: hash} map; user files are those under prefix."""
     user = {k: v for k, v in files.items() if prefix and k.startswith(prefix)}
     return {k: v for k, v in files.items() if k not in user}, user
+
+
+def without_style_packs(files, name):
+    """files without those under the skill's style-pack folder."""
+    prefix = STYLE_PACKS.get(name)
+    return {k: v for k, v in files.items() if not (prefix and k.startswith(prefix))}
 
 
 def folders(paths):
@@ -217,7 +234,7 @@ def carry(p, staged):
         while parent != staged and not any(parent.iterdir()):
             parent.rmdir()
             parent = parent.parent
-    for relative in p['carried']:
+    for relative in p['carried'] + p['style_packs']:
         source, copy = p['target'] / relative, staged / relative
         if source.is_symlink() or not source.is_file():
             raise ValueError('Installed file changed while installing; nothing was replaced: ' + str(source))
@@ -292,6 +309,13 @@ def summary(p, keep):
             item['conflicts'] = p['conflicts']
             if keep:
                 item['keep'] = keep
+    if p['style_packs']:
+        # r5.62: the installed style packs, carried into the new version (no --include-style-packs)
+        item['style_packs_carried'] = len(p['style_packs'])
+        item['style_packs_match_package'] = p['style_packs_match']
+    elif p['action'] == 'upgrade' and p['style_packs_left']:
+        # with --include-style-packs: this package's copies are installed; the installed ones stay in the backup
+        item['style_packs_in_backup'] = p['style_packs_left']
     left = p['left'] or p['set_aside']
     if left:
         # this package's copies of differing files, not installed: the installed copies were kept (--keep installed)
@@ -409,7 +433,7 @@ def undo(error, plan, placed, moved, written, backup):
                       % (error, '; '.join(problems + notes), '; '.join(state), backup))
 
 
-def install(root, destination, include_dev=False, dry_run=False, upgrade=False, keep=None):
+def install(root, destination, include_dev=False, dry_run=False, upgrade=False, keep=None, carry_style_packs=True):
     if keep not in (None, *KEEP):
         raise ValueError('--keep must be installed or package')
     manifest = validate_package(root)
@@ -446,7 +470,8 @@ def install(root, destination, include_dev=False, dry_run=False, upgrade=False, 
         program, shipped = split(expected, prefix)
         p = {'name': name, 'source': source, 'target': destination / name, 'expected': expected, 'program': program,
              'prefix': prefix, 'final': expected, 'installed': {}, 'carried': [], 'conflicts': [], 'why': {},
-             'set_aside': [], 'left': [], 'add': []}
+             'set_aside': [], 'left': [], 'add': [], 'style_packs': [], 'style_packs_left': 0,
+             'style_packs_match': None}
         target = p['target']
         if target.exists():
             if not target.is_dir() or target.is_symlink() or is_junction(target):
@@ -456,9 +481,10 @@ def install(root, destination, include_dev=False, dry_run=False, upgrade=False, 
             except LinkError as error:
                 raise ValueError(str(error) + ' Nothing was changed.') from error
             installed_program, user = split(p['installed'], prefix)
+            styles = {k: v for k, v in installed_program.items() if k not in without_style_packs(installed_program, name)}
             mine, theirs = differing(user, shipped)
             p.update(conflicts=sorted(set(mine) | set(theirs)), why={**theirs, **mine})
-            if installed_program == program and not (p['conflicts'] and keep == 'package' and upgrade):
+            if without_style_packs(installed_program, name) == without_style_packs(program, name) and not (p['conflicts'] and keep == 'package' and upgrade):
                 # This version. Nothing is replaced: this package's user files the installed copy lacks are added
                 # beside the user's own; differing ones stop the run below unless --keep installed leaves them.
                 action = 'unchanged'
@@ -476,6 +502,17 @@ def install(root, destination, include_dev=False, dry_run=False, upgrade=False, 
                     carried = {f: h for f, h in user.items() if f not in mine}
                     final_user = {**carried, **shipped}
                 p.update(carried=sorted(carried), final={**program, **final_user})
+                if styles and carry_style_packs and not any(k in styles or k.startswith(STYLE_PACKS[name])
+                                                            for k in expected):
+                    # r5.62: keep the installed style packs; r5.61 dropped them without a word
+                    src = root / 'optional' / 'style-packs'
+                    packaged = regular_files(src) if src.is_dir() else None
+                    cut = len(STYLE_PACKS[name])
+                    p.update(style_packs=sorted(styles), final={**p['final'], **styles},
+                             style_packs_match=(packaged is not None
+                                                and {k[cut:]: v for k, v in styles.items()} == packaged))
+                elif styles:
+                    p['style_packs_left'] = len(styles)
             else:
                 carried = (' (the files under %s, your own records and project files, are carried into the new '
                            'version)' % prefix) if prefix else ''
@@ -550,7 +587,8 @@ def install(root, destination, include_dev=False, dry_run=False, upgrade=False, 
                     if p['action'] == 'unchanged':
                         # Left in place: its program files are this version; the user's own files are not checked
                         # (files added above were checked as each was written).
-                        same = split(installed, p['prefix'])[0] == p['program']
+                        same = (without_style_packs(split(installed, p['prefix'])[0], p['name'])
+                                == without_style_packs(p['program'], p['name']))
                     else:
                         same = installed == p['final']
                     if not same:
@@ -570,6 +608,25 @@ def install(root, destination, include_dev=False, dry_run=False, upgrade=False, 
     finally:
         lock.rmdir()
     return report
+
+
+def style_packs_note(report):
+    """r5.62: a line on stderr for every upgrade that carried the installed style packs or left them in the backup."""
+    lines = []
+    for item in report['skills']:
+        target = Path(report['destination']) / item['name'] / 'assets' / 'style-packs'
+        verb = 'would be' if report['dry_run'] else 'were'
+        if item.get('style_packs_carried'):
+            same = ('they are the same as this package\'s optional/style-packs/' if item['style_packs_match_package']
+                    else "they differ from this package's optional/style-packs/; to use this package's copies, run "
+                         'again with --include-style-packs (the installed ones then stay in the backup folder)')
+            lines.append('%s: the %d installed style-pack file(s) in %s %s carried into the new version (no '
+                         '--include-style-packs); %s.' % (item['name'], item['style_packs_carried'], target, verb, same))
+        elif item.get('style_packs_in_backup'):
+            lines.append("%s: this package's style packs %s installed in %s (--include-style-packs); the %d installed "
+                         'style-pack file(s) %s kept in the backup folder.'
+                         % (item['name'], verb, target, item['style_packs_in_backup'], verb))
+    return '\n'.join(lines)
 
 
 def utf8_stdio():
@@ -635,7 +692,7 @@ def inspect_status(root, destinations):
                 prefix = USER_FILES.get(name)
                 pkg_prog = split(expected, prefix)[0]
                 inst_prog = split(regular_files(target), prefix)[0]
-                info['matches_package'] = (pkg_prog == inst_prog)
+                info['matches_package'] = (without_style_packs(pkg_prog, name) == without_style_packs(inst_prog, name))
             if name == 'novel-workshop' and info['installed']:
                 info['has_style_packs'] = (target / 'assets' / 'style-packs').is_dir()
             entry['skills'][name] = info
@@ -643,29 +700,57 @@ def inspect_status(root, destinations):
     return {'package_version': manifest.get('version'), 'hosts': hosts}
 
 
-def install_style_packs(root, destination, dry_run=False):
-    """Copy optional/style-packs/ into <destination>/novel-workshop/assets/style-packs/."""
+def install_style_packs(root, destination, dry_run=False, old_version_backed_up=False):
+    """Copy optional/style-packs/ into <destination>/novel-workshop/assets/style-packs/.
+
+    old_version_backed_up: the same run upgrades novel-workshop, so the real run first moves the installed version
+    (its style packs included) into the backup folder and installs into an empty folder. A dry run then previews that,
+    not a comparison with the installed copies, which would no longer be there (r5.62)."""
     src = root / 'optional' / 'style-packs'
     if not src.is_dir():
         raise FileNotFoundError('Optional style packs directory not found: ' + str(src))
     expected = regular_files(src)
-    target = destination.expanduser().absolute() / 'novel-workshop' / 'assets' / 'style-packs'
-    if dry_run:
-        return {'style_packs': 'would_install', 'files': len(expected), 'target': str(target)}
+    destination = destination.expanduser().absolute()
+    target = destination / 'novel-workshop' / 'assets' / 'style-packs'
     if target.is_symlink() or is_junction(target):
         raise ValueError('Style packs target must not be a symlink or junction: ' + str(target))
+    # r5.62: installed style packs that differ from this package's are moved into the backup folder, never deleted.
+    installed = regular_files(target) if target.is_dir() else None
+    if dry_run and old_version_backed_up:
+        result = {'style_packs': 'would_install', 'files': len(expected), 'target': str(target)}
+        if installed:
+            result['installed_copies'] = ('stay in the backup of the old version: ' + str(destination / BACKUPS)
+                                          + '/<time>/novel-workshop/assets/style-packs/')
+        return result
+    if installed == expected:
+        return {'style_packs': 'unchanged', 'files': len(expected), 'target': str(target)}
+    if dry_run:
+        result = {'style_packs': 'would_install', 'files': len(expected), 'target': str(target)}
+        if installed is not None:
+            result['installed_copies'] = 'would be moved into ' + str(destination / BACKUPS) + '/<time>/'
+        return result
     target.parent.mkdir(parents=True, exist_ok=True)
+    result = {'style_packs': 'installed', 'files': len(expected), 'target': str(target)}
     with tempfile.TemporaryDirectory(prefix='.style-packs-stage-', dir=target.parent) as tmp:
         staged = Path(tmp) / 'style-packs'
         shutil.copytree(src, staged, ignore=shutil.ignore_patterns(*CACHE_DIRS, '*.pyc', '*.pyo'))
         if regular_files(staged) != expected:
             raise ValueError('Style packs staging verification failed')
         if target.exists():
-            shutil.rmtree(target)
+            stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
+            backup, n = destination / BACKUPS / stamp / 'novel-workshop-style-packs', 1
+            while os.path.lexists(backup):
+                n += 1
+                backup = destination / BACKUPS / ('%s-%d' % (stamp, n)) / 'novel-workshop-style-packs'
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            os.rename(target, backup)
+            if regular_files(backup) != installed:
+                raise ValueError('Style packs backup verification failed: ' + str(backup))
+            result['installed_copies_moved_to'] = str(backup)
         os.rename(staged, target)
     if regular_files(target) != expected:
         raise ValueError('Installed style packs verification failed')
-    return {'style_packs': 'installed', 'files': len(expected), 'target': str(target)}
+    return result
 
 
 def main():
@@ -678,7 +763,9 @@ def main():
     parser.add_argument('--status', action='store_true',
                         help='Read-only check of installed skill versions across detected hosts (or --dest).')
     parser.add_argument('--include-style-packs', action='store_true',
-                        help='Also install optional/style-packs/ into novel-workshop/assets/style-packs/.')
+                        help='Also install optional/style-packs/ into novel-workshop/assets/style-packs/ (installed '
+                             'style packs that differ are moved into ' + BACKUPS + '/<time>/ first). Without it an '
+                             '--upgrade carries the installed style packs into the new version.')
     parser.add_argument('--include-dev', action='store_true', help='Also install the optional TypeSafe developer skill.')
     parser.add_argument('--dry-run', action='store_true',
                         help='Validate and show changes without writing anything, including the files under '
@@ -721,9 +808,12 @@ def main():
     try:
         results = []
         for dest in destinations:
-            res = install(pkg_root, dest, args.include_dev, args.dry_run, args.upgrade, args.keep)
+            res = install(pkg_root, dest, args.include_dev, args.dry_run, args.upgrade, args.keep,
+                          carry_style_packs=not args.include_style_packs)
             if args.include_style_packs and not res.get('would_stop'):
-                res['optional_style_packs'] = install_style_packs(pkg_root, dest, args.dry_run)
+                upgraded = any(item['name'] == 'novel-workshop' and item['action'] == 'upgrade'
+                               for item in res['skills'])
+                res['optional_style_packs'] = install_style_packs(pkg_root, dest, args.dry_run, upgraded)
             results.append(res)
     except (OSError, ValueError, KeyError) as error:
         print('Installation stopped: ' + str(error), file=sys.stderr)
@@ -732,9 +822,9 @@ def main():
     output = {'all_detected': True, 'targets': results} if args.all_detected else results[0]
     print(json.dumps(output, ensure_ascii=False, indent=2))
     for res in results:
-        note = not_installed_note(res)
-        if note:
-            print(note, file=sys.stderr)
+        for note in (not_installed_note(res), style_packs_note(res)):
+            if note:
+                print(note, file=sys.stderr)
     stopped = [res['would_stop'] for res in results if res.get('would_stop')]
     if stopped:
         print('Dry run: a real run would stop here; ' + '; '.join(stopped), file=sys.stderr)

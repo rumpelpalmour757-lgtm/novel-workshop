@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/versions.md"><img alt="版本 r5.61" src="docs/images/home/badge-version.svg" width="91" height="26"></a>
+  <a href="docs/versions.md"><img alt="版本 r5.62" src="docs/images/home/badge-version.svg" width="91" height="26"></a>
   <a href="docs/style-cards.md"><img alt="风格卡 83 张" src="docs/images/home/badge-cards.svg" width="101" height="26"></a>
   <a href="docs/tools.md"><img alt="脚本需要 Python 3.9+" src="docs/images/home/badge-python.svg" width="129" height="26"></a>
   <a href="LICENSE"><img alt="许可 MIT" src="docs/images/home/badge-license.svg" width="79" height="26"></a>
@@ -25,8 +25,8 @@
 
 <p align="center">
   <a href="https://rumpelpalmour757-lgtm.github.io/novel-workshop/"><img src="docs/images/home/cta-showcase.svg" width="151" height="38" alt="打开交互展示台（GitHub Pages）"></a>
-  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.61/portable-novel-workshop.md"><img src="docs/images/home/portable.svg" width="148" height="38" alt="下载便携版 Markdown"></a>
-  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.61/novel-workshop-commercial-r5.61.zip"><img src="docs/images/home/package.svg" width="150" height="38" alt="下载完整包 ZIP"></a>
+  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.62/portable-novel-workshop.md"><img src="docs/images/home/portable.svg" width="148" height="38" alt="下载便携版 Markdown"></a>
+  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.62/novel-workshop-commercial-r5.62.zip"><img src="docs/images/home/package.svg" width="150" height="38" alt="下载完整包 ZIP"></a>
   <a href="demo/README.md"><img src="docs/images/home/examples.svg" width="138" height="38" alt="查看写作样例"></a>
 </p>
 
@@ -42,11 +42,11 @@
 
 ## 下载与安装
 
-- **在聊天窗口里用。** 上传精简核心单文件 [portable-novel-workshop.md](portable-novel-workshop.md)（约 330 KB），需要选风格卡时另附纯方向索引 [portable-style-cards-directions.md](portable-style-cards-directions.md)（不含示例与过量信号），再贴入构想或原稿。
-- **在 Codex / Claude Code / Agents 等本地环境里用（支持 Windows、macOS、Linux）。** 下载仓库源码或解压 Release 完整包后，用 Python 3.9+ 运行安装器：
-  - `python install.py --status`（查看所有已检测宿主版本状态）
-  - `python install.py`（装入 Codex `~/.codex/skills`）或 `python install.py --dest "~/.claude/skills"`
-  - `python install.py --all-detected --upgrade`（一次同步全部已检测宿主；如需装入外置题材风格包，追加 `--include-style-packs`）。更多说明见[详细用法](docs/usage.md#升级与回退)。
+- **在聊天窗口里用。** 上传聊天核心版单文件 [portable-novel-workshop.md](portable-novel-workshop.md)（约 400 KB，只内嵌一部分说明页，开头列着嵌了哪些；要全部说明页的，用发布页上的附件 `portable-novel-workshop-full.md`，r5.62 起），需要选风格卡时另附纯方向索引 [portable-style-cards-directions.md](portable-style-cards-directions.md)（不含示例与过量信号），再贴入构想或原稿。
+- **在支持技能文件夹的本地宿主里用。** 下载仓库源码或解压 Release 完整包后，用 Python 3.9+ 运行安装器（只在 Linux 上实测过，Windows、macOS 真机上未验证）：
+  - `python install.py --status`（只读地查看已检测到的宿主技能目录里装的版本）
+  - `python install.py`（装入默认的宿主技能目录，见 `python install.py --help`）或 `python install.py --dest "你的宿主的技能目录"`
+  - `python install.py --all-detected --upgrade`（一次同步全部已检测宿主；如需装入外置题材风格包，追加 `--include-style-packs`）。安装、升级、退回旧版见 [QUICKSTART.md](QUICKSTART.md)，更多说明见[详细用法](docs/usage.md#升级与回退)。
 - **常用只读核查统一入口：** `python skills/novel-workshop/scripts/nw_cli.py scan-chapter 稿件.md --deai --handoff`（也可看[本地工作台与检查工具](docs/tools.md)）。
 
 ### 安装后的第一条请求
@@ -91,4 +91,4 @@
 - [AI 协作宪法](https://github.com/rumpelpalmour757-lgtm/rule-conflict-constitution)（[展示台](https://rumpelpalmour757-lgtm.github.io/rule-conflict-constitution/)）：改编自本工坊宪法 NWC-1.7 通用部分的七层优先顺序与五步冲突裁决规范。
 - [跨平台网络隐私与本机环境工具包](https://github.com/rumpelpalmour757-lgtm/cross-platform-privacy-environment-kit)（[展示台](https://rumpelpalmour757-lgtm.github.io/cross-platform-privacy-environment-kit/)）：只读环境体检、跨端路由生成、Windows 防泄漏护盾与离线交互工作台。
 
-[反馈问题](https://github.com/rumpelpalmour757-lgtm/novel-workshop/issues) · [MIT 许可](LICENSE) · [第三方组件与致谢](THIRD-PARTY-NOTICES.md)
+[反馈问题](https://github.com/rumpelpalmour757-lgtm/novel-workshop/issues) · [MIT 许可](LICENSE)（版权人 Celeste） · [第三方组件与致谢](THIRD-PARTY-NOTICES.md)

@@ -1,0 +1,70 @@
+{
+ "group": "多次状态变更",
+ "note": "第三轮审查：已采纳的同一分钟里写了知道又写不知道，都没写变化：怎么排都有一处值变了却没写变化，账本问题（r5.50 也报）。",
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "八点，甲知道铜匣被取走了。八点，甲还不知道铜匣被取走了。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 2,
+  "text": "九点，甲在当铺门口。\n"
+ },
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第01章",
+   "time": "D1 08:00"
+  },
+  {
+   "id": "F-01-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第01章",
+   "time": "D1 08:00"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-02-01",
+   "entity": "event:taken",
+   "attribute": "holder",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "甲在当铺门口"
+  }
+ ],
+ "expect": {
+  "status": "LEDGER_PROBLEMS",
+  "claims": {
+   "C-02-01": "NO_BASELINE"
+  }
+ }
+}

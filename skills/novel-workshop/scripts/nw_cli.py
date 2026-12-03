@@ -164,7 +164,11 @@ def cmd_scan_chapter(args):
 
     prose_count = len(prose_out.get("findings", [])) if isinstance(prose_out, dict) else None
     punct_count = len(punct_out.get("findings", [])) if isinstance(punct_out, dict) else None
-    dlg_count = dlg_out.get("line_count", len(dlg_out.get("lines", []))) if isinstance(dlg_out, dict) else None
+    # dialogue_lines.py --format json reports the count as "dialogue_lines" (an int). r5.61 read "line_count"/"lines",
+    # which that script never writes, so the summary always said 0 (fixed r5.62). Anything else reads as unknown.
+    dlg_count = dlg_out.get("dialogue_lines") if isinstance(dlg_out, dict) else None
+    if not isinstance(dlg_count, int) or isinstance(dlg_count, bool):
+        dlg_count = None
     hard_blocked = False
     for s in steps:
         if s["tool"] == "check_chapter_handoff.py" and s["returncode"] == 2:

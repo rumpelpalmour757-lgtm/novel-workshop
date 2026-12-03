@@ -24,16 +24,39 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: 运行核心单测（novel-workshop/tests）
-        run: python -B -m unittest discover -s skills/novel-workshop/tests -v
-
-      - name: 运行对白声纹单测（dialogue_lint/tests）
-        run: python -B -m unittest discover -s skills/novel-workshop/scripts/dialogue_lint/tests -v
-
-      - name: 运行公开版隐私、链接与打包门禁（tests/test_public_repo_gate.py）
-        run: python -B -m unittest discover -s tests -p "test_*.py" -v
-
-      - name: 演练发布构建并核对无缓存残留
+      # r5.62: the whole regression suite is back in tests/. run_tests.py runs every tests/test_*.py module (the
+      # public-repo gate and the locks included) plus the skill's own tests and the dialogue_lint tests, once each.
+      # The private-term list (sha256 only) is not in the repository: it comes from the repository secret
+      # NW_PRIVATE_TERMS_SHA256. Without the secret (a fork's pull request, or not set up yet) the private-word check
+      # is skipped and the log says so; the release workflow refuses to build without it.
+      - name: 运行整套回归测试（tests/run_tests.py：回归库、隐私与打包门禁、技能自带单测、对白声纹单测）
+        shell: bash
+        env:
+          NW_PRIVATE_TERMS_JSON: ${{ secrets.NW_PRIVATE_TERMS_SHA256 }}
         run: |
+          set -euo pipefail
+          python -I -B tools/private_terms.py where || echo "::warning::没有配置私词清单（secret NW_PRIVATE_TERMS_SHA256），这次没有查私人禁用词"
+          python -I -B tests/run_tests.py
+
+      # Each command is its own step (or runs under bash with set -e): under the default pwsh on Windows a multi-line
+      # step only reported the last command's exit code, so a failed build could pass.
+      - name: 演练发布构建
+        shell: bash
+        env:
+          NW_PRIVATE_TERMS_JSON: ${{ secrets.NW_PRIVATE_TERMS_SHA256 }}
+        run: |
+          set -euo pipefail
           python -B tools/build_release.py --version ci-smoke --out-dir dist
-          python -B -c "import pathlib; bad=[str(p) for p in pathlib.Path('.').rglob('*') if '__pycache__' in p.parts or p.suffix in ('.pyc','.pyo')]; assert not bad, bad"
+
+      - name: 核对无缓存残留
+        shell: bash
+        run: python -B -c "import pathlib; bad=[str(p) for p in pathlib.Path('.').rglob('*') if '__pycache__' in p.parts or p.suffix in ('.pyc','.pyo')]; assert not bad, bad"
+
+      # r5.62: the checks that only run on an assembled package (manifest and internal links, the single file, the
+      # installer from the package) were always skipped in CI. Run the suite again against the unpacked ZIP.
+      - name: 拿整套测试查刚构建的包（--package-root）
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" dist/novel-workshop-commercial-ci-smoke.zip "$RUNNER_TEMP/pkg"
+          python -I -B tests/run_tests.py --package-root "$RUNNER_TEMP/pkg"

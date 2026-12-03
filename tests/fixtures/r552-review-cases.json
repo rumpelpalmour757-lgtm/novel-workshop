@@ -1,0 +1,3879 @@
+[
+ {
+  "from": "FP3-01",
+  "text": "她说：“我爸总问我：‘你看过《Schindler’s List》没有？’”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-01",
+  "text": "他说：“她最后一条消息是：‘我很好（I’m fine），别回来。’”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-01",
+  "text": "小雨在群里发：“我妈说：‘别再看《Grey’s Anatomy》了，早点睡。’”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-01",
+  "text": "【系统】：“检测到宿主曾说：‘我要玩【Don’t Starve】。’是否确认？”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-01",
+  "text": "他说：“我爸总问我：‘你看过《辛德勒的名单’》没有？”",
+  "rules": null,
+  "expect": [
+   [
+    "P02",
+    "ERROR",
+    "’"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-01",
+  "text": "他说：“走（快”）。",
+  "rules": null,
+  "expect": [
+   [
+    "P02",
+    "ERROR",
+    "”"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-01",
+  "text": "他回了一句（‘OK’）就走了。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-01",
+  "text": "【‘Boss’模式】已开启。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-01",
+  "text": "她把文件名改成了《‘Final’版》。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-01",
+  "text": "他说：“我爸总问我：‘你看过《Titanic’》没有？”",
+  "rules": null,
+  "expect": [
+   [
+    "P02",
+    "ERROR",
+    "’"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-01",
+  "text": "他说：“她最后一条消息是：‘我很好（I’m fine’），别回来。”",
+  "rules": null,
+  "expect": [
+   [
+    "P02",
+    "ERROR",
+    "’"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-02",
+  "text": "Could you double-check the line labelled “adjusted revenue”?",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "?"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-02",
+  "text": "We had three “finals”, and nobody knew which one went out.",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "FP3-02",
+  "text": "Ken Liu translated 《三体》, and it won the Hugo in 2015.",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "FP3-02",
+  "text": "他写了“快跑”! 然后就走了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-02",
+  "text": "他擦了擦血（左臂还在发麻）.",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "FP3-02",
+  "text": "他走了,她也走了.",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ","
+   ],
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "FP3-03",
+  "text": "作点A关于直线l的对称点A'，连接A'B。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "'"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-03",
+  "text": "所以f'在区间内恒大于零。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "'"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-03",
+  "text": "再求一次导，f''的符号决定凹凸。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "'"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-03",
+  "text": "\"走吧。\"她说。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "\""
+   ],
+   [
+    "P06",
+    "ERROR",
+    "\""
+   ]
+  ]
+ },
+ {
+  "from": "FP3-03",
+  "text": "他说'走吧'。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "'"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "'"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-03",
+  "text": "所以f\"在区间内恒大于零。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "\""
+   ]
+  ]
+ },
+ {
+  "from": "FP3-04",
+  "text": "实际伤害=攻击力×(1-防御率)。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-04",
+  "text": "林默直接写成P(甲中|乙中)=P(甲中且乙中)/P(乙中)。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ],
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ],
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-04",
+  "text": "实际伤害=攻击力×(1-护甲/(护甲+500))×暴击倍率",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ]
+  ]
+ },
+ {
+  "from": "FP3-04",
+  "text": "秦岚(那个总穿蓝衫的女人)站在门口。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-04",
+  "text": "他擦了擦血（左臂还在发麻)。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-04",
+  "text": "苏晴在单元格里敲下=IF(B2>=60,\"及格\",\"不及格\")，回车，整列成绩都标好了。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-04",
+  "text": "苏晴在单元格里敲下`=IF(B2>=60,\"及格\",\"不及格\")`，回车，整列成绩都标好了。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-05",
+  "text": "附件名叫“方案（终稿）.docx”。\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-05",
+  "text": "附件名叫“方案(终稿).docx”。\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-05",
+  "text": "“雾镇日志（2015）.txt。”宋明说，“我爸起的名字。”\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-05",
+  "text": "他打开了电脑.Windows启动了。\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "FP3-05",
+  "text": "基于.NET重构，存成.txt文件。\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-05",
+  "text": "她把录音存成了雾镇访谈.m4a，打包成雾镇资料.rar发了过去。\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-05",
+  "text": "她新建了一份文件，命名为“方案_v8_待法务确认.pptx”，然后把27\"的显示器竖了过来，一页一页对数字。\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "\""
+   ]
+  ]
+ },
+ {
+  "from": "FP3-05",
+  "text": "附件名叫“方案（终稿）.pptx”。\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-06",
+  "text": "她的T恤上印着Guns N’ Roses的标志。\n我们约在Dunkin’门口见。\n我们约在Dunkin'门口见。\n",
+  "rules": null,
+  "expect": [
+   [
+    "P01",
+    "ERROR",
+    "’"
+   ],
+   [
+    "P06",
+    "REVIEW",
+    "'"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-06",
+  "text": "那是the Smiths’ house。\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-06",
+  "text": "酒吧的驻唱乐队今晚第三次唱《Livin’ on a Prayer》。\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-06",
+  "text": "她把啤酒杯推过来：“你知道吗，我爸年轻的时候最爱rock ’n’ roll，家里墙上贴的全是猫王。”\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-06",
+  "text": "“我爸走之前那几天，”她说，“总问我：‘你看过《Schindler’s List》没有？’我说没看过，他就叹气。”\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-06",
+  "text": "他说：走吧’。\n",
+  "rules": null,
+  "expect": [
+   [
+    "P01",
+    "ERROR",
+    "’"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-06",
+  "text": "他把那盘’90s的老磁带塞进随身听。\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-07",
+  "text": "秦岚：收到:)\n江禾：晚安;)\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-07",
+  "text": "老冯：哈哈:D\n秦岚：收到 :)\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-07",
+  "text": "他说:走吧。\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-07",
+  "text": "太真实了//@雾镇观察:年底了，谁不是在改第七版终稿\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-07",
+  "text": "太真实了//@雾镇观察:年底了，谁不是在改第七版终稿//@宋明:说的就是我\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-07",
+  "text": "原因如下:(一)经费不足；(二)人手不够。\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ],
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-07",
+  "text": "他回了一句“收到:)”就下线了。\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-09",
+  "text": "道具：“回城卷轴”\n说明：“使用后返回最近的安全区”\n回收价：“12银币”\n称号：“雾镇拾荒人”\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-09",
+  "text": "第三题：“雾镇建于哪一年”\n答案：“1987年”\n回复：“收到”\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-09",
+  "text": "接头暗号写在纸条背面：\n\n- 口令：“天王盖地虎”\n- 回令：“宝塔镇河妖”\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-09",
+  "text": "道具栏里多了一行：\n“回城卷轴”\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-09",
+  "text": "老冯吼道：“快走”\n秦岚回了一句：“知道了”\n他对江禾说：“明天见”\n",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "走”"
+   ],
+   [
+    "P09",
+    "REVIEW",
+    "了”"
+   ],
+   [
+    "P09",
+    "REVIEW",
+    "见”"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-10",
+  "text": "## 三、她说，“回来吧”\n\n第七章　他说，“风会记得”\n\n正文。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-10",
+  "text": "## 三、她说，“回来吧”\n\n第七章　他说，“风会记得”\n\n正文。",
+  "rules": {
+   "ability_tags": [
+    "定",
+    "明"
+   ],
+   "panel_prefixes": [
+    "任务",
+    "可领取"
+   ],
+   "tag_brackets": [
+    [
+     "【",
+     "】"
+    ]
+   ],
+   "quote_pairs": [
+    [
+     "“",
+     "”"
+    ],
+    [
+     "‘",
+     "’"
+    ]
+   ],
+   "short_chain": {
+    "max_chars": 6,
+    "min_run": 3
+   },
+   "short_paragraph_run": {
+    "max_chars": 12,
+    "min_run": 4
+   },
+   "dense_paragraph": {
+    "max_chars": 150,
+    "max_people": 3,
+    "min_clauses": 6
+   },
+   "long_speech": {
+    "max_chars": 40,
+    "min_sentences": 3
+   },
+   "characters": [
+    "孙越",
+    "秦岚",
+    "江禾",
+    "老冯",
+    "黑衣人",
+    "陈朗",
+    "宋明",
+    "吕远",
+    "陆川",
+    "老钱",
+    "唐老师"
+   ],
+   "dialogue_soft_wrap": false,
+   "ignore": []
+  },
+  "expect": []
+ },
+ {
+  "from": "FP3-10",
+  "text": "### 《回声》：你说，“风会记得”\n\n第一百二十章 师父说，“下山去吧”\n\n第3话　她回了一句，“晚安”\n\n番外一　他说，“等我回来”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-10",
+  "text": "第十七章：“别回头”\n\n## 番外：“如果那天没有下雨”\n\n第七章　他说：“风会记得”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-10",
+  "text": "她说，“回来吧”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "吧”"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-10",
+  "text": "第二节课上，他说，“下课了”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "了”"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-10",
+  "text": "## 三、她说，“回来吧”\n\n老冯回头看了她一眼，说，“快走”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "走”"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-11",
+  "text": "《回声》\n\n你说，“风会记得”\n我说，“风只是路过”\n\n《问》\n\n“你从哪里来”\n“从雾镇来”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "得”"
+   ],
+   [
+    "P09",
+    "REVIEW",
+    "过”"
+   ],
+   [
+    "P09",
+    "REVIEW",
+    "来”"
+   ],
+   [
+    "P09",
+    "REVIEW",
+    "来”"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-11",
+  "text": "《回声》\n\n你说，“风会记得”\n我说，“风只是路过”\n\n《问》\n\n“你从哪里来”\n“从雾镇来”",
+  "rules": {
+   "ability_tags": [
+    "定",
+    "明"
+   ],
+   "panel_prefixes": [
+    "任务",
+    "可领取"
+   ],
+   "tag_brackets": [
+    [
+     "【",
+     "】"
+    ]
+   ],
+   "quote_pairs": [
+    [
+     "“",
+     "”"
+    ],
+    [
+     "‘",
+     "’"
+    ]
+   ],
+   "short_chain": {
+    "max_chars": 6,
+    "min_run": 3
+   },
+   "short_paragraph_run": {
+    "max_chars": 12,
+    "min_run": 4
+   },
+   "dense_paragraph": {
+    "max_chars": 150,
+    "max_people": 3,
+    "min_clauses": 6
+   },
+   "long_speech": {
+    "max_chars": 40,
+    "min_sentences": 3
+   },
+   "characters": [
+    "孙越",
+    "秦岚",
+    "江禾",
+    "老冯",
+    "黑衣人",
+    "陈朗",
+    "宋明",
+    "吕远",
+    "陆川",
+    "老钱",
+    "唐老师"
+   ],
+   "dialogue_soft_wrap": false,
+   "ignore": []
+  },
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "得”"
+   ],
+   [
+    "P09",
+    "REVIEW",
+    "过”"
+   ],
+   [
+    "P09",
+    "REVIEW",
+    "来”"
+   ],
+   [
+    "P09",
+    "REVIEW",
+    "来”"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-11",
+  "text": "连长把三条规矩写在黑板上：\n\n“不抛弃”\n“不放弃”\n“活着回来”\n\n大家盯着黑板看了很久。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-12",
+  "text": "“咚”“咚”“咚”，山门外有人敲了三下。\n“松”“静”“稳”，是师父教他的三字诀。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-12",
+  "text": "“咚”“咚”“咚”，山门外有人敲了三下。\n“松”“静”“稳”，是师父教他的三字诀。",
+  "rules": {
+   "ability_tags": [
+    "定",
+    "明"
+   ],
+   "panel_prefixes": [
+    "任务",
+    "可领取"
+   ],
+   "tag_brackets": [
+    [
+     "【",
+     "】"
+    ]
+   ],
+   "quote_pairs": [
+    [
+     "“",
+     "”"
+    ],
+    [
+     "‘",
+     "’"
+    ]
+   ],
+   "short_chain": {
+    "max_chars": 6,
+    "min_run": 3
+   },
+   "short_paragraph_run": {
+    "max_chars": 12,
+    "min_run": 4
+   },
+   "dense_paragraph": {
+    "max_chars": 150,
+    "max_people": 3,
+    "min_clauses": 6
+   },
+   "long_speech": {
+    "max_chars": 40,
+    "min_sentences": 3
+   },
+   "characters": [
+    "孙越",
+    "秦岚",
+    "江禾",
+    "老冯",
+    "黑衣人",
+    "陈朗",
+    "宋明",
+    "吕远",
+    "陆川",
+    "老钱",
+    "唐老师"
+   ],
+   "dialogue_soft_wrap": false,
+   "ignore": []
+  },
+  "expect": []
+ },
+ {
+  "from": "FP3-12",
+  "text": "“叮”“叮”两声，系统面板弹了出来。\n\n“一”“二”“三”，教官喊着口令，新兵们齐步向前。\n\n“雾镇”“白线”两个词，他在本子上写了又划掉。\n\n“砰”“砰”“砰”三声枪响，整条街都安静了。\n\n“仁”“义”“礼”“智”“信”五个字刻在祠堂的门楣上。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-12",
+  "text": "门外传来脚步声。“咚”“咚”“咚”，有人敲门。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-12",
+  "text": "“你来了”“我来了”他们相视一笑。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-12",
+  "text": "“走吧”“再等等”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "吧”"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-12",
+  "text": "“走吧”“再等等”，两人同时开口。",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "等”"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-13",
+  "text": "这批货要三—五天才能到。\n————分割线————",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-13",
+  "text": "这批货要三—五天才能到。\n————分割线————",
+  "rules": {
+   "ability_tags": [
+    "定",
+    "明"
+   ],
+   "panel_prefixes": [
+    "任务",
+    "可领取"
+   ],
+   "tag_brackets": [
+    [
+     "【",
+     "】"
+    ]
+   ],
+   "quote_pairs": [
+    [
+     "“",
+     "”"
+    ],
+    [
+     "‘",
+     "’"
+    ]
+   ],
+   "short_chain": {
+    "max_chars": 6,
+    "min_run": 3
+   },
+   "short_paragraph_run": {
+    "max_chars": 12,
+    "min_run": 4
+   },
+   "dense_paragraph": {
+    "max_chars": 150,
+    "max_people": 3,
+    "min_clauses": 6
+   },
+   "long_speech": {
+    "max_chars": 40,
+    "min_sentences": 3
+   },
+   "characters": [
+    "孙越",
+    "秦岚",
+    "江禾",
+    "老冯",
+    "黑衣人",
+    "陈朗",
+    "宋明",
+    "吕远",
+    "陆川",
+    "老钱",
+    "唐老师"
+   ],
+   "dialogue_soft_wrap": false,
+   "ignore": []
+  },
+  "expect": []
+ },
+ {
+  "from": "FP3-13",
+  "text": "本卷第三—五章写的是雾镇旧事。\n每人每天限领两—三瓶药剂。\n队伍里大概有十—二十个人。\n战争从一九三七—一九四五年，打了八年。\n这批货要3—5天才能到。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-13",
+  "text": "林默关上了门。\n\n————————\n\n第二天一早，雨停了。\n\n————分割线————\n\n他推开窗，看见院子里站着一个人。\n\n——————以下为番外——————\n\n番外的故事从十年前说起。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-13",
+  "text": "他咬着牙说—我不去。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-13",
+  "text": "北京—上海的列车晚点了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-13",
+  "text": "不是—不是这样的。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-13",
+  "text": "他喊———救命———",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "———"
+   ],
+   [
+    "P05",
+    "REVIEW",
+    "———"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-14",
+  "text": "附件名叫“方案（终稿）.pptx”。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "附件名叫“方案(终稿).docx”。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-14",
+  "text": "道具：“回城卷轴”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "说明：“使用后返回最近的安全区”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "回收价：“12银币”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "称号：“雾镇拾荒人”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "“咚”“咚”“咚”，山门外有人敲了三下。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "“松”“静”“稳”，是师父教他的三字诀。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "她的T恤上印着Guns N’ Roses的标志。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "我们约在Dunkin’门口见。",
+  "rules": null,
+  "expect": [
+   [
+    "P01",
+    "ERROR",
+    "’"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-14",
+  "text": "我们约在Dunkin'门口见。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "'"
+   ]
+  ]
+ },
+ {
+  "from": "FP3-14",
+  "text": "秦岚：收到:)",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "江禾：晚安;)",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "这批货要三—五天才能到。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "FP3-14",
+  "text": "————分割线————",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-01",
+  "text": "```正文\n第三章 雾镇\n\n他推开门.屋里没有人...\n老冯说：“走吧\n```",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ],
+   [
+    "P05",
+    "ERROR",
+    "..."
+   ],
+   [
+    "P01",
+    "ERROR",
+    "“"
+   ]
+  ]
+ },
+ {
+  "from": "MF-01",
+  "text": "```novel\n他推开门.屋里没有人...\n老冯说：“走吧\n```",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ],
+   [
+    "P05",
+    "ERROR",
+    "..."
+   ],
+   [
+    "P01",
+    "ERROR",
+    "“"
+   ]
+  ]
+ },
+ {
+  "from": "MF-01",
+  "text": "```vbnet\n他推开门.屋里没有人...\n老冯说：“走吧\n```",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ],
+   [
+    "P05",
+    "ERROR",
+    "..."
+   ],
+   [
+    "P01",
+    "ERROR",
+    "“"
+   ]
+  ]
+ },
+ {
+  "from": "MF-01",
+  "text": "```text title=第三章\n他推开门.屋里没有人...\n老冯说：“走吧\n```",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ],
+   [
+    "P05",
+    "ERROR",
+    "..."
+   ],
+   [
+    "P01",
+    "ERROR",
+    "“"
+   ]
+  ]
+ },
+ {
+  "from": "MF-01",
+  "text": "```python\nif hp < 0: print(\"死亡\")\n```",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-02",
+  "text": "“Emmm...我再想想。”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    "..."
+   ]
+  ]
+ },
+ {
+  "from": "MF-02",
+  "text": "“OK...那就这样吧。”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    "..."
+   ]
+  ]
+ },
+ {
+  "from": "MF-02",
+  "text": "“Sorry..我不是故意的。”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    ".."
+   ]
+  ]
+ },
+ {
+  "from": "MF-02",
+  "text": "“我...我不知道。”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    "..."
+   ]
+  ]
+ },
+ {
+  "from": "MF-02",
+  "text": "“Wait...”他说。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    "..."
+   ]
+  ]
+ },
+ {
+  "from": "MF-03",
+  "text": "他把B站/抖音都刷了一遍.Boss还在群里催方案。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-03",
+  "text": "他看了眼日历，11/07的会议已经取消了.Lisa却还没通知大家。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-03",
+  "text": "下班后要不要去喝一杯/唱个歌.Boss已经先走了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-03",
+  "text": "他把B站和抖音都刷了一遍.Boss还在群里催方案。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-03",
+  "text": "配置文件在../conf/雾镇.toml里。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-03",
+  "text": "文件在 docs/第一章.md 里。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-03",
+  "text": "他看了眼日历，11/07的会议已经取消了.3点的会照常开。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-03",
+  "text": "他把B站/抖音都刷了一遍.boss还在群里催方案。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-03",
+  "text": "下班后要不要去喝一杯/唱个歌.ok，就这么定了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-04",
+  "text": "【是否接受传承？】[选择](接受/拒绝)",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "MF-04",
+  "text": "他看了一眼面板：[当前任务](护送商队.Boss正在靠近)",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "ERROR",
+    "."
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "MF-04",
+  "text": "【是否接受传承？】[选择](接受或拒绝)",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "MF-04",
+  "text": "[见第一章](第一章.md)",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-04",
+  "text": "[见第一章](../第一章.md)",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-05",
+  "text": "他低声念出能力名：\n【定.】\n四周的声音一下子消失了。",
+  "rules": {
+   "profile": "raw-panel",
+   "ability_tags": [
+    "定",
+    "明"
+   ]
+  },
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-05",
+  "text": "他低声念出能力名：\n【明!】\n四周的声音一下子回来了。",
+  "rules": {
+   "profile": "raw-panel",
+   "ability_tags": [
+    "定",
+    "明"
+   ]
+  },
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "MF-05",
+  "text": "他低声念出能力名：\n【定。】\n四周的声音一下子消失了。",
+  "rules": {
+   "profile": "raw-panel",
+   "ability_tags": [
+    "定",
+    "明"
+   ]
+  },
+  "expect": [
+   [
+    "P03",
+    "ERROR",
+    "【定。】"
+   ]
+  ]
+ },
+ {
+  "from": "MF-05",
+  "text": "他低声念出能力名：\n【定.】\n四周的声音一下子消失了。",
+  "rules": {
+   "ability_tags": [
+    "定",
+    "明"
+   ]
+  },
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-05",
+  "text": "【任务完成.】",
+  "rules": {
+   "profile": "raw-panel",
+   "ability_tags": [
+    "定",
+    "明"
+   ]
+  },
+  "expect": []
+ },
+ {
+  "from": "MF-06",
+  "text": "他在搜索框里输入了 \"Grey City\" 然后按下回车。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "\""
+   ]
+  ]
+ },
+ {
+  "from": "MF-06",
+  "text": "她只回了一个 \"OK\" 就下线了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "\""
+   ]
+  ]
+ },
+ {
+  "from": "MF-06",
+  "text": "电话那头只说了一个数字 \"7\" 就挂了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "\""
+   ]
+  ]
+ },
+ {
+  "from": "MF-06",
+  "text": "她只回了一个 \"哦\" 就下线了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "\""
+   ],
+   [
+    "P06",
+    "ERROR",
+    "\""
+   ]
+  ]
+ },
+ {
+  "from": "MF-06",
+  "text": "他回了一句 '好' 就走了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "'"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "'"
+   ]
+  ]
+ },
+ {
+  "from": "MF-06",
+  "text": "他在登录框里输入了 'admin' 然后按下回车。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "'"
+   ]
+  ]
+ },
+ {
+  "from": "MF-06",
+  "text": "她只回了一个 'OK' 就下线了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "'"
+   ]
+  ]
+ },
+ {
+  "from": "MF-07",
+  "text": "他想起了那个夜晚（那年他才七岁，后来的事他一点也不记得了。",
+  "rules": null,
+  "expect": [
+   [
+    "P02",
+    "ERROR",
+    "（"
+   ]
+  ]
+ },
+ {
+  "from": "MF-07",
+  "text": "今天的任务：1)先去仓库 2)再去码头。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "MF-08",
+  "text": "他按下了`Enter，屏幕上跳出一行字.他愣住了，又按了一次`Esc`。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-08",
+  "text": "屏幕上跳出一行字：`叮!检测到宿主心率异常,请立即休息.`他揉了揉眼睛。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "!"
+   ],
+   [
+    "P06",
+    "ERROR",
+    ","
+   ],
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-08",
+  "text": "他按下了Enter，屏幕上跳出一行字.他愣住了，又按了一次`Esc`。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-08",
+  "text": "屏幕上跳出一行字：`叮!检测到宿主心率异常`他揉了揉眼睛。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "MF-08",
+  "text": "他在终端里敲了`print(\"你好\")`，回车。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-08",
+  "text": "他写下`if hp < 0: print(\"死亡\")`，又删掉了。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-09",
+  "text": "“Oh my god, 你居然真的来了！”",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "MF-09",
+  "text": "“Excuse me, 请问洗手间在哪？”",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "MF-09",
+  "text": "他戴上耳机，循环播放着Let It Go. 窗外的雪越下越大。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-09",
+  "text": "屏幕上跳出一行字，他看懂了Mission Complete! 可奖励一直没到账。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "MF-09",
+  "text": "他把手机屏保换成了Game Over.\n第二天一早，他就递了辞呈。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-09",
+  "text": "他在门口问了一句Are you OK? 屋里没人回答。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "?"
+   ]
+  ]
+ },
+ {
+  "from": "MF-09",
+  "text": "“Hello, 请问洗手间在哪？”",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "MF-09",
+  "text": "[System: Level up! 等级+1]",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-09",
+  "text": "他回了一句：“Fine, thanks.”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-10",
+  "text": "面试官问他能不能周末加班，他只回了一个No.面试官的脸当场就黑了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-10",
+  "text": "他只回了一个No. 面试官的脸当场就黑了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-10",
+  "text": "考核成绩贴出来了，他拿了个A. 老冯只拿了C。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-10",
+  "text": "“这道题我选C. 你呢？”",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-10",
+  "text": "面试官问他能不能周末加班，他只回了一个Yes.面试官的脸当场就笑开了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "MF-10",
+  "text": "A. 鲁迅\nB. 老舍\nC. 巴金",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-10",
+  "text": "他去找了Dr. 陈。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-10",
+  "text": "他住在No. 7号楼。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-11",
+  "text": "他自称是雾镇最强的拾荒人(？)，可谁也没见他出过手。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "MF-11",
+  "text": "老冯看着他，半天才憋出一句(……)，又闭上了嘴。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "MF-11",
+  "text": "他说那是他的(真名)。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "MF-11",
+  "text": "他自称是雾镇最强的拾荒人（？），可谁也没见他出过手。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-12",
+  "text": "我今天加班到11:30,Boss还在群里催。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "MF-12",
+  "text": "弹幕里刷满了666,UP主终于开口了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "MF-12",
+  "text": "十连抽出了SSR!Boss在公会频道里刷了一排问号。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "MF-12",
+  "text": "悬赏金涨到了1,000,000灵石。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-12",
+  "text": "地址是https://a.cn/s?a=1,2&b=3，你点开看看。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-12",
+  "text": "他用Node.js写了个爬虫，半夜跑完了。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-12",
+  "text": "他对Mr.Smith点了点头。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-12",
+  "text": "系统更新到v2.7.1以后就卡了。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-13",
+  "text": "“你听我说───”\n门被一脚踹开了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "───"
+   ]
+  ]
+ },
+ {
+  "from": "MF-13",
+  "text": "“你听我说―――”\n门被一脚踹开了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "―――"
+   ]
+  ]
+ },
+ {
+  "from": "MF-13",
+  "text": "他沉默了很久───，终于开口。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "───"
+   ]
+  ]
+ },
+ {
+  "from": "MF-13",
+  "text": "“你听我说──”\n门被一脚踹开了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "──"
+   ]
+  ]
+ },
+ {
+  "from": "MF-13",
+  "text": "他沉默了很久───终于开口。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "───"
+   ]
+  ]
+ },
+ {
+  "from": "MF-13",
+  "text": "「可是────」\n她的声音被风声吞没了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "────"
+   ]
+  ]
+ },
+ {
+  "from": "MF-13",
+  "text": "他喊道：“───等等！”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "───"
+   ]
+  ]
+ },
+ {
+  "from": "MF-13",
+  "text": "【────状态────】\n姓名：林默",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-13",
+  "text": "他走了。\n────────\n第二天清晨。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-13",
+  "text": "├─武器：铁剑\n└─任务物品：钥匙",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-14",
+  "text": "“不是—不是这样的！”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "MF-14",
+  "text": "“我想—我想回家。”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "MF-14",
+  "text": "“我—我不知道。”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "MF-14",
+  "text": "他喘着粗气：“快跑—快跑啊！”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "MF-14",
+  "text": "“不是——不是这样的！”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-14",
+  "text": "营业时间：周一—周五，九点开门。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-14",
+  "text": "第一—第三卷已经完结。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-14",
+  "text": "休息三—五天就好。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-14",
+  "text": "第三—五章写的是雾镇。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-14",
+  "text": "上海—上饶的线路今天停运。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "MF-15",
+  "text": "第二回合 老冯被一拳打飞出去，爬起来又冲了上去！",
+  "rules": null,
+  "expect": [
+   [
+    "P08",
+    "REVIEW",
+    " "
+   ]
+  ]
+ },
+ {
+  "from": "MF-15",
+  "text": "第一节课刚下 他就冲出了教室！",
+  "rules": null,
+  "expect": [
+   [
+    "P08",
+    "REVIEW",
+    " "
+   ]
+  ]
+ },
+ {
+  "from": "MF-15",
+  "text": "第一部手机 是他用三个月工资换来的！",
+  "rules": null,
+  "expect": [
+   [
+    "P08",
+    "REVIEW",
+    " "
+   ]
+  ]
+ },
+ {
+  "from": "MF-15",
+  "text": "第二回合开始前，老冯回头冲我们吼道：“都给我让开”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "开”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-15",
+  "text": "第三节车厢里，秦岚压低声音说：“别出声”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "声”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-15",
+  "text": "第二回 老冯出拳",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-15",
+  "text": "第一节　雾港",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-15",
+  "text": "第三章 谁在敲门？",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-15",
+  "text": "第二回合开始前，老冯回头冲我们吼了一嗓子：“都给我让开”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "开”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-15",
+  "text": "这一回合开始前，老冯回头冲我们吼了一嗓子：“都给我让开”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "开”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-16",
+  "text": "老冯把烟头摁灭在窗台上。“你小子不要命了”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "了”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-16",
+  "text": "孙越愣了一下，随即笑了。“行，听你的”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "的”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-16",
+  "text": "门被一脚踹开！“都别动”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "动”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-16",
+  "text": "她沉默了很久……“我等你回来”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "来”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-16",
+  "text": "他凭什么？“我不服”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "服”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-16",
+  "text": "夜里十一点，雨还没停。\n\n老冯把烟头摁灭在窗台上。“你小子不要命了”\n\n孙越没吭声。",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "了”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-16",
+  "text": "老冯把烟头摁灭在窗台上。“你小子不要命了。”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-16",
+  "text": "孙越愣了一下，随即笑了。“行，听你的。”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-16",
+  "text": "他把“船票”收好。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-16",
+  "text": "他在纸上写了两个词。“雾镇”“白线”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-18",
+  "text": "他终于闭上了眼睛。\n......\n＊＊＊\n第二天，雨停了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    "......"
+   ]
+  ]
+ },
+ {
+  "from": "MF-18",
+  "text": "他终于闭上了眼睛。\n\n......\n\n---\n\n第二天，雨停了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    "......"
+   ]
+  ]
+ },
+ {
+  "from": "MF-18",
+  "text": "他终于闭上了眼睛。\n\n......\n\n◆◆◆\n\n第二天，雨停了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    "......"
+   ]
+  ]
+ },
+ {
+  "from": "MF-18",
+  "text": "他终于闭上了眼睛。\n\n......\n\n* * *\n\n第二天，雨停了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    "......"
+   ]
+  ]
+ },
+ {
+  "from": "MF-18",
+  "text": "那一夜就这样过去了。\n\n＊＊＊\n\n......\n\n第二天，雨停了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    "......"
+   ]
+  ]
+ },
+ {
+  "from": "MF-18",
+  "text": "他终于闭上了眼睛。\n......\n第二天，雨停了。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "ERROR",
+    "......"
+   ]
+  ]
+ },
+ {
+  "from": "MF-18",
+  "text": "屏幕上跳出一行提示：\nMounting /dev/sdb1 ...\n...\nMount OK.",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-18",
+  "text": "他终于闭上了眼睛。\n\n…………\n\n＊＊＊\n\n第二天，雨停了。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-20",
+  "text": "他推开门\t屋里没有人。",
+  "rules": null,
+  "expect": [
+   [
+    "P08",
+    "REVIEW",
+    "\t"
+   ]
+  ]
+ },
+ {
+  "from": "MF-20",
+  "text": "他推开门 \t屋里没有人。",
+  "rules": null,
+  "expect": [
+   [
+    "P08",
+    "REVIEW",
+    " \t"
+   ]
+  ]
+ },
+ {
+  "from": "MF-20",
+  "text": "他推开门\t\t屋里没有人。",
+  "rules": null,
+  "expect": [
+   [
+    "P08",
+    "REVIEW",
+    "\t\t"
+   ]
+  ]
+ },
+ {
+  "from": "MF-20",
+  "text": "他推开门 屋里没有人。",
+  "rules": null,
+  "expect": [
+   [
+    "P08",
+    "REVIEW",
+    " "
+   ]
+  ]
+ },
+ {
+  "from": "MF-20",
+  "text": "他推开门，\t屋里没有人。",
+  "rules": null,
+  "expect": [
+   [
+    "P08",
+    "REVIEW",
+    "\t"
+   ]
+  ]
+ },
+ {
+  "from": "MF-20",
+  "text": "第一章\t雾港\n\n他推开门。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-21",
+  "text": "“我···我不知道。”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "···"
+   ]
+  ]
+ },
+ {
+  "from": "MF-21",
+  "text": "“嗯······好吧。”",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "······"
+   ]
+  ]
+ },
+ {
+  "from": "MF-21",
+  "text": "约翰·史密斯推开门。《魏书·释老志》里写过。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "MF-23",
+  "text": "```正文\n他推开门.屋里没有人...\n老冯说：“走吧\n```",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ],
+   [
+    "P05",
+    "ERROR",
+    "..."
+   ],
+   [
+    "P01",
+    "ERROR",
+    "“"
+   ]
+  ]
+ },
+ {
+  "from": "MF-23",
+  "text": "第二回合开始前，老冯回头冲我们喊：“都给我让开”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "开”"
+   ]
+  ]
+ },
+ {
+  "from": "MF-23",
+  "text": "老冯把烟掐了，看向门口：\n“谁？”\n“我，孙越。”\n“进来吧”\n“不了，我就说一句话”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-01",
+  "text": "```markdown\n第三章 群聊\n\n阿白: 在吗? 明天的副本你去不去?\n小雪: 去(刚下班), 老贺说他不去了.\n阿白: 行吧; 那就我们两个.\n```\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "?"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "?"
+   ],
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ],
+   [
+    "P06",
+    "ERROR",
+    "."
+   ],
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "ERROR",
+    ";"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "CLM-01",
+  "text": "```\n# 第三章 群聊\n\n阿白: 在吗? 明天的副本你去不去?\n小雪: 去, 老贺说他不去了.\n```",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "?"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "?"
+   ],
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "ERROR",
+    ","
+   ],
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "CLM-01",
+  "text": "```markdown\n# 第三章 群聊\n\n阿白: 在吗? 明天的副本你去不去?\n小雪: 去, 老贺说他不去了.\n```",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "?"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "?"
+   ],
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "ERROR",
+    ","
+   ],
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "CLM-01",
+  "text": "```zh\n# 第三章 群聊\n\n阿白: 在吗? 明天的副本你去不去?\n小雪: 去, 老贺说他不去了.\n```",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "?"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "?"
+   ],
+   [
+    "P06",
+    "ERROR",
+    ":"
+   ],
+   [
+    "P06",
+    "ERROR",
+    ","
+   ],
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "CLM-01",
+  "text": "```python\nif hp < 0: print(\"死亡\")\n```\n他走了。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-02",
+  "text": "“快跑！!”老冯一把推开他。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-02",
+  "text": "他愣住了……,半天没说话。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-02",
+  "text": "“你疯了吗？?”",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "?"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-02",
+  "text": "他走了，,她来了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-02",
+  "text": "“快跑”!他喊道。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-02",
+  "text": "“走吧”,他说。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-02",
+  "text": "他说 , 走吧。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-02",
+  "text": "秦岚在门外喊了一声“救命” !",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-02",
+  "text": "他擦了擦血（左臂还在发麻） .",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "CLM-02",
+  "text": "“走吧” , 他说。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-03",
+  "text": "她刚买了一台MacBook Pro, 花了一万多。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-03",
+  "text": "他通宵玩了Black Myth, 第二天起不来。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-03",
+  "text": "屏幕上跳出Game Over! 他愣住了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-03",
+  "text": "他打开了Visual Studio Code. 然后开始写代码。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "CLM-03",
+  "text": "这居然是SSR! 战力",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-03",
+  "text": "面板上写着[System: Level up! 等级+1]。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-04",
+  "text": "系统给了他一瓶药水(HP+50), 他一口喝了下去。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-04",
+  "text": "他看向坐标(12, 34), 调用max(a, b)计算公式f(x)是线性的，提升属性(HP).",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-04",
+  "text": "他调用了max(a, b); 结果却是零。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ";"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-04",
+  "text": "系统给了他一瓶药水(HP+50),他一口喝了下去。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-04",
+  "text": "他把坐标(12, 34)发给了老冯, 老冯没回。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CLM-04",
+  "text": "The value f(x), as noted, is linear.",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-05",
+  "text": "他擦了擦血（左臂还在发麻)，低声道：(先撤退）.",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ")"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "CLM-05",
+  "text": "【系统指令：`kill -9` --force】: 启动!",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    ":"
+   ],
+   [
+    "P06",
+    "ERROR",
+    "!"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-05",
+  "text": "【定】。",
+  "rules": null,
+  "expect": [
+   [
+    "P14",
+    "REVIEW",
+    "【定】。"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-05",
+  "text": "【风铃护符：验证完成】 【积分奖励已到账】",
+  "rules": null,
+  "expect": [
+   [
+    "P14",
+    "REVIEW",
+    "】 【积分奖励已到账】"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-05",
+  "text": "老冯说：“第一件事，别回头。\n“第二件事，天亮前回来。”",
+  "rules": null,
+  "expect": [
+   [
+    "P15",
+    "REVIEW",
+    "“第一件事，别回头。"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-07",
+  "text": "她点开置顶帖[更新说明](今晚更新到v3.1了.明天休息一天)看了看。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "ERROR",
+    "."
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-07",
+  "text": "她点开置顶帖[更新说明](今晚更新了.明天休息)看了看。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "ERROR",
+    "."
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-07",
+  "text": "她点开[第一章](第一章.md)看了看。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-07",
+  "text": "她点开[第一章](../第一章.md)看了看。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-08",
+  "text": "他回忆起刻在碑上的四个字：\n“天下第一”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-08",
+  "text": "他这才知道墙上那四个字是什么：\n“生死自负”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-08",
+  "text": "他回头看了一眼门牌：“雾镇第七回收站”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "站”"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-08",
+  "text": "他想起来她念过的那首诗的题目：“雾港”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "港”"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-08",
+  "text": "他回忆起刻在碑上的四个字：\n“天下第一”\n他这才知道墙上那四个字是什么：\n“生死自负”\n他回头看了一眼门牌：“雾镇第七回收站”\n他想起来她念过的那首诗的题目：“雾港”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "站”"
+   ],
+   [
+    "P09",
+    "REVIEW",
+    "港”"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-08",
+  "text": "他走回巷口，抬头看那块招牌：“老陈面馆”\n墙上贴着一张告示，写的应该是：\n“闲人免进”\n他回到宿舍，看了眼门上的名牌：“三〇七室”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-08",
+  "text": "老冯吼道：“快走”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "走”"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-08",
+  "text": "他点了点头：“走吧”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "吧”"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-08",
+  "text": "他回忆道：\n“走吧”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "吧”"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-09",
+  "text": "小雪：我也这么觉得(╯°□°）╯︵ ┻━┻",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-09",
+  "text": "小雪：气死我了(ノ°Д°）ノ︵ ┻━┻",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-09",
+  "text": "【系统】宿主情绪异常(╯°□°）╯︵ ┻━┻，已记录。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-09",
+  "text": "他擦了擦血（左臂还在发麻)，低声道。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-09",
+  "text": "好）",
+  "rules": null,
+  "expect": [
+   [
+    "P02",
+    "ERROR",
+    "）"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-10",
+  "text": "营业时间：星期一—星期五。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-10",
+  "text": "本卷第一章—第四章写的是雾港。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-10",
+  "text": "营业时间：周一—周五。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-10",
+  "text": "本卷第一—四章写的是雾港。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-10",
+  "text": "本卷第1—4章写的是雾港。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-10",
+  "text": "他走了—走得很远。",
+  "rules": null,
+  "expect": [
+   [
+    "P05",
+    "REVIEW",
+    "—"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-11",
+  "text": "他会Java、.NET和Python。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-11",
+  "text": "附件：.zip、.pdf、.docx都行。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-11",
+  "text": "（.NET版本太老了）他叹了口气。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-11",
+  "text": "“.NET？”老周愣了一下，“那是什么？”",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-11",
+  "text": "他打开了.NET的文档。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-11",
+  "text": "他打开了电脑.Windows启动了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    "."
+   ]
+  ]
+ },
+ {
+  "from": "CLM-12",
+  "text": "“真的吗！！！！！”",
+  "rules": {
+   "profile": "light"
+  },
+  "expect": [
+   [
+    "P04",
+    "REVIEW",
+    "！！！！！"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-12",
+  "text": "“真的吗！！！”",
+  "rules": {
+   "profile": "light"
+  },
+  "expect": []
+ },
+ {
+  "from": "CLM-12",
+  "text": "他说——算了。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-13",
+  "text": "“晴”“雨”两个字，他写了一下午。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-13",
+  "text": "他翻开本子。\n“晴”“雨”两个字，他写了一下午。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-13",
+  "text": "“天王盖地虎”“宝塔镇河妖”，这两句黑话是老冯教他的。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-13",
+  "text": "“晴”“雨”“风”三个字，他写了一下午。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CLM-13",
+  "text": "“你去哪”“回家。”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "哪”"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-13",
+  "text": "“我们走吧”“好的我知道”",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "吧”"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-13",
+  "text": "“你去哪”“回家”他说。",
+  "rules": null,
+  "expect": [
+   [
+    "P09",
+    "REVIEW",
+    "家”"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-14",
+  "text": "他刚站稳，眼前跳出一行字。\n\n【系统提示：检测到宿主体内气血异常波动，已自动开启灵息回流模式，请宿主尽快前往安全】。\n\n他愣住了。",
+  "rules": null,
+  "expect": [
+   [
+    "P14",
+    "REVIEW",
+    "【系统提示：检测到宿主体内气血异常波动，已自动开启灵息回流模式，请宿主尽快前往安全】。"
+   ]
+  ]
+ },
+ {
+  "from": "CLM-14",
+  "text": "他刚站稳，眼前跳出一行字。\n\n【系统提示：检测到宿主体内气血异常波动，已自动开启灵息回流模式，请宿主尽快前往安全区】。\n\n他愣住了。",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CRIT-01",
+  "text": "阿喵：(╯°口°)╯︵ ┻━┻",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-01",
+  "text": "阿喵：谁动了我冰箱里的布丁(╬▔皿▔)╯",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-01",
+  "text": "老周：不是我(⊙口⊙)",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-01",
+  "text": "阿喵：气死我了(｀益´)",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-01",
+  "text": "小林：我当场石化(￣口￣)",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-01",
+  "text": "新书起航，求收藏求推荐！(°口°)",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-01",
+  "text": "阿喵：说好的布丁呢？\n小林：被我吃了\n阿喵：(╯°口°)╯︵ ┻━┻\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-01",
+  "text": "阿喵：(╯°□°）╯︵ ┻━┻",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CRIT-01",
+  "text": "阿喵：(╯°口°）╯︵ ┻━┻",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CRIT-01",
+  "text": "老周：不是我(⊙口⊙）",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CRIT-02",
+  "text": "信的最后一句是：Thank you for everything (谢谢你为我做的一切).",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-02",
+  "text": "她的英文名片上印着：Lin Xiaoman (林小满), Senior Engineer。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-02",
+  "text": "The word for it is entropy (熵).",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-02",
+  "text": "秦岚(那个女人)走了。",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "REVIEW",
+    "("
+   ],
+   [
+    "P06",
+    "REVIEW",
+    ")"
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-03",
+  "text": "# 第八章　补丁\n\n林舟把修好的脚本贴进了群里。\n\n```python\nhp = 100\nprint(\"开始战斗\")\nprint(\"受到伤害\")\nprint(\"血量见底\")\nprint(\"你死了\")\n```\n\n没有人回他。\n",
+  "rules": null,
+  "expect": []
+ },
+ {
+  "from": "CRIT-04",
+  "text": "　　秦掌柜开口就是生意。\n　　“我姓秦，在南城做了十年押运。\n　　这趟活儿给你三成，先付一半。\n　　路上不许问货是什么。”\n",
+  "rules": {
+   "dialogue_soft_wrap": true
+  },
+  "expect": []
+ },
+ {
+  "from": "CRIT-04",
+  "text": "　　“我姓秦，在南城做了十年押运。\n　　这趟活儿　给你三成，先付一半。\n　　路上不许问货是什么。”",
+  "rules": {
+   "dialogue_soft_wrap": true
+  },
+  "expect": [
+   [
+    "P08",
+    "REVIEW",
+    "　"
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-04",
+  "text": "　　秦掌柜开口就是生意。\n　　“我姓秦，在南城做了十年押运。\n　　这趟活儿给你三成，先付一半。\n　　路上不许问货是什么。”\n",
+  "rules": null,
+  "expect": [
+   [
+    "P01",
+    "ERROR",
+    "“"
+   ],
+   [
+    "P01",
+    "ERROR",
+    "”"
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-05",
+  "text": "# 第二章\n\n他说,走吧。\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-05",
+  "text": "﻿# 第二章\n\n他说,走吧。\n",
+  "rules": null,
+  "expect": [
+   [
+    "P06",
+    "ERROR",
+    ","
+   ]
+  ]
+ },
+ {
+  "from": "CRIT-05",
+  "text": "他喊：“走！！！”",
+  "rules": {
+   "stacked_mark_limit": 3
+  },
+  "expect": []
+ },
+ {
+  "from": "CRIT-05",
+  "text": "他喊：“走！！！”",
+  "rules": null,
+  "expect": [
+   [
+    "P04",
+    "REVIEW",
+    "！！！"
+   ]
+  ]
+ }
+]

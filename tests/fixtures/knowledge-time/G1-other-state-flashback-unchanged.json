@@ -1,0 +1,80 @@
+{
+ "group": "遗留（不在本轮范围）",
+ "note": "不是知情，是谁拿着铜匣：第2章10:00交给乙，第3章倒叙09:00写乙拿着。本轮只改知情，这一类仍按章节先后，两版都判一致。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  },
+  "item:box": {
+   "name": "铜匣",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "item"
+  },
+  "person:yi": {
+   "name": "乙",
+   "aliases": [
+    "乙"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "清早，当铺的伙计把铜匣锁进了后柜。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "十点，甲把铜匣交给了乙。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "九点，乙抱着铜匣站在当铺门口。\n"
+ },
+ "facts": [
+  {
+   "id": "F-02-01",
+   "entity": "item:box",
+   "attribute": "holder",
+   "value": "乙",
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第02章",
+   "time": "10:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "item:box",
+   "attribute": "holder",
+   "value": "乙",
+   "basis": "witnessed_action",
+   "quote": "乙抱着铜匣站在当铺门口",
+   "time": "09:00"
+  }
+ ],
+ "expect": {
+  "status": "CONSISTENT",
+  "claims": {
+   "C-03-01": "CONSISTENT"
+  },
+  "limitation": true
+ }
+}

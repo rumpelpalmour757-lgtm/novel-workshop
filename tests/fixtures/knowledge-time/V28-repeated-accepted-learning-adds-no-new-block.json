@@ -1,0 +1,104 @@
+{
+ "group": "多次状态变更",
+ "note": "第三轮复核（随机用例 5646）：已采纳 D1 09:00 知道、D2 09:00 又写这才知道（中间没写忘记）；本章只写钟点09:00的一场写不知道。账本本身两种读法都说得通（重讲，或中间漏记了忘记），这一步不加新的冲突，待核。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "obj:key": {
+   "name": "钥匙",
+   "aliases": [
+    "钥匙"
+   ],
+   "kind": "item"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "第1章：铜匣和钥匙。\n",
+   "story_time": "D1 10:00"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "第2章：铜匣和钥匙。\n"
+  },
+  "3": {
+   "status": "accepted",
+   "text": "第3章：铜匣和钥匙。\n",
+   "story_time": "D1"
+  }
+ },
+ "candidate": {
+  "chapter": 4,
+  "text": "第1句说到铜匣。\n第2句说到铜匣。\n第3句说到铜匣。\n"
+ },
+ "facts": [
+  {
+   "id": "F1",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "src0",
+   "time": "D2 09:00",
+   "change": true
+  },
+  {
+   "id": "F2",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "src1",
+   "time": "D1 09:00"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "testimony",
+   "quote": "第1句说到铜匣",
+   "time": "D1 08:00",
+   "change": true
+  },
+  {
+   "id": "C2",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "witnessed_action",
+   "quote": "第2句说到铜匣",
+   "time": "09:00"
+  },
+  {
+   "id": "C3",
+   "entity": "event:taken",
+   "attribute": "location",
+   "value": "门口",
+   "basis": "witnessed_action",
+   "quote": "第3句说到铜匣",
+   "time": "D2 09:00",
+   "change": true
+  }
+ ],
+ "expect": {
+  "status": "CONFLICTS",
+  "claims": {
+   "C1": "UNSUPPORTED",
+   "C2": "KNOWLEDGE_PENDING",
+   "C3": "NO_BASELINE"
+  }
+ }
+}

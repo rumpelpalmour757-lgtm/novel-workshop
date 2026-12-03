@@ -1,0 +1,65 @@
+{
+ "group": "跨章倒叙",
+ "note": "反例：第1章08:00已经得知，第3章倒叙到09:00写知道，应当一致。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "八点，伙计跑来告诉甲：铜匣被人取走了。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "甲在码头等了一夜船。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "那天早上九点，甲站在当铺门口，没有进去。\n他早就知道铜匣被人取走了，进去也没用。\n"
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "第01章",
+   "time": "08:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他早就知道铜匣被人取走了",
+   "time": "09:00"
+  }
+ ],
+ "expect": {
+  "status": "CONSISTENT",
+  "claims": {
+   "C-03-01": "CONSISTENT"
+  }
+ }
+}

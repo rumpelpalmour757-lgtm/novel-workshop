@@ -1,0 +1,127 @@
+{
+ "group": "同章先后",
+ "note": "第三轮复核（随机用例 200569）：本章 D1 08:00 写得知，和已采纳的 D1 09:00“还不知道”对不上（它自己判冲突）；本章另写 D2 09:00 忘了，可以解释只写钟点09:00的一场“不知道”。错的那一处不能连带让对的那一处失效，这一场待核。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "obj:key": {
+   "name": "钥匙",
+   "aliases": [
+    "钥匙"
+   ],
+   "kind": "item"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "第1章：铜匣和钥匙。\n",
+   "story_time": "D1"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "第2章：铜匣和钥匙。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "第1句说到铜匣。\n第2句说到铜匣。\n第3句说到铜匣。\n"
+ },
+ "facts": [
+  {
+   "id": "F1",
+   "entity": "obj:key",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 2,
+   "layer": "abandoned",
+   "basis": "text_statement",
+   "source": "src0",
+   "time": "08:00",
+   "change": true
+  },
+  {
+   "id": "F2",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "src1",
+   "time": "D1 09:00"
+  },
+  {
+   "id": "F3",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 3,
+   "layer": "accepted",
+   "basis": "witnessed_action",
+   "source": "src2",
+   "time": "D1 08:00",
+   "change": true
+  },
+  {
+   "id": "F4",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "chapter": 2,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "src3",
+   "time": "08:00",
+   "change": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "第1句说到铜匣",
+   "time": "D1 08:00",
+   "change": true
+  },
+  {
+   "id": "C2",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "text_statement",
+   "quote": "第2句说到铜匣",
+   "time": "D2 09:00",
+   "change": true
+  },
+  {
+   "id": "C3",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "text_statement",
+   "quote": "第3句说到铜匣",
+   "time": "09:00"
+  }
+ ],
+ "story_time": {
+  "from": "09:00",
+  "to": "11:00"
+ },
+ "expect": {
+  "status": "CONFLICTS",
+  "claims": {
+   "C1": "TIME_CONFLICT",
+   "C2": "KNOWLEDGE_PENDING",
+   "C3": "KNOWLEDGE_PENDING"
+  }
+ }
+}

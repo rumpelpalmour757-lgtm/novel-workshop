@@ -121,7 +121,7 @@ python3 scripts/learning_loop.py apply 记录 事件.json --project-id 书名 --
 python3 scripts/chapter_gate.py status 记录 --chapter-id 本章ID
 ```
 
-`chapter_gate.py` 只读，写入只走 `learning_loop.py apply`。两个命令加 `-I`、`-B` 也能跑。它们通过操作系统文件锁保护写入（POSIX 用 `fcntl`，原生 Windows 用 `msvcrt`）；不支持锁或无法运行脚本的环境，照“没有脚本时怎么记”人工记。`apply` 返回的 `version` 与 `--if-version` 是整份记录的存储 CAS 令牌（`chapter_gate.py status` 里叫 `store_version`）；阶段确认用 `presentation_version`，两者不能混用。
+`chapter_gate.py` 只读，写入只走 `learning_loop.py apply`。两个命令加 `-I`、`-B` 也能跑。它们通过操作系统文件锁保护写入（POSIX 用 `fcntl`，原生 Windows 用 `msvcrt`；原生 Windows 这一支 r5.61 才加，没有在 Windows 真机上验证）；不支持锁或无法运行脚本的环境，照“没有脚本时怎么记”人工记。`apply` 返回的 `version` 与 `--if-version` 是整份记录的存储 CAS 令牌（`chapter_gate.py status` 里叫 `store_version`）；阶段确认用 `presentation_version`，两者不能混用。
 
 **整本书的策略**（`configure`）。只设置协作策略，不创建任何章节确认；不带 `chapter_id`，带了会被拒绝：
 

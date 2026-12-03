@@ -1,0 +1,84 @@
+{
+ "group": "多次状态变更",
+ "note": "审查发现：已采纳的第3章写12:00甲还不知道；第5章倒叙写甲08:00就得知了（change）。和12:00那条冲突。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "七点，甲还不知道铜匣的事。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "甲在码头等船。\n"
+  },
+  "3": {
+   "status": "accepted",
+   "text": "中午十二点，甲还是不知道铜匣的事。\n"
+  },
+  "4": {
+   "status": "accepted",
+   "text": "下午甲去了当铺。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 5,
+  "text": "回到那天早上八点，伙计告诉甲，铜匣被取走了，甲这才知道。\n"
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "time": "07:00"
+  },
+  {
+   "id": "F-03-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 3,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第03章",
+   "time": "12:00"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-05-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "change": true,
+   "quote": "伙计告诉甲，铜匣被取走了，甲这才知道",
+   "time": "08:00"
+  }
+ ],
+ "expect": {
+  "status": "CONFLICTS",
+  "claims": {
+   "C-05-01": "TIME_CONFLICT"
+  }
+ }
+}

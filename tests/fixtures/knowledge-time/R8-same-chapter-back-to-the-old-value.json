@@ -1,0 +1,71 @@
+{
+ "group": "同章先后",
+ "note": "审查发现：同一章10:00写得知（change），11:00又写还不知道，没写变化：本章自相矛盾。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "八点，甲还不知道铜匣的事。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 2,
+  "text": "十点，甲拆开信，这才知道铜匣已经被人取走了。\n十一点，甲还不知道铜匣的事。\n"
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章",
+   "time": "08:00"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-02-01",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "witnessed_action",
+   "quote": "这才知道铜匣已经被人取走了",
+   "time": "10:00",
+   "change": true
+  },
+  {
+   "id": "C-02-02",
+   "entity": "event:taken",
+   "attribute": "known_by.甲",
+   "value": false,
+   "basis": "text_statement",
+   "quote": "十一点，甲还不知道铜匣的事",
+   "time": "11:00"
+  }
+ ],
+ "expect": {
+  "status": "CONFLICTS",
+  "claims": {
+   "C-02-01": "CHANGE_PROPOSED",
+   "C-02-02": "TIME_CONFLICT"
+  }
+ }
+}

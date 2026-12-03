@@ -1,0 +1,123 @@
+{
+ "group": "合理误信",
+ "note": "乙骗甲说铜匣还在当铺（甲的看法），实际在丙手里。第3章甲照着误信去当铺：看法一致；写成甲知道铜匣在丙手里，没有证据；靠传闻写知道，不算直接证据。",
+ "entities": {
+  "event:taken": {
+   "name": "铜匣被取走",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "event"
+  },
+  "person:jia": {
+   "name": "甲",
+   "aliases": [
+    "甲"
+   ],
+   "kind": "person"
+  },
+  "item:box": {
+   "name": "铜匣",
+   "aliases": [
+    "铜匣"
+   ],
+   "kind": "item"
+  },
+  "event:with-bing": {
+   "name": "铜匣在丙手里",
+   "aliases": [
+    "丙"
+   ],
+   "kind": "event"
+  }
+ },
+ "chapters": {
+  "1": {
+   "status": "accepted",
+   "text": "乙对甲说：铜匣还锁在当铺后柜。\n其实铜匣早被丙拿走了。\n"
+  },
+  "2": {
+   "status": "accepted",
+   "text": "甲在码头等了一夜船。\n"
+  }
+ },
+ "candidate": {
+  "chapter": 3,
+  "text": "九点，甲去了当铺，要赎那只铜匣。\n他以为铜匣还在后柜。\n听人说丙拿走了铜匣，他不信。\n"
+ },
+ "facts": [
+  {
+   "id": "F-01-01",
+   "entity": "item:box",
+   "attribute": "belief.甲.铜匣下落",
+   "value": "当铺",
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "testimony",
+   "source": "第01章 乙对甲说",
+   "time": "08:00"
+  },
+  {
+   "id": "F-01-02",
+   "entity": "item:box",
+   "attribute": "holder",
+   "value": "丙",
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "text_statement",
+   "source": "第01章 叙述",
+   "time": "08:00"
+  },
+  {
+   "id": "F-01-03",
+   "entity": "event:with-bing",
+   "attribute": "belief.甲.铜匣下落",
+   "value": "当铺",
+   "chapter": 1,
+   "layer": "accepted",
+   "basis": "testimony",
+   "source": "第01章 乙对甲说",
+   "time": "08:00"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C-03-01",
+   "entity": "item:box",
+   "attribute": "belief.甲.铜匣下落",
+   "value": "当铺",
+   "basis": "text_statement",
+   "quote": "他以为铜匣还在后柜",
+   "time": "09:00"
+  },
+  {
+   "id": "C-03-02",
+   "entity": "event:with-bing",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "text_statement",
+   "quote": "他以为铜匣还在后柜",
+   "time": "09:00"
+  },
+  {
+   "id": "C-03-03",
+   "entity": "event:with-bing",
+   "attribute": "known_by.甲",
+   "value": true,
+   "basis": "testimony",
+   "quote": "听人说丙拿走了铜匣",
+   "time": "09:00"
+  }
+ ],
+ "expect": {
+  "status": "CONFLICTS",
+  "claims": {
+   "C-03-01": "CONSISTENT",
+   "C-03-02": "NO_BASELINE",
+   "C-03-03": "UNSUPPORTED"
+  },
+  "notes": {
+   "C-03-02": "猜测或看法"
+  }
+ }
+}
