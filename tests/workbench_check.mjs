@@ -128,11 +128,14 @@ await check("r5.59：页面里没有“改稿建议”和“Google AI”两个�
 });
 
 await check("配置目录按系统放在用户目录下，可用环境变量改", async () => {
-  assert.equal(configDirectory({ NOVEL_WORKSHOP_CONFIG_DIR: "/x/y" }, "linux", "/home/a"), resolve("/x/y"));  // resolve() adds the drive letter on Windows
-  assert.equal(configDirectory({}, "linux", "/home/a"), "/home/a/.config/novel-workshop");
-  assert.equal(configDirectory({ XDG_CONFIG_HOME: "/home/a/cfg" }, "linux", "/home/a"), "/home/a/cfg/novel-workshop");
-  assert.equal(configDirectory({ APPDATA: "C:\\Users\\a\\AppData\\Roaming" }, "win32", "C:\\Users\\a").replaceAll("\\", "/"), "C:/Users/a/AppData/Roaming/novel-workshop");
-  assert.equal(configDirectory({}, "darwin", "/Users/a"), "/Users/a/Library/Application Support/novel-workshop");
+  // The function joins with the separators of the machine it runs on, so compare with "/" throughout; resolve()
+  // also adds the drive letter on Windows.
+  const dir = (...args) => configDirectory(...args).replaceAll("\\", "/");
+  assert.equal(dir({ NOVEL_WORKSHOP_CONFIG_DIR: "/x/y" }, "linux", "/home/a"), resolve("/x/y").replaceAll("\\", "/"));
+  assert.equal(dir({}, "linux", "/home/a"), "/home/a/.config/novel-workshop");
+  assert.equal(dir({ XDG_CONFIG_HOME: "/home/a/cfg" }, "linux", "/home/a"), "/home/a/cfg/novel-workshop");
+  assert.equal(dir({ APPDATA: "C:\\Users\\a\\AppData\\Roaming" }, "win32", "C:\\Users\\a"), "C:/Users/a/AppData/Roaming/novel-workshop");
+  assert.equal(dir({}, "darwin", "/Users/a"), "/Users/a/Library/Application Support/novel-workshop");
 });
 
 await check("启动器参数：只读、可编辑、作品目录、演示", async () => {
