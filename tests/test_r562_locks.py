@@ -58,8 +58,8 @@ PINNED_FILES_SHA256 = {
     "install.py": "8a7a4c5eb6c3f69557847f5ea24ff011cfd8d2ec0764c9d54e0891ef975237ad",
 }
 R561_INSTALL_SHA256 = "1a675de56ac7643469436fd99fbbbe146c2cc2a8176ae9e5db2bb832671a1879"
-# r5.60's bytes of the three files r5.61 changed (and of chapter_gate.py, which r5.61 changed too and the author has
-# not decided on yet), kept to show what the lock replaced. The other three bound scripts are r5.60's.
+# r5.60's bytes of the three files r5.61 changed (and of chapter_gate.py, which r5.61 changed too; the author accepted
+# that change after reading the diff), kept to show what the lock replaced. The other three bound scripts are r5.60's.
 R560_SHA256 = {
     "skills/novel-workshop/scripts/workflow_guard.py": "f4d644de5235f49e382018b12447c5de596c2273edeb3b947f1119f710d87200",
     "skills/novel-workshop/scripts/project_state.py": "48f938f4df33e0d7805d75593bb15802d8ff397f7c060e59e61ac63c8d2011c1",
