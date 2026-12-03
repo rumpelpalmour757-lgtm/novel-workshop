@@ -249,11 +249,11 @@ class Wiring(unittest.TestCase):
             proc = subprocess.run([sys.executable, "-I", "-B", str(SKILL / "scripts" / "export_portable.py"), str(target),
                                    "--mode", "sale"], capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-            archive = zipfile.ZipFile(target)
-            self.assertIn("novel-workshop/" + MODULE, archive.namelist())
-            portable = archive.read("portable-novel-workshop.md").decode("utf-8")
-            self.assertIn("# 张力与代价", portable)
-            self.assertIn("## 每章五问", portable)
+            with zipfile.ZipFile(target) as archive:  # closed before the folder goes: Windows will not delete an open file
+                self.assertIn("novel-workshop/" + MODULE, archive.namelist())
+                portable = archive.read("portable-novel-workshop.md").decode("utf-8")
+                self.assertIn("# 张力与代价", portable)
+                self.assertIn("## 每章五问", portable)
 
     def test_each_judgment_lives_in_one_module(self):
         texts = {path.name: path.read_text(encoding="utf-8") for path in (SKILL / "references").glob("*.md")}

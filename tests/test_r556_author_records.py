@@ -347,7 +347,8 @@ class ConflictsStopUntilASideIsChosen(InstallerFixture):
         self.assertNotIn("added", entry)
         self.assertEqual(tree(self.dest), installed)
         self.assertIn(REGISTER, err)  # named on stderr too, with where this package's copy is
-        self.assertIn(str(self.new / "skills" / "novel-workshop" / REGISTER), err)
+        # The installer names its own resolved folder, which on Windows can spell the temporary folder differently.
+        self.assertIn(str((self.new / "skills" / "novel-workshop").resolve() / REGISTER), err)
         code, out, err = self.run_installer(self.new, "--upgrade", "--keep", "package")
         self.assertEqual(code, 0, err)
         entry = self.entries(out)["novel-workshop"]

@@ -10,7 +10,7 @@ import { spawn } from "node:child_process";
 import { Agent, get } from "node:http";
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const skill = process.argv[2];
@@ -128,7 +128,7 @@ await check("r5.59：页面里没有“改稿建议”和“Google AI”两个�
 });
 
 await check("配置目录按系统放在用户目录下，可用环境变量改", async () => {
-  assert.equal(configDirectory({ NOVEL_WORKSHOP_CONFIG_DIR: "/x/y" }, "linux", "/home/a"), "/x/y");
+  assert.equal(configDirectory({ NOVEL_WORKSHOP_CONFIG_DIR: "/x/y" }, "linux", "/home/a"), resolve("/x/y"));  // resolve() adds the drive letter on Windows
   assert.equal(configDirectory({}, "linux", "/home/a"), "/home/a/.config/novel-workshop");
   assert.equal(configDirectory({ XDG_CONFIG_HOME: "/home/a/cfg" }, "linux", "/home/a"), "/home/a/cfg/novel-workshop");
   assert.equal(configDirectory({ APPDATA: "C:\\Users\\a\\AppData\\Roaming" }, "win32", "C:\\Users\\a").replaceAll("\\", "/"), "C:/Users/a/AppData/Roaming/novel-workshop");

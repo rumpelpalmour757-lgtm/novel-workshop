@@ -275,13 +275,13 @@ class SourceAndExport(unittest.TestCase):
             proc = subprocess.run([sys.executable, "-I", "-B", str(SKILL / "scripts" / "export_portable.py"), str(target),
                                    "--mode", "sale", "--portable-profile", "full"], capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-            archive = zipfile.ZipFile(target)
-            names = archive.namelist()
-            self.assertIn("novel-workshop/" + MODULE, names)
-            self.assertIn("novel-workshop/" + TEMPLATE, names)
-            portable = archive.read("portable-novel-workshop.md").decode("utf-8")
-            self.assertIn("# 多线并行：分线、跨线知情、切换与交汇", portable)
-            self.assertIn("# 多线并行工作表", portable)
+            with zipfile.ZipFile(target) as archive:  # closed before the folder goes: Windows will not delete an open file
+                names = archive.namelist()
+                self.assertIn("novel-workshop/" + MODULE, names)
+                self.assertIn("novel-workshop/" + TEMPLATE, names)
+                portable = archive.read("portable-novel-workshop.md").decode("utf-8")
+                self.assertIn("# 多线并行：分线、跨线知情、切换与交汇", portable)
+                self.assertIn("# 多线并行工作表", portable)
 
     def test_each_judgment_lives_in_one_module(self):
         texts = {path.name: path.read_text(encoding="utf-8") for path in (SKILL / "references").glob("*.md")}
