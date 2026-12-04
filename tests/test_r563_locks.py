@@ -4,16 +4,23 @@ chapter_gate.py is one of the files that are not changed without the author's sa
 (tests/test_r562_locks.py) and wrote down two doubts for the next version: a teacher return kept as a blob reference
 was checked against the hash in the reference without the file being read, and the path in a reference was not kept
 inside the store folder. r5.63 took both up, together with a third case found while reproducing them (returned_text
-written as a reference). The author approved editing the file for these three things and nothing else:
+written as a reference). The author approved editing the file for these three things and nothing else, and later the
+same day (2026-12-04) for a fourth:
 
 1. a teacher return whose text cannot be read is listed by status, and a new review naming it is refused
    (tests/test_r563_teacher_return_text.py);
 2. a path kept in a record is used only in the shape the tools write, and an archived chapter's record must carry
    the sha256 of its file (tests/test_r563_pointer_paths.py);
 3. a teacher_return event whose returned_text is written as a blob reference is refused
-   (tests/test_r563_teacher_return_text.py).
+   (tests/test_r563_teacher_return_text.py);
+4. an archived chapter whose history_path is not of that shape is no longer refused outright: the path is still never
+   used, and the file is read by its own name from learning-history/ in the store folder once its sha256 has been
+   checked. The rule of point 2 had locked out archives r5.62 itself wrote under a folder with a colon or a
+   backslash in its name, or a name of dots and spaces only; the author was shown two ways and chose this one
+   (tests/test_r563_pointer_paths.py, tests/test_r563_store_folders.py).
 
-So the lock moves: this file pins the r5.63 bytes and keeps the earlier hashes as history; tests/test_r562_locks.py
+So the lock moves: this file pins the r5.63 bytes with all four edits and keeps the earlier hashes as history (the
+bytes with the first three were committed and ran in CI before the fourth was made); tests/test_r562_locks.py
 keeps the other seven files where they were. The lock hashes the raw bytes, as there. chapter_gate.py is not one of
 the five scripts a delivery record is bound to, so this edit does not make earlier delivery records read STALE.
 
@@ -36,8 +43,9 @@ PKG = Path(os.environ.get("NW_PACKAGE_ROOT") or ROOT).resolve()
 SCRIPTS = PKG / "skills" / "novel-workshop" / "scripts"
 CHAPTER_GATE = "skills/novel-workshop/scripts/chapter_gate.py"
 
-CHAPTER_GATE_SHA256 = "9ad165df8f2adccc741ded00033c2c62d15daae41cb8eee16da7134c91557e4d"
-# What the lock replaced: r5.61's bytes (r5.62 shipped the same; the author accepted them in r5.62), and r5.60's.
+CHAPTER_GATE_SHA256 = "f4f0cf51d2d48af3f2ca704f7d0f9d3565f24c5d7953c40dca246c753949b0dd"
+# What the lock replaced: the r5.63 bytes before the fourth edit, r5.61's bytes (r5.62 shipped the same; the author accepted them in r5.62), and r5.60's.
+R563_THREE_EDITS_SHA256 = "9ad165df8f2adccc741ded00033c2c62d15daae41cb8eee16da7134c91557e4d"
 R561_CHAPTER_GATE_SHA256 = "341f232273bb0982bc2bccd8eff6683d2c5ce7ffed0afa57f8ffa7f88423423e"
 R560_CHAPTER_GATE_SHA256 = "570b148498d976bb5ca8e01d6d214ceb2c6f9a1b575fb30eb27a62fb42c4f3c2"
 
@@ -76,7 +84,8 @@ class TheLock(unittest.TestCase):
                          "author's approval and a new entry here")
 
     def test_the_earlier_hashes_are_kept_as_history(self):
-        self.assertEqual(len({CHAPTER_GATE_SHA256, R561_CHAPTER_GATE_SHA256, R560_CHAPTER_GATE_SHA256}), 3)
+        self.assertEqual(len({CHAPTER_GATE_SHA256, R563_THREE_EDITS_SHA256, R561_CHAPTER_GATE_SHA256,
+                              R560_CHAPTER_GATE_SHA256}), 4)
 
     def test_the_edit_adds_and_takes_nothing_away(self):
         names = top_level_names(read(PKG / CHAPTER_GATE))
@@ -110,6 +119,8 @@ class Docs(unittest.TestCase):
                 text = read(ROOT / rel)
                 self.assertIn("作者同意这一版改上锁的 `chapter_gate.py`", text)
                 self.assertIn(CHAPTER_GATE_SHA256, text)
+                self.assertIn(R563_THREE_EDITS_SHA256, text)  # said to be the bytes before the fourth edit
+                self.assertIn("第四处", text)
                 self.assertIn(R561_CHAPTER_GATE_SHA256, text)
                 self.assertIn("tests/test_r563_locks.py", text)
         self.assertIn("test_r563_locks.py", read(ROOT / "tests" / "README.md"))

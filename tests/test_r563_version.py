@@ -29,6 +29,12 @@ def read(path):
     return path.read_bytes().decode("utf-8")
 
 
+def outside_review(notes):
+    """The notes without the section that tells what the earlier drafts said."""
+    review = notes.index("## 复核以后改的")
+    return notes[:review] + notes[notes.index("\n## ", review + 1):]
+
+
 class VersionStrings(unittest.TestCase):
     def test_readme_badge_and_downloads(self):
         text = read(ROOT / "README.md")
@@ -83,7 +89,7 @@ class ReleaseNotes(unittest.TestCase):
         self.assertIn(f"版本号 `{VERSION_ID}`", self.notes)
         self.assertNotRegex(self.notes, r"整理中|发布说明草稿")
         self.assertNotIn("@@", self.notes, "a number in the notes was left unfilled")
-        for heading in ("## 上锁的 `chapter_gate.py` 改了三处", "## 这一版没有修的", "## 哪些没有验证",
+        for heading in ("## 上锁的 `chapter_gate.py` 改了四处", "## 这一版没有修的", "## 哪些没有验证",
                         "## 没有做的对照", "## 这一版的测试说明"):
             self.assertIn(heading, self.notes)
         self.assertIn("没有做 A/B 盲评", self.notes)
@@ -107,11 +113,16 @@ class ReleaseNotes(unittest.TestCase):
         # is refused by the same rule, so every page names all three kinds, and none says "colon or backslash" alone.
         kinds = "名字带冒号、反斜杠，或者整个名字只有点和空格的自定义目录"
         self.assertIn(kinds, part)
-        self.assertIn("归档文件挪到哪里都不管用", part)
-        self.assertIn("这一条要作者定", part)
+        # What to do about the archived chapters of such a store was left to the author in the first drafts
+        # ("这一条要作者定"); the author decided on 2026-12-04, and the notes now tell the decision and the steps.
+        for phrase in ("要先把外置文件拷进默认目录才读得出", "按原来的文件名拷进存储目录下的 `learning-history/`",
+                       "`missing_history`", "是作者 2026-12-04 定的", "记录不用改，也不要手改"):
+            self.assertIn(phrase, part)
+        for phrase in ("归档文件挪到哪里都不管用", "这一条要作者定。", "这一版没有替作者选", "r5.63 读不全"):
+            self.assertNotIn(phrase, outside_review(self.notes))
+        self.assertIn("作者定了以后改的（2026-12-04", self.notes)
         self.assertNotIn("默认目录和名字里没有这两种字符", self.notes)
-        review = self.notes.index("## 复核以后改的")  # that section tells what the earlier drafts said
-        told = self.notes[:review] + self.notes[self.notes.index("\n## ", review + 1):]
+        told = outside_review(self.notes)
         for rel, text in (("docs/versions.md", None), ("docs/tools.md", None), ("tests/README.md", None),
                           (f"docs/releases/{VERSION}.md", told)):
             with self.subTest(page=rel):
@@ -124,6 +135,10 @@ class ReleaseNotes(unittest.TestCase):
         part = self.notes[start:self.notes.index("\n## ", start + 1)]
         for phrase in ("Windows、macOS 真机都没有跑过", "还没有在 CI 上跑过", "真实用户的记录没有试过"):
             self.assertIn(phrase, part)
+        # written before the first commit, true then and not after it
+        for phrase in ("分支没有推送", "改动还没有提交）"):
+            self.assertNotIn(phrase, outside_review(self.notes))
+        self.assertIn("提交 `ed0efba`，PR #25", part)
         self.assertIn("未验证", self.notes)
 
 
@@ -145,7 +160,8 @@ class WhatR562Published(unittest.TestCase):
                 self.assertIn(kept, text)
                 after = text[text.index(kept):]
                 self.assertIn("r5.63 补", after[:1200])
-        # and none of them says the r5.63 changes ran in CI
+        # The first r5.63 commit ran in CI on 2026-12-04; the edit made after it had not when this was written,
+        # and each page says so.
         for rel in ("docs/tools.md", "tests/README.md", f"docs/releases/{VERSION}.md"):
             with self.subTest(page=rel):
                 self.assertRegex(read(ROOT / rel), r"r5\.63 [^。]*还没有在 CI 上跑|CI 上还没有跑过，未验证")

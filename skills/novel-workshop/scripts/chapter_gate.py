@@ -192,18 +192,25 @@ def _resolve_archived_chapter(chapter, chapter_id, project_id, store_dir=None):
     _need(effective_dir is not None, f"Archived chapter {chapter_id} requires store_dir to read {chapter['history_path']}", "missing_history")
     base = Path(effective_dir)
     # r5.63: both checks read the record only and come before any file is touched.
-    _need(_plain_relative(chapter["history_path"]),
+    # A path of another shape is never used; the file is then looked for by its name alone, in learning-history/.
+    plain, name = _plain_relative(chapter["history_path"]), chapter["history_path"].rsplit("/", 1)[-1]
+    _need(plain or _plain_relative(name),
           f"Archived chapter {chapter_id}: history_path must stay inside the store folder and be written "
           "as archive-chapters writes it (names joined by /; no colon or backslash in a name, and no name "
           "made only of dots and spaces)", "invalid_store")
     expected_sha = chapter.get("sha256")
     _need(isinstance(expected_sha, str) and re.fullmatch(r"[0-9a-f]{64}", expected_sha) is not None,
           f"Archived chapter {chapter_id}: the record must carry the sha256 of its history file", "invalid_store")
-    candidates = [base / chapter["history_path"]]
-    if _plain_relative(f"{chapter_id}.json"):
+    candidates = [base / chapter["history_path"]] if plain else [base / "learning-history" / name]
+    if plain and _plain_relative(f"{chapter_id}.json"):
         candidates.append(base / "learning-history" / f"{chapter_id}.json")
     target = next((p for p in candidates if p.is_file()), None)
-    _need(target is not None, f"Archived chapter history file missing: {chapter['history_path']}", "missing_history")
+    _need(target is not None, f"Archived chapter history file missing: {chapter['history_path']}" if plain else
+          f"Archived chapter {chapter_id}: the path in its record is of a shape this version does not use (a name "
+          "with a colon or a backslash, or made only of dots and spaces, or a path that leaves the store folder), "
+          f"so its archive file is read only from learning-history/ beside the store, and {name} is not there. "
+          "Copy the chapter's archive file into learning-history/ under that same file name; it is checked "
+          "against the sha256 in the record, and the record stays as it is.", "missing_history")
     raw = target.read_bytes()
     _need(hashlib.sha256(raw).hexdigest() == expected_sha, f"Archived chapter history hash mismatch for {chapter_id}", "invalid_store")
     doc = json.loads(raw.decode("utf-8"))

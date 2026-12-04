@@ -12,8 +12,15 @@ rule reads the text alone and is applied before any file is touched:
 
 - a blob reference with another kind of path is not followed; the two names built from the hash
   (learning-blobs/<16 hex>.txt, learning-blobs/<64 hex>.txt) are still tried;
-- an archived chapter whose history_path is of another kind is an invalid store, and the second place the gate looks
-  (learning-history/<chapter_id>.json) is tried only when that name passes the same rule;
+- an archived chapter whose history_path is of another kind is never read from that path. Since the author's word of
+  2026-12-04 it is not refused outright either: the text after the last "/" is taken as the file name, and when
+  that name alone passes the rule the file is looked for in one place, learning-history/<that name> in the store
+  folder, and read after the checks below. When it is not there the answer is missing_history and says where to
+  copy it; when the name does not pass the rule the store is invalid, as before. (Before that day every such path
+  was an invalid store, which locked out archives r5.62 itself had written under a folder with such a name:
+  tests/test_r563_store_folders.py.)
+- for a path the rule accepts, the second place the gate looks (learning-history/<chapter_id>.json) is tried only
+  when that name passes the same rule;
 - an archived chapter's record must carry the 64-hex sha256 of its file, and the file must match it.
 
 The rule confines the paths in the record. It does not look at links: a link inside the store folder that points
@@ -305,36 +312,115 @@ class ArchivedChapters(Base):
         self.assertEqual(code, 0, out)
         self.assertEqual(json.loads(out)["status"], "final_confirmation_recorded")
 
-    def test_a_history_path_outside_the_store_folder_is_refused_and_nothing_is_read(self):
+    def test_a_history_path_outside_the_store_folder_is_never_read_from_there(self):
         for label, path in self.outside_paths():
             for sha256 in ("real", None):  # r5.62 read the file when the record carried no sha256, or the right one
                 with self.subTest(path=label, sha256=sha256):
                     store = self.planted("planted-%s-%s" % (label.replace(" ", "-"), sha256), path, sha256)
+                    # the name after the last "/" is plain for the first three; the fourth has no "/" at all
+                    by_name = label != "backslashes"
+                    expected = ("missing_history" if sha256 else "invalid_store") if by_name else "invalid_store"
                     code, out = cli(store, "ch01")
                     self.assertEqual(code, 2, out)
                     error = json.loads(out)
-                    self.assertEqual(error["code"], "invalid_store")
-                    self.assertIn("history_path must stay inside the store folder", error["message"])
+                    self.assertEqual(error["code"], expected)
+                    if not by_name:
+                        self.assertIn("history_path must stay inside the store folder", error["message"])
+                    elif sha256 is None:
+                        self.assertIn("must carry the sha256 of its history file", error["message"])
+                    else:
+                        self.assertIn("ch01.json is not there", error["message"])
+                        self.assertIn("Copy the chapter's archive file into learning-history/", error["message"])
+                        self.assertNotIn(path, error["message"])  # the path that is not used is not repeated
                     self.assertNotIn(VICTIM_WORDS, out)
                     self.assertNotIn("定稿", out)
                     payload = loop.read_store(store)[0]
                     with Touched() as touched:
                         with self.assertRaises(gate.GateError) as caught:
                             gate.status(payload, "ch01", store_dir=store.parent)
-                    self.assertEqual(caught.exception.code, "invalid_store")
-                    self.assertEqual(touched.paths, [])  # refused on the text of the record alone
+                    self.assertEqual(caught.exception.code, expected)
+                    # the file the path names exists and has the right hash; it is not asked for. The one place
+                    # looked at is learning-history/<name> in this store's folder, and only once the record has
+                    # passed the checks made on its text.
+                    self.assertEqual(touched.paths, [str(store.parent / "learning-history" / "ch01.json")]
+                                     if expected == "missing_history" else [])
+
+    def test_such_a_record_reads_only_a_matching_file_in_learning_history(self):
+        other, other_record = archived_store(self.dir / "other", chapter="ch02", words="合成：同一本书的另一章")
+        for label, path in self.outside_paths()[:3]:
+            with self.subTest(path=label):
+                store = self.planted("fallback-" + label.replace(" ", "-"), path, "real")
+                folder = store.parent / "learning-history"
+                folder.mkdir()
+                # beside the store, where a plain bare name would be read from: not looked at for such a path
+                shutil.copyfile(self.history, store.parent / "ch01.json")
+                self.assertEqual(json.loads(cli(store, "ch01")[1])["code"], "missing_history")
+                # the right name with other bytes
+                (folder / "ch01.json").write_bytes(self.history.read_bytes() + b"\n")
+                code, out = cli(store, "ch01")
+                self.assertEqual((code, json.loads(out)["code"]), (2, "invalid_store"))
+                self.assertIn("hash mismatch", out)
+                # another chapter's archive under this name
+                shutil.copyfile(other.parent / other_record["history_path"], folder / "ch01.json")
+                code, out = cli(store, "ch01")
+                self.assertEqual((code, json.loads(out)["code"]), (2, "invalid_store"))
+                self.assertIn("hash mismatch", out)
+                # the file itself: found by its name, checked against the sha256 in the record, read
+                shutil.copyfile(self.history, folder / "ch01.json")
+                payload = loop.read_store(store)[0]
+                with Touched() as touched:
+                    status = gate.status(payload, "ch01", store_dir=store.parent)
+                self.assertEqual(status["status"], "final_confirmation_recorded")
+                self.assertEqual(set(touched.paths), {str(folder / "ch01.json")})
+                code, out = cli(store, "ch01")
+                self.assertEqual((code, json.loads(out)["status"]), (0, "final_confirmation_recorded"), out)
+
+    def test_a_matching_hash_does_not_carry_another_chapter_in(self):
+        # the record names ch01 of this project; a file whose bytes match the sha256 in the record but which holds
+        # another chapter, or the same chapter id of another project, is refused on what it holds
+        other, other_record = archived_store(self.dir / "other", chapter="ch02", words="合成：同一本书的另一章")
+        foreign, foreign_record = archived_store(self.dir / "foreign", project_id="syn-foreign")
+        for label, source, record in (("another chapter", other, other_record),
+                                      ("another project", foreign, foreign_record)):
+            with self.subTest(file=label):
+                store = self.planted("payload-" + label.replace(" ", "-"), "/gone/ch01.json", record["sha256"])
+                (store.parent / "learning-history").mkdir()
+                shutil.copyfile(source.parent / record["history_path"], store.parent / "learning-history" / "ch01.json")
+                code, out = cli(store, "ch01")
+                self.assertEqual((code, json.loads(out)["code"]), (2, "invalid_store"))
+                self.assertIn("Invalid archived chapter payload", out)
+
+    def test_a_name_that_is_not_plain_is_an_invalid_store(self):
+        for number, path in enumerate(("", "/", "learning-history/", "/abs/", "h:1/..", "h:1/.", "h:1/...", "h:1/ ",
+                                       "h:1/c:1.json", "h:1/a\\b.json", "..", "C:\\x\\ch01.json", "c:ch01.json",
+                                       "h:1/ch01.json\0")):
+            with self.subTest(path=path):
+                store = self.planted("name-%d" % number, path, "real")
+                (store.parent / "learning-history").mkdir()
+                shutil.copyfile(self.history, store.parent / "learning-history" / "ch01.json")
+                payload = loop.read_store(store)[0]
+                with Touched() as touched:
+                    with self.assertRaises(gate.GateError) as caught:
+                        gate.status(payload, "ch01", store_dir=store.parent)
+                self.assertEqual(caught.exception.code, "invalid_store")
+                self.assertIn("history_path must stay inside the store folder", str(caught.exception))
+                self.assertEqual(touched.paths, [])
 
     def test_a_reopen_event_does_not_copy_the_other_chapter_into_this_store(self):
         for label, path in self.outside_paths():
-            with self.subTest(path=label):
-                store = self.planted("reopen-" + label.replace(" ", "-"), path, None)
-                before = store.read_bytes()
-                with self.assertRaises(loop.LoopError) as caught:
-                    send(store, "syn-victim", event_id="reopen-1", chapter_id="ch01", action="reopen",
-                         stage="final", reason="合成：重开。", author_quote="合成：重开终稿。", source_ref="合成消息#9")
-                self.assertEqual(caught.exception.code, "invalid_store")
-                self.assertEqual(store.read_bytes(), before)
-                self.assertNotIn(VICTIM_WORDS.encode("utf-8"), store.read_bytes())
+            for sha256 in (None, "real"):
+                with self.subTest(path=label, sha256=sha256):
+                    store = self.planted("reopen-%s-%s" % (label.replace(" ", "-"), sha256), path, sha256)
+                    before = store.read_bytes()
+                    with self.assertRaises(loop.LoopError) as caught:
+                        send(store, "syn-victim", event_id="reopen-1", chapter_id="ch01", action="reopen",
+                             stage="final", reason="合成：重开。", author_quote="合成：重开终稿。",
+                             source_ref="合成消息#9")
+                    self.assertEqual(caught.exception.code, "missing_history"
+                                     if sha256 and label != "backslashes" else "invalid_store")
+                    self.assertEqual(store.read_bytes(), before)
+                    self.assertNotIn(VICTIM_WORDS.encode("utf-8"), store.read_bytes())
+                    self.assertFalse((store.parent / "learning-history").exists())
 
     def test_the_second_place_is_tried_only_for_a_plain_chapter_id(self):
         # the gate also looks for learning-history/<chapter_id>.json; a chapter id must not steer that elsewhere

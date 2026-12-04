@@ -19,9 +19,15 @@ with a store shaped the way r5.62 left it.
 One kind of store that r5.62 wrote and read no longer reads, and this is deliberate (the path rule of
 tests/test_r563_pointer_paths.py): a folder inside the store folder whose name carries a colon or a backslash, or is
 made only of dots and spaces ("...", ". ."), which only systems other than Windows allow. r5.62 wrote that name into
-the records. Under r5.63 the compacted chapters read again once the files are put into learning-blobs/; an archived
-chapter under such a folder does not read under r5.63 wherever its file is put. The last class pins both outcomes,
-on a store shaped by hand the way r5.62 left it.
+the records. Under r5.63 the compacted chapters read again once the files are put into learning-blobs/. An archived
+chapter under such a folder was at first an invalid store wherever its file was put; the author chose on 2026-12-04
+to have it read from the default folder instead (one more approved edit to chapter_gate.py): the path in the record
+is still never used, the file is looked for by its own name in learning-history/ in the store folder, and it is read
+only when its bytes match the sha256 in the record and it holds that chapter. Until the file is copied there the
+answer is missing_history, with where to copy it; an older file of the same name already in learning-history/ is
+a hash mismatch until the right file replaces it. The last class pins this on Markdown and pure JSON stores shaped
+by hand the way r5.62 left them, and walks on: the author reopens the chapter, confirms it again, and it is archived
+again, this time under learning-history/.
 
 The value of the two options is read as r5.62 read it: against the working directory, with nothing expanded. A value
 that starts with "~" ("~", "~/texts", "~name" whether or not the system knows a user of that name) is a folder of
@@ -431,18 +437,21 @@ class AStoreR562LeftInAFolderWhoseNameTheRuleRefuses(Base):
     """r5.62 took such a folder inside the store folder and wrote its name into the records; r5.63 uses no path with
     a colon or a backslash in a name, or with a name made only of dots and spaces. Shaped by hand here from a store
     this version compacted and archived: the two folders are renamed and the paths in the store rewritten, which is
-    what r5.62's records looked like. (Checked by hand against stores r5.62's own scripts wrote, one for each kind
-    of name; r5.62's scripts are not in the repository.)"""
+    what r5.62's records looked like. (Checked by hand against stores r5.62's own scripts wrote, Markdown and pure
+    JSON, for each kind of name; r5.62's scripts are not in the repository.) Such a path is never used; the archive
+    file is read from learning-history/ by its own name once it is copied there."""
 
     NAMES = (("texts 12:30", "chapters 12:30"), ("texts\\old", "chapters\\old"), ("...", ". ."),
              ("kept/ ", "kept/...."))
 
-    def left_by_r562(self, number, blobs_name, history_name):
-        store = new_store(self.dir / ("store-%d" % number), "markdown")
+    def left_by_r562(self, number, blobs_name, history_name, kind="markdown"):
+        store = new_store(self.dir / ("store-%d-%s" % (number, kind)), kind)
         loop.compact_store(store)
         loop.archive_chapters(store, keep_recent=1)
         self.assertBothRead(store)
         raw = store.read_bytes().decode("utf-8")
+        if kind == "json":
+            raw = json.dumps(json.loads(raw), ensure_ascii=False)
         for old, new in (("learning-blobs", blobs_name), ("learning-history", history_name)):
             (store.parent / new).parent.mkdir(exist_ok=True)
             (store.parent / old).rename(store.parent / new)
@@ -451,6 +460,10 @@ class AStoreR562LeftInAFolderWhoseNameTheRuleRefuses(Base):
                           + "/")):
             self.assertIn(old, raw)
             raw = raw.replace(old, new)
+        if kind == "json":  # a pure JSON store carries the hash of its own content
+            held = json.loads(raw)
+            held["version"] = loop.state._version(held)
+            raw = json.dumps(held, ensure_ascii=False)
         store.write_bytes(raw.encode("utf-8"))
         blobs, history = paths_in(store)
         self.assertEqual(history, [history_name + "/ch01.json"])
@@ -467,20 +480,221 @@ class AStoreR562LeftInAFolderWhoseNameTheRuleRefuses(Base):
                 code, status = gate_status(store, "ch02")
                 self.assertEqual((code, status.get("status")), (0, "final_confirmation_recorded"), status)
 
-    def test_an_archived_chapter_does_not_read_wherever_its_file_is_put(self):
-        # Deliberate: the path in the record is refused on its text before any file is looked for, so there is no
-        # place the file could be moved to. The other chapters of the store read and go on.
+    def test_an_archived_chapter_reads_once_its_file_is_in_learning_history(self):
+        # The path in the record is never used. The file is looked for by its own name in learning-history/ and read
+        # only when it matches the sha256 in the record (the author's choice of 2026-12-04).
+        for kind in KINDS:
+            for number, (blobs_name, history_name) in enumerate(self.NAMES):
+                with self.subTest(kind=kind, folder=history_name):
+                    store = self.left_by_r562(number, blobs_name, history_name, kind)
+                    shutil.copytree(store.parent / blobs_name, store.parent / "learning-blobs")
+                    left = store.parent / history_name / "ch01.json"
+                    kept = store.read_bytes()
+                    # where r5.62 left it: the file is there, with the right hash, and is not read from there
+                    code, error = gate_status(store, "ch01")
+                    self.assertEqual((code, error["code"]), (2, "missing_history"), error)
+                    self.assertIn("ch01.json is not there", error["message"])
+                    self.assertIn("Copy the chapter's archive file into learning-history/ under that same file name",
+                                  error["message"])
+                    self.assertIn("the record stays as it is", error["message"])
+                    self.assertNotIn(history_name, error["message"])
+                    # beside the store is not the place either
+                    shutil.copyfile(left, store.parent / "ch01.json")
+                    self.assertEqual(gate_status(store, "ch01")[1]["code"], "missing_history")
+                    # the right name with other bytes
+                    (store.parent / "learning-history").mkdir()
+                    target = store.parent / "learning-history" / "ch01.json"
+                    target.write_bytes(left.read_bytes() + b"\n")
+                    code, error = gate_status(store, "ch01")
+                    self.assertEqual((code, error["code"]), (2, "invalid_store"))
+                    self.assertIn("hash mismatch", error["message"])
+                    # the file itself, and the folder r5.62 wrote taken away: read from learning-history/
+                    shutil.copyfile(left, target)
+                    shutil.rmtree(store.parent / history_name)
+                    self.assertBothRead(store)
+                    self.assertEqual(store.read_bytes(), kept)  # reading changed nothing in the store
+
+    def test_an_older_file_of_the_same_name_in_learning_history_must_be_replaced(self):
+        # r5.62 could leave this by itself: ch01 archived to the default folder, reopened, confirmed again, archived
+        # again into a folder of such a name. The first learning-history/ch01.json stays where it was. The fallback
+        # then finds a file of the right name with other bytes: a hash mismatch, not the hint about copying. The
+        # file from the folder r5.62 wrote must take its place.
+        for kind in KINDS:
+            with self.subTest(kind=kind):
+                store = new_store(self.dir / ("stale-" + kind), kind)
+                loop.archive_chapters(store, keep_recent=1)
+                first = (store.parent / "learning-history" / "ch01.json").read_bytes()
+                send(store, event_id="again-0", chapter_id="ch01", action="reopen", stage="revision",
+                     reason="合成：再改一遍。", author_quote="合成：重开修订。", source_ref="合成消息#7", **AUTHOR)
+                words = "合成（ch01，重开后）：渡口的灯又亮了一回。" * 20
+                for number, stage in ((5, "revision"), (6, "final")):
+                    shown = send(store, event_id="again-p%d" % number, chapter_id="ch01", action="present",
+                                 stage=stage, content="%s（%s）" % (words, stage), source_ref="合成展示#%d" % number,
+                                 artifact_sha256=sha(words))
+                    confirm = dict(event_id="again-c%d" % number, chapter_id="ch01", action="confirm", stage=stage,
+                                   presentation_id=shown["presentation_id"],
+                                   presentation_version=shown["presentation_version"],
+                                   author_quote="定稿。" if stage == "final" else "合成：这一步可以。",
+                                   source_ref="合成确认#%d" % number, **AUTHOR)
+                    if stage == "final":
+                        confirm["decision"] = "accept_final_version"
+                    send(store, **confirm)
+                self.assertEqual(loop.archive_chapters(store, keep_recent=1)["archived_chapters"], ["ch01"])
+                self.assertBothRead(store)
+                # shape it the way r5.62 left it: the second archive under "h:1", the first one still in place
+                (store.parent / "learning-history").rename(store.parent / "h:1")
+                second = (store.parent / "h:1" / "ch01.json").read_bytes()
+                self.assertNotEqual(first, second)
+                raw = store.read_bytes().decode("utf-8")
+                if kind == "json":
+                    raw = json.dumps(json.loads(raw), ensure_ascii=False)
+                self.assertIn('"history_path": "learning-history/ch01.json"', raw)
+                raw = raw.replace('"history_path": "learning-history/ch01.json"', '"history_path": "h:1/ch01.json"')
+                if kind == "json":
+                    held = json.loads(raw)
+                    held["version"] = loop.state._version(held)
+                    raw = json.dumps(held, ensure_ascii=False)
+                store.write_bytes(raw.encode("utf-8"))
+                (store.parent / "learning-history").mkdir()
+                (store.parent / "learning-history" / "ch01.json").write_bytes(first)
+                code, error = gate_status(store, "ch01")
+                self.assertEqual((code, error["code"]), (2, "invalid_store"), error)
+                self.assertIn("hash mismatch", error["message"])
+                self.assertNotIn("Copy the chapter's archive file", error["message"])
+                code, status = gate_status(store, "ch02")  # the other chapter is not held up
+                self.assertEqual((code, status.get("status")), (0, "final_confirmation_recorded"), status)
+                (store.parent / "learning-history" / "ch01.json").write_bytes(second)
+                self.assertBothRead(store)
+
+    def test_two_chapters_whose_files_carry_one_name_cannot_both_sit_in_learning_history(self):
+        # r5.62 named the file after the chapter id with other characters turned into "_": "ch 1" and "ch_1" both
+        # gave ch_1.json. Archived in two runs into two folders of such names, r5.62 read both. Both records now
+        # lead to learning-history/ch_1.json, so only one reads at a time and the other is a hash mismatch (the
+        # wrong file is never taken). The way out that is pinned here: copy one, the author reopens and confirms
+        # that chapter again, it is archived again (under a name of its own), then the other file is copied.
+        chapters = ("ch 1", "ch_1")
+        for kind in KINDS:
+            with self.subTest(kind=kind):
+                store = new_store(self.dir / ("clash-" + kind), kind, chapters)
+                loop.archive_chapters(store, keep_recent=0)
+                self.assertBothRead(store, chapters)
+                raw = store.read_bytes().decode("utf-8")
+                if kind == "json":
+                    raw = json.dumps(json.loads(raw), ensure_ascii=False)
+                names = sorted(set(re.findall(r'"history_path": "learning-history/([^"]+)"', raw)))
+                self.assertEqual(len(names), 2)
+                self.assertEqual(names[1], "ch_1.json")  # "ch_1" keeps the plain name, "ch 1" got a longer one
+                history = store.parent / "learning-history"
+                for folder, name in (("h:1", names[0]), ("h:2", names[1])):
+                    (store.parent / folder).mkdir()
+                    (history / name).rename(store.parent / folder / "ch_1.json")
+                    raw = raw.replace('"history_path": "learning-history/%s"' % name,
+                                      '"history_path": "%s/ch_1.json"' % folder)
+                if kind == "json":
+                    held = json.loads(raw)
+                    held["version"] = loop.state._version(held)
+                    raw = json.dumps(held, ensure_ascii=False)
+                store.write_bytes(raw.encode("utf-8"))
+                self.assertEqual(paths_in(store)[1], ["h:1/ch_1.json", "h:2/ch_1.json"])
+                self.assertEqual(list(history.iterdir()), [])
+
+                def answers():
+                    found = []
+                    for chapter in chapters:
+                        code, answer = gate_status(store, chapter)
+                        found.append((code, answer.get("code") or answer.get("status")))
+                    return found
+
+                read, refused = (0, "final_confirmation_recorded"), (2, "invalid_store")
+                self.assertEqual(answers(), [(2, "missing_history")] * 2)
+                shutil.copyfile(store.parent / "h:2" / "ch_1.json", history / "ch_1.json")
+                self.assertEqual(answers(), [refused, read])
+                self.assertIn("hash mismatch", gate_status(store, "ch 1")[1]["message"])
+                shutil.copyfile(store.parent / "h:1" / "ch_1.json", history / "ch_1.json")
+                self.assertEqual(answers(), [read, refused])
+                self.assertIn("hash mismatch", gate_status(store, "ch_1")[1]["message"])
+                # the way out
+                send(store, event_id="again-0", chapter_id="ch 1", action="reopen", stage="revision",
+                     reason="合成：再改一遍。", author_quote="合成：重开修订。", source_ref="合成消息#7", **AUTHOR)
+                words = "合成（ch 1，重开后）：渡口的灯又亮了一回。" * 20
+                for number, stage in ((5, "revision"), (6, "final")):
+                    shown = send(store, event_id="again-p%d" % number, chapter_id="ch 1", action="present",
+                                 stage=stage, content="%s（%s）" % (words, stage), source_ref="合成展示#%d" % number,
+                                 artifact_sha256=sha(words))
+                    confirm = dict(event_id="again-c%d" % number, chapter_id="ch 1", action="confirm", stage=stage,
+                                   presentation_id=shown["presentation_id"],
+                                   presentation_version=shown["presentation_version"],
+                                   author_quote="定稿。" if stage == "final" else "合成：这一步可以。",
+                                   source_ref="合成确认#%d" % number, **AUTHOR)
+                    if stage == "final":
+                        confirm["decision"] = "accept_final_version"
+                    send(store, **confirm)
+                self.assertEqual(loop.archive_chapters(store, keep_recent=0)["archived_chapters"], ["ch 1"])
+                self.assertEqual(paths_in(store)[1], ["h:2/ch_1.json", "learning-history/" + names[0]])
+                self.assertEqual(answers(), [read, refused])
+                shutil.copyfile(store.parent / "h:2" / "ch_1.json", history / "ch_1.json")
+                self.assertEqual(answers(), [read, read])
+
+    def test_a_record_whose_file_name_is_not_plain_stays_an_invalid_store(self):
+        store = self.left_by_r562(0, *self.NAMES[0])
+        raw = store.read_bytes().decode("utf-8")
+        self.assertIn("chapters 12:30/ch01.json", raw)
+        store.write_bytes(raw.replace("chapters 12:30/ch01.json", "chapters 12:30/ch:01.json").encode("utf-8"))
+        shutil.copytree(store.parent / "chapters 12:30", store.parent / "learning-history")
+        shutil.copyfile(store.parent / "learning-history" / "ch01.json",
+                        store.parent / "learning-history" / "ch:01.json")
+        code, error = gate_status(store, "ch01")
+        self.assertEqual((code, error["code"]), (2, "invalid_store"))
+        self.assertIn("history_path must stay inside the store folder", error["message"])
+        self.assertIn("no colon or backslash in a name, and no name made only of dots and spaces", error["message"])
+
+    def test_the_author_can_reopen_such_a_chapter_and_it_is_archived_again_in_the_default_folder(self):
+        for kind in KINDS:
+            for number, (blobs_name, history_name) in enumerate(self.NAMES[:2]):
+                with self.subTest(kind=kind, folder=history_name):
+                    store = self.left_by_r562(number, blobs_name, history_name, kind)
+                    shutil.copytree(store.parent / blobs_name, store.parent / "learning-blobs")
+                    kept = store.read_bytes()
+                    reopen = dict(event_id="again-0", chapter_id="ch01", action="reopen", stage="revision",
+                                  reason="合成：再改一遍。", author_quote="合成：重开修订。", source_ref="合成消息#7",
+                                  **AUTHOR)
+                    with self.assertRaises(loop.LoopError) as caught:  # before the file is copied: nothing saved
+                        send(store, **reopen)
+                    self.assertEqual(caught.exception.code, "missing_history")
+                    self.assertEqual(store.read_bytes(), kept)
+                    (store.parent / "learning-history").mkdir()
+                    shutil.copyfile(store.parent / history_name / "ch01.json",
+                                    store.parent / "learning-history" / "ch01.json")
+                    self.assertEqual(send(store, **reopen)["current_stage"], "revision")
+                    words = "合成（ch01，重开后）：渡口的灯又亮了一回。" * 20
+                    for number_, stage in ((5, "revision"), (6, "final")):
+                        shown = send(store, event_id="again-p%d" % number_, chapter_id="ch01", action="present",
+                                     stage=stage, content="%s（%s）" % (words, stage), source_ref="合成展示#%d" % number_,
+                                     artifact_sha256=sha(words))
+                        confirm = dict(event_id="again-c%d" % number_, chapter_id="ch01", action="confirm", stage=stage,
+                                       presentation_id=shown["presentation_id"],
+                                       presentation_version=shown["presentation_version"],
+                                       author_quote="定稿。" if stage == "final" else "合成：这一步可以。",
+                                       source_ref="合成确认#%d" % number_, **AUTHOR)
+                        if stage == "final":
+                            confirm["decision"] = "accept_final_version"
+                        send(store, **confirm)
+                    self.assertBothRead(store)
+                    result = loop.archive_chapters(store, keep_recent=1)
+                    self.assertEqual(result["archived_chapters"], ["ch01"])
+                    self.assertEqual(paths_in(store)[1], ["learning-history/ch01.json"])
+                    shutil.rmtree(store.parent / history_name)
+                    self.assertBothRead(store)
+                    saved = send(store, event_id="next-1", chapter_id="ch03", action="present", stage="scope",
+                                 content="合成：下一章的范围。", source_ref="合成展示#9")
+                    self.assertEqual(saved["chapter_id"], "ch03")
+
+    def test_the_other_chapters_go_on_while_the_file_is_not_there(self):
         for number, (blobs_name, history_name) in enumerate(self.NAMES):
             with self.subTest(folder=history_name):
                 store = self.left_by_r562(number, blobs_name, history_name)
                 shutil.copytree(store.parent / blobs_name, store.parent / "learning-blobs")
-                shutil.copytree(store.parent / history_name, store.parent / "learning-history")
-                shutil.copyfile(store.parent / history_name / "ch01.json", store.parent / "ch01.json")
-                code, error = gate_status(store, "ch01")
-                self.assertEqual((code, error["code"]), (2, "invalid_store"))
-                self.assertIn("history_path must stay inside the store folder", error["message"])
-                self.assertIn("no colon or backslash in a name, and no name made only of dots and spaces",
-                              error["message"])
+                self.assertEqual(gate_status(store, "ch01")[1]["code"], "missing_history")
                 code, status = gate_status(store, "ch02")
                 self.assertEqual((code, status.get("status")), (0, "final_confirmation_recorded"), status)
                 saved = send(store, event_id="next-1", chapter_id="ch03", action="present", stage="scope",
