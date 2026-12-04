@@ -106,7 +106,9 @@ class TheRecordsLiveInTheSkillFolder(unittest.TestCase):
         if not (ROOT / "PACKAGE-MANIFEST.json").is_file():  # r5.62: the repository has no manifest; only a built package
             self.skipTest("not an assembled release")
         manifest = json.loads(read(ROOT / "PACKAGE-MANIFEST.json"))
-        if "商业交付版" not in manifest.get("product", ""):
+        # r5.63: tools/build_release.py (r5.61 on) names the product "公开商业版"; packages up to r5.60 said
+        # "商业交付版". This looked for the old name only, so on every package built since r5.61 it was skipped.
+        if not any(name in manifest.get("product", "") for name in ("商业交付版", "公开商业版")):
             self.skipTest("only the commercial package ships nothing under assets/project-packs/")
         self.assertEqual([f for f in manifest["files"] if "/assets/project-packs/" in f], [])
         self.assertFalse((SKILL / "assets" / "project-packs").exists())

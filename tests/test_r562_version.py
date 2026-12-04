@@ -1,9 +1,10 @@
-"""r5.62: the version strings agree.
+"""r5.62: the release notes r5.62 published.
 
 r5.61 changed the version in the README badge and links, the showcase page (docs/index.html, docs/app.js), the
-version badge, the "适用版本" line of docs/tools.md and docs/usage.md, and docs/versions.md. These check that each of
-them now says r5.62, that the release notes the release workflow publishes exist and are not marked as a draft, and that
-the r5.61 notes keep their published text. They say nothing about the writing.
+version badge, the "适用版本" line of docs/tools.md and docs/usage.md, and docs/versions.md. r5.62 checked here that
+each of them said r5.62; those places name the current version, so from r5.63 on tests/test_r563_version.py checks
+them. These check that the r5.62 release notes exist and are not marked as a draft, and that the r5.61 notes keep
+their published text. They say nothing about the writing.
 """
 from pathlib import Path
 import re
@@ -22,41 +23,9 @@ def read(path):
     return path.read_bytes().decode("utf-8")
 
 
-class VersionStrings(unittest.TestCase):
-    def test_readme_badge_and_downloads(self):
-        text = read(ROOT / "README.md")
-        self.assertIn(f'alt="版本 {VERSION}"', text)
-        self.assertIn(f"releases/download/{VERSION}/novel-workshop-commercial-{VERSION}.zip", text)
-        self.assertIn(f"releases/download/{VERSION}/portable-novel-workshop.md", text)
-        self.assertNotIn(f"releases/download/{PREVIOUS}/", text)
-
-    def test_badge_svg(self):
-        text = read(ROOT / "docs" / "images" / "home" / "badge-version.svg")
-        self.assertIn(f">{VERSION}<", text)
-        self.assertIn(f"版本 {VERSION}", text)
-
-    def test_showcase_page(self):
-        html = read(ROOT / "docs" / "index.html")
-        app = read(ROOT / "docs" / "app.js")
-        self.assertIn(f'RELEASE_VERSION = "{VERSION}"', app)
-        self.assertIn(f"novel-workshop-commercial-{VERSION}.zip", app)
-        self.assertNotRegex(app, r"novel-workshop-commercial-r5\.6[01]\.zip")
-        self.assertIn(f"<title>小说写作工坊 {VERSION}", html)
-        self.assertIn(f"releases/download/{VERSION}/portable-novel-workshop-full.md", html)
-        self.assertNotIn(f"releases/download/{PREVIOUS}/", html)
-        self.assertNotIn(f"releases/tag/{PREVIOUS}", html)
-
-    def test_applicable_version_lines(self):
-        for rel in ("docs/tools.md", "docs/usage.md"):
-            with self.subTest(page=rel):
-                self.assertIn(f"适用版本 `{VERSION_ID}`", read(ROOT / rel))
-
-    def test_versions_page(self):
-        text = read(ROOT / "docs" / "versions.md")
-        self.assertIn(f"版本号：`{VERSION_ID}`", text)
-        self.assertIn(f"| **{VERSION}**（当前版） |", text)
-        self.assertIn(f"| **{PREVIOUS}** | ZIP，2,168,413 字节", text)
-        self.assertEqual(text.count("（当前版）"), 1)
+# r5.63: the checks that the README badge and links, the showcase page, the version badge, the "适用版本" lines
+# and docs/versions.md name the current version moved to tests/test_r563_version.py, which reads them for r5.63.
+# What stays here is what r5.62 published: its notes and the r5.61 notes it left untouched.
 
 
 class ReleaseNotes(unittest.TestCase):

@@ -1,0 +1,1131 @@
+{
+  "chapter": {
+    "chapter_id": "ch 02",
+    "history": [
+      {
+        "action": "present",
+        "artifact_sha256": null,
+        "confirmation": {
+          "actor_role": "author",
+          "author_quote": "合成：scope可以。",
+          "event_id": "c2-c-scope",
+          "mode": "human",
+          "source_ref": "合成确认#2-scope"
+        },
+        "content": "合成：第2章scope阶段的展示。",
+        "dependencies": [],
+        "presentation_id": "c2-p-scope",
+        "source_ref": "合成展示#2-scope",
+        "stage": "scope",
+        "status": "confirmed",
+        "version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4"
+      },
+      {
+        "action": "present",
+        "artifact_sha256": null,
+        "confirmation": {
+          "actor_role": "author",
+          "author_quote": "合成：outline可以。",
+          "event_id": "c2-c-outline",
+          "mode": "human",
+          "source_ref": "合成确认#2-outline"
+        },
+        "content": "合成：第2章outline阶段的展示。",
+        "dependencies": [
+          {
+            "confirmation_event_id": "c2-c-scope",
+            "presentation_id": "c2-p-scope",
+            "stage": "scope",
+            "version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4"
+          }
+        ],
+        "presentation_id": "c2-p-outline",
+        "source_ref": "合成展示#2-outline",
+        "stage": "outline",
+        "status": "confirmed",
+        "version": "17855ea53115484b4cc04addc08c5c0fa4e4ba957f5a676076d7a4d003225213"
+      },
+      {
+        "action": "present",
+        "artifact_sha256": null,
+        "confirmation": {
+          "actor_role": "author",
+          "author_quote": "合成：preparation可以。",
+          "event_id": "c2-c-preparation",
+          "mode": "human",
+          "source_ref": "合成确认#2-preparation"
+        },
+        "content": "合成：第2章preparation阶段的展示。",
+        "dependencies": [
+          {
+            "confirmation_event_id": "c2-c-scope",
+            "presentation_id": "c2-p-scope",
+            "stage": "scope",
+            "version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4"
+          },
+          {
+            "confirmation_event_id": "c2-c-outline",
+            "presentation_id": "c2-p-outline",
+            "stage": "outline",
+            "version": "17855ea53115484b4cc04addc08c5c0fa4e4ba957f5a676076d7a4d003225213"
+          }
+        ],
+        "presentation_id": "c2-p-preparation",
+        "source_ref": "合成展示#2-preparation",
+        "stage": "preparation",
+        "status": "confirmed",
+        "version": "df6cbf894b3be1c982c556179e330348c6ac6868d1dbd2b6a13e6578e33b3860"
+      },
+      {
+        "action": "present",
+        "artifact_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+        "confirmation": {
+          "actor_role": "author",
+          "author_quote": "合成：draft可以。",
+          "event_id": "c2-c-draft",
+          "mode": "human",
+          "source_ref": "合成确认#2-draft"
+        },
+        "content": "[blob:sha256:ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d chars:500 path:learning-blobs/ae416654e026df41.txt]",
+        "dependencies": [
+          {
+            "confirmation_event_id": "c2-c-scope",
+            "presentation_id": "c2-p-scope",
+            "stage": "scope",
+            "version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4"
+          },
+          {
+            "confirmation_event_id": "c2-c-outline",
+            "presentation_id": "c2-p-outline",
+            "stage": "outline",
+            "version": "17855ea53115484b4cc04addc08c5c0fa4e4ba957f5a676076d7a4d003225213"
+          },
+          {
+            "confirmation_event_id": "c2-c-preparation",
+            "presentation_id": "c2-p-preparation",
+            "stage": "preparation",
+            "version": "df6cbf894b3be1c982c556179e330348c6ac6868d1dbd2b6a13e6578e33b3860"
+          }
+        ],
+        "presentation_id": "c2-p-draft",
+        "source_ref": "合成展示#2-draft",
+        "stage": "draft",
+        "status": "confirmed",
+        "version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37"
+      },
+      {
+        "action": "present",
+        "artifact_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+        "confirmation": {
+          "actor_role": "author",
+          "author_quote": "合成：review可以。",
+          "event_id": "c2-c-review",
+          "mode": "human",
+          "source_ref": "合成确认#2-review"
+        },
+        "content": "合成：第2章review阶段的展示。",
+        "dependencies": [
+          {
+            "confirmation_event_id": "c2-c-scope",
+            "presentation_id": "c2-p-scope",
+            "stage": "scope",
+            "version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4"
+          },
+          {
+            "confirmation_event_id": "c2-c-outline",
+            "presentation_id": "c2-p-outline",
+            "stage": "outline",
+            "version": "17855ea53115484b4cc04addc08c5c0fa4e4ba957f5a676076d7a4d003225213"
+          },
+          {
+            "confirmation_event_id": "c2-c-preparation",
+            "presentation_id": "c2-p-preparation",
+            "stage": "preparation",
+            "version": "df6cbf894b3be1c982c556179e330348c6ac6868d1dbd2b6a13e6578e33b3860"
+          },
+          {
+            "confirmation_event_id": "c2-c-draft",
+            "presentation_id": "c2-p-draft",
+            "stage": "draft",
+            "version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37"
+          }
+        ],
+        "presentation_id": "c2-p-review",
+        "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+        "source_ref": "合成展示#2-review",
+        "stage": "review",
+        "status": "confirmed",
+        "teacher_return_id": "c2-return",
+        "version": "70819c0bc1d6d480e093d977364fa7122e73073c3858594e0e2b2daf577b9301"
+      },
+      {
+        "action": "present",
+        "artifact_sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6",
+        "confirmation": {
+          "actor_role": "author",
+          "author_quote": "合成：revision可以。",
+          "event_id": "c2-c-revision",
+          "mode": "human",
+          "source_ref": "合成确认#2-revision"
+        },
+        "content": "[blob:sha256:864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6 chars:580 path:learning-blobs/864121fb138fb592.txt]",
+        "dependencies": [
+          {
+            "confirmation_event_id": "c2-c-scope",
+            "presentation_id": "c2-p-scope",
+            "stage": "scope",
+            "version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4"
+          },
+          {
+            "confirmation_event_id": "c2-c-outline",
+            "presentation_id": "c2-p-outline",
+            "stage": "outline",
+            "version": "17855ea53115484b4cc04addc08c5c0fa4e4ba957f5a676076d7a4d003225213"
+          },
+          {
+            "confirmation_event_id": "c2-c-preparation",
+            "presentation_id": "c2-p-preparation",
+            "stage": "preparation",
+            "version": "df6cbf894b3be1c982c556179e330348c6ac6868d1dbd2b6a13e6578e33b3860"
+          },
+          {
+            "confirmation_event_id": "c2-c-draft",
+            "presentation_id": "c2-p-draft",
+            "stage": "draft",
+            "version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37"
+          },
+          {
+            "confirmation_event_id": "c2-c-review",
+            "presentation_id": "c2-p-review",
+            "stage": "review",
+            "version": "70819c0bc1d6d480e093d977364fa7122e73073c3858594e0e2b2daf577b9301"
+          }
+        ],
+        "presentation_id": "c2-p-revision",
+        "source_ref": "合成展示#2-revision",
+        "stage": "revision",
+        "status": "confirmed",
+        "version": "9eb063b5a607641bd05cadaf853d8d502158deef65898e97e89051ba9054342b"
+      },
+      {
+        "action": "present",
+        "artifact_sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6",
+        "confirmation": {
+          "actor_role": "author",
+          "author_quote": "定稿。",
+          "decision": "accept_final_version",
+          "event_id": "c2-c-final",
+          "mode": "human",
+          "source_ref": "合成确认#2-final"
+        },
+        "content": "[blob:sha256:864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6 chars:580 path:learning-blobs/864121fb138fb592.txt]",
+        "dependencies": [
+          {
+            "confirmation_event_id": "c2-c-scope",
+            "presentation_id": "c2-p-scope",
+            "stage": "scope",
+            "version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4"
+          },
+          {
+            "confirmation_event_id": "c2-c-outline",
+            "presentation_id": "c2-p-outline",
+            "stage": "outline",
+            "version": "17855ea53115484b4cc04addc08c5c0fa4e4ba957f5a676076d7a4d003225213"
+          },
+          {
+            "confirmation_event_id": "c2-c-preparation",
+            "presentation_id": "c2-p-preparation",
+            "stage": "preparation",
+            "version": "df6cbf894b3be1c982c556179e330348c6ac6868d1dbd2b6a13e6578e33b3860"
+          },
+          {
+            "confirmation_event_id": "c2-c-draft",
+            "presentation_id": "c2-p-draft",
+            "stage": "draft",
+            "version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37"
+          },
+          {
+            "confirmation_event_id": "c2-c-review",
+            "presentation_id": "c2-p-review",
+            "stage": "review",
+            "version": "70819c0bc1d6d480e093d977364fa7122e73073c3858594e0e2b2daf577b9301"
+          },
+          {
+            "confirmation_event_id": "c2-c-revision",
+            "presentation_id": "c2-p-revision",
+            "stage": "revision",
+            "version": "9eb063b5a607641bd05cadaf853d8d502158deef65898e97e89051ba9054342b"
+          }
+        ],
+        "presentation_id": "c2-p-final",
+        "source_ref": "合成展示#2-final",
+        "stage": "final",
+        "status": "confirmed",
+        "version": "ddb3856f5da412120fdcda0c07f6c95f1012f748fc08e579cd9d9025f1b64b4b"
+      }
+    ],
+    "project_id": "syn-r562",
+    "teacher_returns": [
+      {
+        "chapter_id": "ch 02",
+        "draft_presentation_id": "c2-p-draft",
+        "draft_presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+        "draft_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+        "event_id": "c2-return",
+        "project_id": "syn-r562",
+        "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+        "returned_text": "[blob:sha256:5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719 chars:560 path:learning-blobs/5aa41b96096fb24f.txt]",
+        "source_ref": "合成回传#2",
+        "teacher_name": "合成教师"
+      }
+    ],
+    "workflow_policy": {
+      "actor_role": "author",
+      "author_quote": "合成：这本不看图，初稿交教师。",
+      "event_id": "cfg",
+      "mode": "human",
+      "source_ref": "合成消息#1",
+      "teacher_handoff": "user_return",
+      "visual_required": false
+    }
+  },
+  "chapter_gate_events": {
+    "c2-c-draft": {
+      "event": {
+        "action": "confirm",
+        "actor_role": "author",
+        "author_quote": "合成：draft可以。",
+        "chapter_id": "ch 02",
+        "event_id": "c2-c-draft",
+        "mode": "human",
+        "op": "chapter_gate",
+        "presentation_id": "c2-p-draft",
+        "presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+        "source_ref": "合成确认#2-draft",
+        "stage": "draft"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "46b3973142024ea51836556b70edbcc11c687c25b3474dd58757dd80c200c3aa",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "await_teacher_return",
+        "current_stage": "review",
+        "last_valid_confirmation": {
+          "artifact_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：draft可以。",
+            "event_id": "c2-c-draft",
+            "mode": "human",
+            "source_ref": "合成确认#2-draft"
+          },
+          "presentation_id": "c2-p-draft",
+          "presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+          "stage": "draft"
+        },
+        "next_action": "teacher_return",
+        "presentation_id": null,
+        "presentation_version": null,
+        "project_id": "syn-r562",
+        "status": "await_teacher_return",
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-c-final": {
+      "event": {
+        "action": "confirm",
+        "actor_role": "author",
+        "author_quote": "定稿。",
+        "chapter_id": "ch 02",
+        "decision": "accept_final_version",
+        "event_id": "c2-c-final",
+        "mode": "human",
+        "op": "chapter_gate",
+        "presentation_id": "c2-p-final",
+        "presentation_version": "ddb3856f5da412120fdcda0c07f6c95f1012f748fc08e579cd9d9025f1b64b4b",
+        "source_ref": "合成确认#2-final",
+        "stage": "final"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "eb9af63a3dd658c34393cc7da255f61392fffcc52c40a1f3f726f556d7f370b6",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "final_confirmation_recorded",
+        "current_stage": null,
+        "last_valid_confirmation": {
+          "artifact_sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6",
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "定稿。",
+            "decision": "accept_final_version",
+            "event_id": "c2-c-final",
+            "mode": "human",
+            "source_ref": "合成确认#2-final"
+          },
+          "presentation_id": "c2-p-final",
+          "presentation_version": "ddb3856f5da412120fdcda0c07f6c95f1012f748fc08e579cd9d9025f1b64b4b",
+          "stage": "final"
+        },
+        "next_action": "record_existing_author_gate",
+        "presentation_id": null,
+        "presentation_version": null,
+        "project_id": "syn-r562",
+        "status": "final_confirmation_recorded",
+        "valid_teacher_returns": [
+          {
+            "draft_presentation_id": "c2-p-draft",
+            "draft_presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+            "draft_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+            "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+            "teacher_return_id": "c2-return"
+          }
+        ],
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-c-outline": {
+      "event": {
+        "action": "confirm",
+        "actor_role": "author",
+        "author_quote": "合成：outline可以。",
+        "chapter_id": "ch 02",
+        "event_id": "c2-c-outline",
+        "mode": "human",
+        "op": "chapter_gate",
+        "presentation_id": "c2-p-outline",
+        "presentation_version": "17855ea53115484b4cc04addc08c5c0fa4e4ba957f5a676076d7a4d003225213",
+        "source_ref": "合成确认#2-outline",
+        "stage": "outline"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "01513660c26a80d466f3140746206cf62f112c436b2a8d945598cc25f1688362",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_presentation",
+        "current_stage": "preparation",
+        "last_valid_confirmation": {
+          "artifact_sha256": null,
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：outline可以。",
+            "event_id": "c2-c-outline",
+            "mode": "human",
+            "source_ref": "合成确认#2-outline"
+          },
+          "presentation_id": "c2-p-outline",
+          "presentation_version": "17855ea53115484b4cc04addc08c5c0fa4e4ba957f5a676076d7a4d003225213",
+          "stage": "outline"
+        },
+        "next_action": "present",
+        "presentation_id": null,
+        "presentation_version": null,
+        "project_id": "syn-r562",
+        "status": "awaiting_presentation",
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-c-preparation": {
+      "event": {
+        "action": "confirm",
+        "actor_role": "author",
+        "author_quote": "合成：preparation可以。",
+        "chapter_id": "ch 02",
+        "event_id": "c2-c-preparation",
+        "mode": "human",
+        "op": "chapter_gate",
+        "presentation_id": "c2-p-preparation",
+        "presentation_version": "df6cbf894b3be1c982c556179e330348c6ac6868d1dbd2b6a13e6578e33b3860",
+        "source_ref": "合成确认#2-preparation",
+        "stage": "preparation"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "2f36c250cb6e60996f6ed0f43c068e09a2ea6298a832b8f595bef6cc4ee607a9",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_presentation",
+        "current_stage": "draft",
+        "last_valid_confirmation": {
+          "artifact_sha256": null,
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：preparation可以。",
+            "event_id": "c2-c-preparation",
+            "mode": "human",
+            "source_ref": "合成确认#2-preparation"
+          },
+          "presentation_id": "c2-p-preparation",
+          "presentation_version": "df6cbf894b3be1c982c556179e330348c6ac6868d1dbd2b6a13e6578e33b3860",
+          "stage": "preparation"
+        },
+        "next_action": "present",
+        "presentation_id": null,
+        "presentation_version": null,
+        "project_id": "syn-r562",
+        "status": "awaiting_presentation",
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-c-review": {
+      "event": {
+        "action": "confirm",
+        "actor_role": "author",
+        "author_quote": "合成：review可以。",
+        "chapter_id": "ch 02",
+        "event_id": "c2-c-review",
+        "mode": "human",
+        "op": "chapter_gate",
+        "presentation_id": "c2-p-review",
+        "presentation_version": "70819c0bc1d6d480e093d977364fa7122e73073c3858594e0e2b2daf577b9301",
+        "source_ref": "合成确认#2-review",
+        "stage": "review"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "5bc2648ad98997cc35eb38551a4516544424c7a0e26ba23ce4d56a512d048722",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_presentation",
+        "current_stage": "revision",
+        "last_valid_confirmation": {
+          "artifact_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：review可以。",
+            "event_id": "c2-c-review",
+            "mode": "human",
+            "source_ref": "合成确认#2-review"
+          },
+          "presentation_id": "c2-p-review",
+          "presentation_version": "70819c0bc1d6d480e093d977364fa7122e73073c3858594e0e2b2daf577b9301",
+          "stage": "review"
+        },
+        "next_action": "present",
+        "presentation_id": null,
+        "presentation_version": null,
+        "project_id": "syn-r562",
+        "status": "awaiting_presentation",
+        "valid_teacher_returns": [
+          {
+            "draft_presentation_id": "c2-p-draft",
+            "draft_presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+            "draft_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+            "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+            "teacher_return_id": "c2-return"
+          }
+        ],
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-c-revision": {
+      "event": {
+        "action": "confirm",
+        "actor_role": "author",
+        "author_quote": "合成：revision可以。",
+        "chapter_id": "ch 02",
+        "event_id": "c2-c-revision",
+        "mode": "human",
+        "op": "chapter_gate",
+        "presentation_id": "c2-p-revision",
+        "presentation_version": "9eb063b5a607641bd05cadaf853d8d502158deef65898e97e89051ba9054342b",
+        "source_ref": "合成确认#2-revision",
+        "stage": "revision"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "60627d1bda272dd5ea4b002e827bd721facf89409d5e783fbf146fe879456aee",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_presentation",
+        "current_stage": "final",
+        "last_valid_confirmation": {
+          "artifact_sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6",
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：revision可以。",
+            "event_id": "c2-c-revision",
+            "mode": "human",
+            "source_ref": "合成确认#2-revision"
+          },
+          "presentation_id": "c2-p-revision",
+          "presentation_version": "9eb063b5a607641bd05cadaf853d8d502158deef65898e97e89051ba9054342b",
+          "stage": "revision"
+        },
+        "next_action": "present",
+        "presentation_id": null,
+        "presentation_version": null,
+        "project_id": "syn-r562",
+        "status": "awaiting_presentation",
+        "valid_teacher_returns": [
+          {
+            "draft_presentation_id": "c2-p-draft",
+            "draft_presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+            "draft_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+            "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+            "teacher_return_id": "c2-return"
+          }
+        ],
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-c-scope": {
+      "event": {
+        "action": "confirm",
+        "actor_role": "author",
+        "author_quote": "合成：scope可以。",
+        "chapter_id": "ch 02",
+        "event_id": "c2-c-scope",
+        "mode": "human",
+        "op": "chapter_gate",
+        "presentation_id": "c2-p-scope",
+        "presentation_version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4",
+        "source_ref": "合成确认#2-scope",
+        "stage": "scope"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "daaead3cb8db2d56687eebcf40bde6d006ccc34357428ac5d1edf15b16758df6",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_presentation",
+        "current_stage": "outline",
+        "last_valid_confirmation": {
+          "artifact_sha256": null,
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：scope可以。",
+            "event_id": "c2-c-scope",
+            "mode": "human",
+            "source_ref": "合成确认#2-scope"
+          },
+          "presentation_id": "c2-p-scope",
+          "presentation_version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4",
+          "stage": "scope"
+        },
+        "next_action": "present",
+        "presentation_id": null,
+        "presentation_version": null,
+        "project_id": "syn-r562",
+        "status": "awaiting_presentation",
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-p-draft": {
+      "event": {
+        "action": "present",
+        "artifact_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+        "chapter_id": "ch 02",
+        "content": {
+          "chars": 500,
+          "sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d"
+        },
+        "event_id": "c2-p-draft",
+        "op": "chapter_gate",
+        "source_ref": "合成展示#2-draft",
+        "stage": "draft"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "4ac0cdd0ef65b2b262ed5ead52dfec6ac98f8bbf7e31821f7322a7c0d8d5c340",
+      "result": {
+        "artifact_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_confirmation",
+        "current_stage": "draft",
+        "last_valid_confirmation": {
+          "artifact_sha256": null,
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：preparation可以。",
+            "event_id": "c2-c-preparation",
+            "mode": "human",
+            "source_ref": "合成确认#2-preparation"
+          },
+          "presentation_id": "c2-p-preparation",
+          "presentation_version": "df6cbf894b3be1c982c556179e330348c6ac6868d1dbd2b6a13e6578e33b3860",
+          "stage": "preparation"
+        },
+        "next_action": "confirm",
+        "presentation_id": "c2-p-draft",
+        "presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+        "project_id": "syn-r562",
+        "status": "awaiting_confirmation",
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-p-final": {
+      "event": {
+        "action": "present",
+        "artifact_sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6",
+        "chapter_id": "ch 02",
+        "content": {
+          "chars": 580,
+          "sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6"
+        },
+        "event_id": "c2-p-final",
+        "op": "chapter_gate",
+        "source_ref": "合成展示#2-final",
+        "stage": "final"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "7fa80cc4b935c1cb8c9c959b2898e991e1cdce6d4ebdd23b6d556d9543521d04",
+      "result": {
+        "artifact_sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6",
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_confirmation",
+        "current_stage": "final",
+        "last_valid_confirmation": {
+          "artifact_sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6",
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：revision可以。",
+            "event_id": "c2-c-revision",
+            "mode": "human",
+            "source_ref": "合成确认#2-revision"
+          },
+          "presentation_id": "c2-p-revision",
+          "presentation_version": "9eb063b5a607641bd05cadaf853d8d502158deef65898e97e89051ba9054342b",
+          "stage": "revision"
+        },
+        "next_action": "confirm",
+        "presentation_id": "c2-p-final",
+        "presentation_version": "ddb3856f5da412120fdcda0c07f6c95f1012f748fc08e579cd9d9025f1b64b4b",
+        "project_id": "syn-r562",
+        "status": "awaiting_confirmation",
+        "valid_teacher_returns": [
+          {
+            "draft_presentation_id": "c2-p-draft",
+            "draft_presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+            "draft_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+            "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+            "teacher_return_id": "c2-return"
+          }
+        ],
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-p-outline": {
+      "event": {
+        "action": "present",
+        "chapter_id": "ch 02",
+        "content": {
+          "chars": 19,
+          "sha256": "844285c572c5e0f11da73e3a44fffc08e7ef9f039af5587a36878204005b11b0"
+        },
+        "event_id": "c2-p-outline",
+        "op": "chapter_gate",
+        "source_ref": "合成展示#2-outline",
+        "stage": "outline"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "8090a8e04201209a1916ca0a89da1ffd9060ed0435f2a4ea3ae12f358f28a71a",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_confirmation",
+        "current_stage": "outline",
+        "last_valid_confirmation": {
+          "artifact_sha256": null,
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：scope可以。",
+            "event_id": "c2-c-scope",
+            "mode": "human",
+            "source_ref": "合成确认#2-scope"
+          },
+          "presentation_id": "c2-p-scope",
+          "presentation_version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4",
+          "stage": "scope"
+        },
+        "next_action": "confirm",
+        "presentation_id": "c2-p-outline",
+        "presentation_version": "17855ea53115484b4cc04addc08c5c0fa4e4ba957f5a676076d7a4d003225213",
+        "project_id": "syn-r562",
+        "status": "awaiting_confirmation",
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-p-preparation": {
+      "event": {
+        "action": "present",
+        "chapter_id": "ch 02",
+        "content": {
+          "chars": 23,
+          "sha256": "7f5ef8497f571218d4a7a6888a79da62c20c4b2b9157c625a9e2b63c1e9c11c4"
+        },
+        "event_id": "c2-p-preparation",
+        "op": "chapter_gate",
+        "source_ref": "合成展示#2-preparation",
+        "stage": "preparation"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "c8523b2907bc7c27c097fd2a99ec3f4632b639d22d9068cee4bb5666451dae8e",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_confirmation",
+        "current_stage": "preparation",
+        "last_valid_confirmation": {
+          "artifact_sha256": null,
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：outline可以。",
+            "event_id": "c2-c-outline",
+            "mode": "human",
+            "source_ref": "合成确认#2-outline"
+          },
+          "presentation_id": "c2-p-outline",
+          "presentation_version": "17855ea53115484b4cc04addc08c5c0fa4e4ba957f5a676076d7a4d003225213",
+          "stage": "outline"
+        },
+        "next_action": "confirm",
+        "presentation_id": "c2-p-preparation",
+        "presentation_version": "df6cbf894b3be1c982c556179e330348c6ac6868d1dbd2b6a13e6578e33b3860",
+        "project_id": "syn-r562",
+        "status": "awaiting_confirmation",
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-p-review": {
+      "event": {
+        "action": "present",
+        "chapter_id": "ch 02",
+        "content": {
+          "chars": 18,
+          "sha256": "c3b8e61d4e2457ae790ca0f5cfd927185842389d902722d7d49c016b3d9bc1e2"
+        },
+        "event_id": "c2-p-review",
+        "op": "chapter_gate",
+        "source_ref": "合成展示#2-review",
+        "stage": "review",
+        "teacher_return_id": "c2-return"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "d17e784563fed58369e4aeba81072ea53bc6a2ca6ea5b06bbc2352e244b0c982",
+      "result": {
+        "artifact_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_confirmation",
+        "current_stage": "review",
+        "last_valid_confirmation": {
+          "artifact_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：draft可以。",
+            "event_id": "c2-c-draft",
+            "mode": "human",
+            "source_ref": "合成确认#2-draft"
+          },
+          "presentation_id": "c2-p-draft",
+          "presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+          "stage": "draft"
+        },
+        "next_action": "confirm",
+        "presentation_id": "c2-p-review",
+        "presentation_version": "70819c0bc1d6d480e093d977364fa7122e73073c3858594e0e2b2daf577b9301",
+        "project_id": "syn-r562",
+        "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+        "status": "awaiting_confirmation",
+        "teacher_return_id": "c2-return",
+        "valid_teacher_returns": [
+          {
+            "draft_presentation_id": "c2-p-draft",
+            "draft_presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+            "draft_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+            "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+            "teacher_return_id": "c2-return"
+          }
+        ],
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-p-revision": {
+      "event": {
+        "action": "present",
+        "artifact_sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6",
+        "chapter_id": "ch 02",
+        "content": {
+          "chars": 580,
+          "sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6"
+        },
+        "event_id": "c2-p-revision",
+        "op": "chapter_gate",
+        "source_ref": "合成展示#2-revision",
+        "stage": "revision"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "7c80a1aced494a2e2220169d16915ccd6d97e2625777e6084a5c24415accea28",
+      "result": {
+        "artifact_sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6",
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_confirmation",
+        "current_stage": "revision",
+        "last_valid_confirmation": {
+          "artifact_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：review可以。",
+            "event_id": "c2-c-review",
+            "mode": "human",
+            "source_ref": "合成确认#2-review"
+          },
+          "presentation_id": "c2-p-review",
+          "presentation_version": "70819c0bc1d6d480e093d977364fa7122e73073c3858594e0e2b2daf577b9301",
+          "stage": "review"
+        },
+        "next_action": "confirm",
+        "presentation_id": "c2-p-revision",
+        "presentation_version": "9eb063b5a607641bd05cadaf853d8d502158deef65898e97e89051ba9054342b",
+        "project_id": "syn-r562",
+        "status": "awaiting_confirmation",
+        "valid_teacher_returns": [
+          {
+            "draft_presentation_id": "c2-p-draft",
+            "draft_presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+            "draft_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+            "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+            "teacher_return_id": "c2-return"
+          }
+        ],
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-p-scope": {
+      "event": {
+        "action": "present",
+        "chapter_id": "ch 02",
+        "content": {
+          "chars": 17,
+          "sha256": "d2cd0a5eb4a0c915c2329255c41627ab113b9da908280703e13cd3c940d11408"
+        },
+        "event_id": "c2-p-scope",
+        "op": "chapter_gate",
+        "source_ref": "合成展示#2-scope",
+        "stage": "scope"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "8e592ba0e08f8befa15ddd3ce6df1f08e246592949c728c0a551a8c48a7622af",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_confirmation",
+        "current_stage": "scope",
+        "last_valid_confirmation": null,
+        "next_action": "confirm",
+        "presentation_id": "c2-p-scope",
+        "presentation_version": "b805c2f3cc27c187992547536cb6f6b290785761037284c0bacbc4790d0794c4",
+        "project_id": "syn-r562",
+        "status": "awaiting_confirmation",
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    },
+    "c2-return": {
+      "event": {
+        "action": "teacher_return",
+        "chapter_id": "ch 02",
+        "draft_presentation_id": "c2-p-draft",
+        "draft_presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+        "draft_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+        "event_id": "c2-return",
+        "op": "chapter_gate",
+        "returned_text": {
+          "chars": 560,
+          "sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719"
+        },
+        "source_ref": "合成回传#2",
+        "teacher_name": "合成教师"
+      },
+      "op": "chapter_gate",
+      "payload_sha256": "55c2a7b42364b42cc5d3f6110ca16d57745247a4dc93017cc80abcac4b327998",
+      "result": {
+        "artifact_sha256": null,
+        "chapter_id": "ch 02",
+        "chapter_status": "awaiting_presentation",
+        "current_stage": "review",
+        "last_valid_confirmation": {
+          "artifact_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+          "confirmation": {
+            "actor_role": "author",
+            "author_quote": "合成：draft可以。",
+            "event_id": "c2-c-draft",
+            "mode": "human",
+            "source_ref": "合成确认#2-draft"
+          },
+          "presentation_id": "c2-p-draft",
+          "presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+          "stage": "draft"
+        },
+        "next_action": "present",
+        "presentation_id": null,
+        "presentation_version": null,
+        "project_id": "syn-r562",
+        "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+        "status": "awaiting_presentation",
+        "teacher_return_id": "c2-return",
+        "valid_teacher_returns": [
+          {
+            "draft_presentation_id": "c2-p-draft",
+            "draft_presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+            "draft_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+            "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+            "teacher_return_id": "c2-return"
+          }
+        ],
+        "workflow_policy": {
+          "basis": "project",
+          "event_id": "cfg",
+          "frozen": true,
+          "teacher_handoff": "user_return",
+          "visual_required": false
+        }
+      },
+      "run_id": null
+    }
+  },
+  "chapter_id": "ch 02",
+  "project_id": "syn-r562",
+  "schema_version": 1,
+  "summary": {
+    "artifact_sha256": null,
+    "chapter_id": "ch 02",
+    "chapter_status": "final_confirmation_recorded",
+    "current_stage": null,
+    "last_valid_confirmation": {
+      "artifact_sha256": "864121fb138fb5927b15edae3a9cec1e42d10853405129f66866948a93a288b6",
+      "confirmation": {
+        "actor_role": "author",
+        "author_quote": "定稿。",
+        "decision": "accept_final_version",
+        "event_id": "c2-c-final",
+        "mode": "human",
+        "source_ref": "合成确认#2-final"
+      },
+      "presentation_id": "c2-p-final",
+      "presentation_version": "ddb3856f5da412120fdcda0c07f6c95f1012f748fc08e579cd9d9025f1b64b4b",
+      "stage": "final"
+    },
+    "next_action": "record_existing_author_gate",
+    "presentation_id": null,
+    "presentation_version": null,
+    "project_id": "syn-r562",
+    "status": "final_confirmation_recorded",
+    "valid_teacher_returns": [
+      {
+        "draft_presentation_id": "c2-p-draft",
+        "draft_presentation_version": "ac3ea94832e5165f9273b2d1cc5eef12e28835cca05ee64b8d7eb5482052dd37",
+        "draft_sha256": "ae416654e026df410b8dbf3093c02504f05d5f58f6699075f23c72a0467b807d",
+        "returned_sha256": "5aa41b96096fb24fb9b3d4b40cc4ee0f5a9cb9bb64f3731c45f0930482395719",
+        "teacher_return_id": "c2-return"
+      }
+    ],
+    "workflow_policy": {
+      "author_quote": "合成：这本不看图，初稿交教师。",
+      "basis": "project",
+      "event_id": "cfg",
+      "frozen": true,
+      "source_ref": "合成消息#1",
+      "teacher_handoff": "user_return",
+      "visual_required": false
+    }
+  }
+}

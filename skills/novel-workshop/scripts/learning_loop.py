@@ -97,6 +97,14 @@ def _text_sha256(value):
     return _blob_sha256(value) or _hash(value)
 
 
+def _plain_relative(path):
+    """The chapter gate's rule for a path kept in a record (r5.63): names joined by "/", below the store folder; no
+    empty, "." or ".." part, no backslash, colon or NUL, no part that is only dots and spaces. Decided on the text
+    alone. Kept here as well so that this script still runs beside an older chapter_gate.py."""
+    return isinstance(path, str) and all(
+        part.rstrip(". ") and not any(mark in part for mark in "\\:\0") for part in path.split("/"))
+
+
 def _resolve_blob_text(value, store_path, blobs_dir=None):
     if not isinstance(value, str):
         return value
@@ -106,10 +114,11 @@ def _resolve_blob_text(value, store_path, blobs_dir=None):
     expected_sha, _, rel_path = match.groups()
     base_dir = Path(blobs_dir) if blobs_dir is not None else Path(store_path).parent / "learning-blobs"
     candidates = [
-        Path(store_path).parent / rel_path,
         base_dir / f"{expected_sha[:16]}.txt",
         base_dir / f"{expected_sha}.txt",
     ]
+    if _plain_relative(rel_path):  # r5.63: a path of another shape is not used
+        candidates.insert(0, Path(store_path).parent / rel_path)
     for candidate in candidates:
         if candidate.is_file():
             raw = candidate.read_bytes()
@@ -1033,7 +1042,73 @@ def apply_event(path, event, project_id, expected_version):
         raise LoopError("invalid_event", str(exc)) from exc
 
 
-def _write_blob(blobs_path, store_parent, text):
+def _store_folder(path):
+    """The folder the store file lies in, the way project_state resolves it."""
+    try:
+        return Path(path).expanduser().parent.resolve()
+    except RuntimeError as exc:  # no such user after "~"; up to Python 3.12 also a link that loops
+        raise LoopError("invalid_event", str(exc)) from exc
+
+
+def _store_subdir(option, store_parent, default_name, flag, unusable=""):
+    """Where compact / archive-chapters write, and that folder's path relative to the store folder ("" for the store
+    folder itself). The record keeps the relative path, and the chapter gate reads only paths below the store folder,
+    so a folder given with --blobs-dir / --history-dir that lies elsewhere is refused here, before anything is written
+    (r5.61 and r5.62 wrote there, reported success, and the chapter then read as invalid). So is a folder inside the
+    store folder whose path a record could not carry (_plain_relative). The value is read as r5.61 and r5.62 read it:
+    against the working directory, with a leading "~" left as it is."""
+    if option is None:
+        return store_parent / default_name, default_name
+    target = Path(os.path.abspath(option))
+    ending = (" Nothing was written. Leave the option out to use " + default_name + "/ beside the store.")
+    try:
+        relative = target.resolve().relative_to(store_parent.resolve()).as_posix()
+    except ValueError:
+        relative = None
+    except (OSError, RuntimeError) as exc:  # a link that loops is a RuntimeError up to Python 3.12
+        raise LoopError("outside_store", flag + " must be a folder inside the store folder (" + str(store_parent)
+                        + "), and where " + str(target) + " leads cannot be worked out: " + str(exc) + "." + ending
+                        ) from exc
+    _need(relative is not None,
+          flag + " must be a folder inside the store folder (" + str(store_parent) + "): the records keep a path "
+          "relative to the store folder and the chapter gate reads nothing outside it, so a chapter whose files "
+          "went to " + str(target) + " would read as invalid." + ending, "outside_store")
+    relative = "" if relative == "." else relative
+    _need((relative == "" or _plain_relative(relative)) and not any(mark in relative for mark in unusable),
+          flag + " must be a folder inside the store folder (" + str(store_parent) + ") whose path from there a "
+          "record can carry: no folder name on the way with a colon" + "".join(", " + mark for mark in unusable)
+          + " or backslash in it, and none made only of dots and spaces. The chapter gate uses no path with such a "
+          "name, so a chapter whose files went to " + str(target) + " would read as invalid." + ending,
+          "outside_store")
+    return target, relative
+
+
+def _archive_target(hist_path, chapter_id, project_id):
+    """The file one chapter is archived to. An id that is already a plain file name keeps the name r5.61 and r5.62
+    gave it; any other id (r5.62 turned every run of other characters into "_", so two ids written in non-ASCII
+    characters both became chapter.json and the second replaced the first) gets a short hash of the id added. A
+    file already there that holds another chapter, or cannot be read as an archive, is never replaced. The part of
+    the id in a name with a hash is cut at 120 characters, so adding the hash never makes a name the file system
+    refuses for its length (the hash keeps two long ids apart)."""
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", chapter_id).strip("_") or "chapter"
+    digest = _hash(chapter_id)
+    for name in ([safe] if safe == chapter_id else []) + [f"{safe[:120]}-{digest[:12]}", f"{safe[:120]}-{digest}"]:
+        target = hist_path / f"{name}.json"
+        if not os.path.lexists(target):
+            return target
+        if not target.is_file():  # a folder, a pipe, a link that leads nowhere: not opened (a pipe would never answer)
+            continue
+        try:
+            held = json.loads(target.read_bytes().decode("utf-8"))
+        except (OSError, UnicodeError, ValueError, RecursionError):
+            continue
+        if isinstance(held, dict) and (held.get("project_id"), held.get("chapter_id")) == (project_id, chapter_id):
+            return target
+    raise LoopError("invalid_store", "No free archive file name for chapter " + chapter_id + " in " + str(hist_path)
+                    + ": the files with its names hold other chapters. No file was replaced.")
+
+
+def _write_blob(blobs_path, store_parent, text, relative="learning-blobs"):
     full_sha = _hash(text)
     raw = text.encode("utf-8")
     target = blobs_path / f"{full_sha[:16]}.txt"
@@ -1049,20 +1124,17 @@ def _write_blob(blobs_path, store_parent, text):
     if not reused:
         blobs_path.mkdir(parents=True, exist_ok=True)
         _atomic_bytes(target, raw)
-    try:
-        rel_path = target.resolve().relative_to(store_parent.resolve()).as_posix()
-    except ValueError:
-        rel_path = target.name
+    rel_path = (relative + "/" if relative else "") + target.name
     pointer = f"[blob:sha256:{full_sha} chars:{len(text)} path:{rel_path}]"
     return pointer, not reused
 
 
-def _compact_walk(obj, blobs_path, store_parent, min_chars, stats):
+def _compact_walk(obj, blobs_path, store_parent, min_chars, stats, relative="learning-blobs"):
     if isinstance(obj, dict):
         for key, value in obj.items():
             if isinstance(value, str):
                 if len(value) >= min_chars and not BLOB_REF_RE.match(value):
-                    pointer, wrote_new = _write_blob(blobs_path, store_parent, value)
+                    pointer, wrote_new = _write_blob(blobs_path, store_parent, value, relative)
                     obj[key] = pointer
                     stats["fields_compacted"] += 1
                     if wrote_new:
@@ -1070,12 +1142,12 @@ def _compact_walk(obj, blobs_path, store_parent, min_chars, stats):
                     else:
                         stats["blobs_reused"] += 1
             else:
-                _compact_walk(value, blobs_path, store_parent, min_chars, stats)
+                _compact_walk(value, blobs_path, store_parent, min_chars, stats, relative)
     elif isinstance(obj, list):
         for idx, value in enumerate(obj):
             if isinstance(value, str):
                 if len(value) >= min_chars and not BLOB_REF_RE.match(value):
-                    pointer, wrote_new = _write_blob(blobs_path, store_parent, value)
+                    pointer, wrote_new = _write_blob(blobs_path, store_parent, value, relative)
                     obj[idx] = pointer
                     stats["fields_compacted"] += 1
                     if wrote_new:
@@ -1083,7 +1155,7 @@ def _compact_walk(obj, blobs_path, store_parent, min_chars, stats):
                     else:
                         stats["blobs_reused"] += 1
             else:
-                _compact_walk(value, blobs_path, store_parent, min_chars, stats)
+                _compact_walk(value, blobs_path, store_parent, min_chars, stats, relative)
 
 
 def compact_store(path, blobs_dir=None, min_chars=400, include_demos=False):
@@ -1092,10 +1164,12 @@ def compact_store(path, blobs_dir=None, min_chars=400, include_demos=False):
         min_chars = int(min_chars)
         _need(min_chars >= 100, "min_chars must be >= 100")
         store_path = Path(path)
+        # r5.63: checked before the lock is taken, so a refusal writes nothing at all.
+        blobs_path, relative = _store_subdir(blobs_dir, _store_folder(store_path), "learning-blobs", "--blobs-dir",
+                                             unusable="]")  # a reference ends at the first ]
         with state._locked(store_path) as resolved:
             before_raw = resolved.read_bytes()
             payload, version, markdown = _decode(before_raw, resolved)
-            blobs_path = Path(blobs_dir) if blobs_dir is not None else resolved.parent / "learning-blobs"
             updated = copy.deepcopy(payload)
             stats = {"fields_compacted": 0, "blobs_written": 0, "blobs_reused": 0}
             namespaces = ["learning_events", "chapter_confirmations", "learning_runs"]
@@ -1103,7 +1177,7 @@ def compact_store(path, blobs_dir=None, min_chars=400, include_demos=False):
                 namespaces.append("demonstrations")
             for ns in namespaces:
                 if ns in updated["data"]:
-                    _compact_walk(updated["data"][ns], blobs_path, resolved.parent, min_chars, stats)
+                    _compact_walk(updated["data"][ns], blobs_path, resolved.parent, min_chars, stats, relative)
             single_line_md = bool(markdown is not None and "\n" not in markdown[0][markdown[1]:markdown[2]])
             if stats["fields_compacted"] == 0 and not single_line_md:
                 return {
@@ -1154,10 +1228,12 @@ def archive_chapters(path, history_dir=None, keep_recent=1):
         keep_recent = int(keep_recent)
         _need(keep_recent >= 0, "keep_recent must be >= 0")
         store_path = Path(path)
+        # r5.63: checked before the lock is taken, so a refusal writes nothing at all.
+        hist_path, relative = _store_subdir(history_dir, _store_folder(store_path), "learning-history",
+                                            "--history-dir")
         with state._locked(store_path) as resolved:
             before_raw = resolved.read_bytes()
             payload, version, markdown = _decode(before_raw, resolved)
-            hist_path = Path(history_dir) if history_dir is not None else resolved.parent / "learning-history"
             updated = copy.deepcopy(payload)
             chapters = updated["data"].get("chapter_confirmations", {})
             events = updated["data"].get("learning_events", {})
@@ -1185,8 +1261,7 @@ def archive_chapters(path, history_dir=None, keep_recent=1):
             archived_ids = []
             events_archived = 0
             for ch_id, ch_status in to_archive:
-                safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", ch_id).strip("_") or "chapter"
-                target = hist_path / f"{safe_name}.json"
+                target = _archive_target(hist_path, ch_id, updated["project_id"])
                 matched_ev_ids = [
                     ev_id for ev_id, entry in events.items()
                     if isinstance(entry, dict) and entry.get("archived") is not True
@@ -1205,10 +1280,7 @@ def archive_chapters(path, history_dir=None, keep_recent=1):
                 raw_doc = _encode_pretty(archive_doc) + b"\n"
                 _atomic_bytes(target, raw_doc)
                 doc_sha = _hash(raw_doc)
-                try:
-                    rel_path = target.resolve().relative_to(resolved.parent.resolve()).as_posix()
-                except ValueError:
-                    rel_path = target.name
+                rel_path = (relative + "/" if relative else "") + target.name
                 chapters[ch_id] = {
                     "archived": True,
                     "chapter_id": ch_id,

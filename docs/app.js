@@ -2,9 +2,9 @@
   "use strict";
 
   const THEME_KEY = "novel_workshop_showcase_theme";
-  const RELEASE_VERSION = "r5.62";
-  const PORTABLE_SHA256 = "见 r5.62 Release 内 SHA256SUMS.txt";
-  const ZIP_SHA256 = "见 r5.62 Release 内 SHA256SUMS.txt";
+  const RELEASE_VERSION = "r5.63";
+  const PORTABLE_SHA256 = "见 r5.63 Release 内 SHA256SUMS.txt";
+  const ZIP_SHA256 = "见 r5.63 Release 内 SHA256SUMS.txt";
 
   /* ==================== 逐字节原样嵌入的 demo/ 文件 ==================== */
   const DEMO_BEFORE_MD = "夜色如墨，最后一班渡船缓缓驶离码头，江面被灯光镀上一层淡淡的金色。丁穗静静地站在售票窗后，微微攥紧了手里的钥匙。\n\n这是她第一次独自锁门。她知道，从今晚起，这扇窗口就是她的责任。一股说不清的暖流涌上心头，她深吸一口气，嘴角勾起一抹浅浅的笑。\n\n“都对上了吗？”老郝在电话里问。\n\n“对上了，一分不差。”丁穗轻轻地说。\n\n“那就好。”老郝顿了顿，“你比我想的要稳。”\n\n挂了电话，空气仿佛凝固了。丁穗缓缓合上账本，心头一紧，眼眶微微发热。真正的成长不是不再害怕，而是带着害怕把事情做完。这一刻，她终于明白了什么叫独当一面。\n";
@@ -880,8 +880,8 @@
       handoffCmd:
         "# 单章 V3 交 V4 审校前的本地只读检查\n" +
         "python tools/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
-        "# 校验 r5.62 完整包 SHA-256\n" +
-        "certutil -hashfile novel-workshop-commercial-r5.62.zip SHA256",
+        "# 校验 r5.63 完整包 SHA-256\n" +
+        "certutil -hashfile novel-workshop-commercial-r5.63.zip SHA256",
       notes:
         "Windows 提示：r5.61 起 project_state.py、learning_loop.py 通过 _platform_io.py、workflow_guard.py 自带 msvcrt 分支，写了原生 Windows 的加锁；CI 在 GitHub 托管的 windows-latest 运行器上跑测试，Windows 桌面真机未验证。工作台与 install.py 在 Windows 上的实机边界见下方限制表。"
     },
@@ -907,8 +907,8 @@
       handoffCmd:
         "# 单章 V3 交 V4 审校前的本地只读检查\n" +
         "python3 tools/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
-        "# 校验 r5.62 完整包 SHA-256\n" +
-        "shasum -a 256 novel-workshop-commercial-r5.62.zip",
+        "# 校验 r5.63 完整包 SHA-256\n" +
+        "shasum -a 256 novel-workshop-commercial-r5.63.zip",
       notes:
         "macOS 提示：可改稿模式下按 ⌘S 保存，未保存修改会先存浏览器本地草稿，每次保存前会在作品根目录自动做备份。注意 CI 不跑 macOS：脚本、工作台与 install.py 都没有在 macOS 实机与不分大小写文件系统上跑过，未验证。"
     },
@@ -932,8 +932,8 @@
       handoffCmd:
         "# 单章 V3 交 V4 审校前的本地只读检查\n" +
         "python3 tools/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
-        "# 校验 r5.62 完整包 SHA-256\n" +
-        "sha256sum novel-workshop-commercial-r5.62.zip",
+        "# 校验 r5.63 完整包 SHA-256\n" +
+        "sha256sum novel-workshop-commercial-r5.63.zip",
       notes:
         "Linux 提示：整套回归测试（r5.62 起放回仓库 tests/）在 Linux 上跑过；CI 在 GitHub 托管的 ubuntu-latest 运行器上跑。POSIX 文件锁脚本（project_state.py、learning_loop.py、chapter_gate.py status）在 Linux 上可正常运行。"
     }

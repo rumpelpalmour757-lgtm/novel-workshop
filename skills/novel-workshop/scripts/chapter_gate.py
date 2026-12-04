@@ -43,6 +43,14 @@ def _blob_sha256(value):
     return None
 
 
+def _plain_relative(path):
+    """True for the shape the tools write into a record: names joined by "/",
+    below the store folder. Decided on the text alone, before any file is
+    touched. Links inside the store folder are not looked at."""
+    return isinstance(path, str) and all(
+        part.rstrip(". ") and not any(mark in part for mark in "\\:\0") for part in path.split("/"))
+
+
 def _resolve_blob_text(value, store_dir):
     if store_dir is None or not isinstance(value, str):
         return value
@@ -51,7 +59,9 @@ def _resolve_blob_text(value, store_dir):
         return value
     expected_sha, _, rel_path = match.groups()
     base = Path(store_dir)
-    for candidate in (base / rel_path, base / "learning-blobs" / f"{expected_sha[:16]}.txt",
+    # r5.63: a path of another shape is not used; the two names built from the hash stay.
+    for candidate in (*((base / rel_path,) if _plain_relative(rel_path) else ()),
+                      base / "learning-blobs" / f"{expected_sha[:16]}.txt",
                       base / "learning-blobs" / f"{expected_sha}.txt"):
         if candidate.is_file():
             raw = candidate.read_bytes()
@@ -181,13 +191,21 @@ def _resolve_archived_chapter(chapter, chapter_id, project_id, store_dir=None):
     effective_dir = store_dir if store_dir is not None else _STORE_DIR.get()
     _need(effective_dir is not None, f"Archived chapter {chapter_id} requires store_dir to read {chapter['history_path']}", "missing_history")
     base = Path(effective_dir)
-    candidates = [base / chapter["history_path"], base / "learning-history" / f"{chapter_id}.json"]
+    # r5.63: both checks read the record only and come before any file is touched.
+    _need(_plain_relative(chapter["history_path"]),
+          f"Archived chapter {chapter_id}: history_path must stay inside the store folder and be written "
+          "as archive-chapters writes it (names joined by /; no colon or backslash in a name, and no name "
+          "made only of dots and spaces)", "invalid_store")
+    expected_sha = chapter.get("sha256")
+    _need(isinstance(expected_sha, str) and re.fullmatch(r"[0-9a-f]{64}", expected_sha) is not None,
+          f"Archived chapter {chapter_id}: the record must carry the sha256 of its history file", "invalid_store")
+    candidates = [base / chapter["history_path"]]
+    if _plain_relative(f"{chapter_id}.json"):
+        candidates.append(base / "learning-history" / f"{chapter_id}.json")
     target = next((p for p in candidates if p.is_file()), None)
     _need(target is not None, f"Archived chapter history file missing: {chapter['history_path']}", "missing_history")
     raw = target.read_bytes()
-    expected_sha = chapter.get("sha256")
-    if isinstance(expected_sha, str):
-        _need(hashlib.sha256(raw).hexdigest() == expected_sha, f"Archived chapter history hash mismatch for {chapter_id}", "invalid_store")
+    _need(hashlib.sha256(raw).hexdigest() == expected_sha, f"Archived chapter history hash mismatch for {chapter_id}", "invalid_store")
     doc = json.loads(raw.decode("utf-8"))
     resolved = doc.get("chapter") if isinstance(doc, dict) else None
     _need(isinstance(resolved, dict) and resolved.get("chapter_id") == chapter_id
@@ -246,6 +264,46 @@ def _teacher_returns(chapter):
             if item["draft_presentation_id"] == draft["presentation_id"]
             and item["draft_presentation_version"] == draft["version"]
             and item["draft_sha256"] == draft["artifact_sha256"]]
+
+
+def _text_unreadable(returned, store_dir=None):
+    """The return keeps a blob reference and the file cannot be read back with
+    the bytes the reference names. Not judged when no store directory is known."""
+    effective_dir = store_dir if store_dir is not None else _STORE_DIR.get()
+    text = returned["returned_text"]
+    if effective_dir is None or _blob_sha256(text) is None:
+        return False
+    try:
+        return _resolve_blob_text(text, effective_dir) == text
+    except (OSError, UnicodeError):  # the file is there but cannot be opened, or its bytes are not text
+        return True
+
+
+def _unreadable_returns(chapter, store_dir=None):
+    """(event ids, review live) for the returns that count now and cannot be
+    read: before review is presented every return for the confirmed draft, from
+    then on only the one the live review is bound to. Returns for a draft that
+    was given up are not looked at."""
+    review = next((item for item in chapter["history"] if item["action"] == "present"
+                   and item["stage"] == "review" and item.get("status") in LIVE), None)
+    return [item["event_id"] for item in _teacher_returns(chapter)
+            if (review is None or item["event_id"] == review.get("teacher_return_id"))
+            and _text_unreadable(item, store_dir)], review is not None
+
+
+def _unreadable_text(unreadable, review_live, refusing=False):
+    """What to do differs: a return can be recorded again only while no review presentation stands."""
+    text = ("Teacher return" + ("s " if len(unreadable) > 1 else " ") + ", ".join(unreadable) + ": the record keeps "
+            "a reference to a file for the returned text, and that file is missing, cannot be read as text, or its "
+            "bytes differ from the SHA256 in the record, so the teacher's words cannot be read. "
+            + ("No review is presented on it. " if refusing else
+               "Stages already presented or confirmed are read as before; a new review naming it is refused. "))
+    if review_live:
+        return (text + "Restore the file from a backup. To record the teacher's text again instead, reopen review "
+                "with the author's words first. Do not write the file or the record by hand.")
+    return (text + "Restore the file from a backup, or have the author bring the teacher's text again, record it "
+            "with a new action:teacher_return and present review with that one. Do not write the file or the "
+            "record by hand.")
 
 
 def _same_text_elsewhere(chapter, returned):
@@ -383,6 +441,9 @@ def _summary(chapter, project_policy=None, quote_policy=False, store_dir=None):
                              else "confirm" if current else "present",
               "workflow_policy": _policy_view(chapter, project_policy, quote_policy)}
     problems = ([_problem_text(problem)] if problem else []) + ([_unnamed_text(unnamed)] if unnamed else [])
+    unreadable, review_live = _unreadable_returns(chapter, store_dir)
+    if unreadable:
+        problems.append(_unreadable_text(unreadable, review_live))
     if problems:
         result["record_problems"] = problems
     if problem and problem["later_stages"]:
@@ -402,6 +463,8 @@ def _summary(chapter, project_policy=None, quote_policy=False, store_dir=None):
             same = _same_text_elsewhere(chapter, item)
             if same:
                 shown["same_text_as_return_for_other_draft"] = same
+            if item["event_id"] in unreadable:
+                shown["text_unreadable"] = True
     if current and "teacher_return_id" in current:
         result.update(teacher_return_id=current["teacher_return_id"], returned_sha256=current["returned_sha256"])
     return result
@@ -529,6 +592,9 @@ def apply(payload, event, project_id, store_dir=None):
               "invalid_transition")
         returned = {key: _text(event.get(key), key) for key in
                     ("returned_text", "source_ref", "teacher_name")}
+        _need(_blob_sha256(returned["returned_text"]) is None,
+              "returned_text must be the teacher's words themselves; text written as a blob reference "
+              "([blob:sha256:... chars:... path:...]) is not recorded")
         returned.update(event_id=event["event_id"], chapter_id=chapter["chapter_id"], project_id=project_id,
                         draft_presentation_id=draft["presentation_id"], draft_presentation_version=draft["version"],
                         draft_sha256=draft["artifact_sha256"],
@@ -612,6 +678,9 @@ def apply(payload, event, project_id, store_dir=None):
                           "chapter follows teacher_handoff:user_return: record what the author brought back "
                           "with action:teacher_return first; the workshop does not stand in for the teacher. "
                           + _OTHERWISE + "teacher_handoff:host", "invalid_transition")
+                    _need(not _text_unreadable(teacher_return, store_dir),
+                          _unreadable_text([teacher_return["event_id"]], current is not None, refusing=True),
+                          "missing_blob")
                     bindings.update(teacher_return_id=teacher_return["event_id"],
                                     returned_sha256=teacher_return["returned_sha256"])
             if stage == "final":
@@ -690,7 +759,11 @@ status prints, besides progress:
                    confirmed and listed here. A confirmed stage whose record
                    does not name actor_role:author, mode:human is listed too,
                    but read as before: records written by earlier versions may
-                   lack these fields.
+                   lack these fields. A teacher return that counts now, whose
+                   text is kept as a reference to a file that is missing,
+                   changed or cannot be read, is listed too (text_unreadable in
+                   valid_teacher_returns): a new review naming it is refused,
+                   stages already presented or confirmed are read as before.
   repeated_confirmations  confirmed stages whose author words and source_ref
                    are the same as an earlier confirmation in this chapter.
 
