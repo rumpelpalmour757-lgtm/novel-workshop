@@ -36,6 +36,16 @@ that name; it is not turned into a home folder and must not end in a traceback.
 A folder that is, or lies under, a link that loops ends in the JSON error, never in a traceback (up to Python 3.12
 resolving such a path raises RuntimeError, which the command did not catch in the first draft); nothing is written.
 
+Changed in r5.64, with the author's approval (2026-12-05), two tests of the last class (six cases over the store
+kinds and folder names). Both relied on archive-chapters replacing learning-history/ch01.json when a reopened
+chapter is archived again; that replacement lost the first archive, and r5.64 writes the new archive beside the old
+file under a name with a hash of the new file added (tests/test_r564_archive_generations.py).
+test_an_older_file_of_the_same_name_in_learning_history_must_be_replaced still pins what the chapter gate does with
+an older file of the same name (a hash mismatch until the author puts the right file there); only the way the
+r5.62 shape is laid out changed, since the second archive no longer lands on ch01.json by itself.
+test_the_author_can_reopen_such_a_chapter_and_it_is_archived_again_in_the_default_folder now expects the new name
+and that the file the author copied in stays byte for byte. Nothing else in this file was changed.
+
 Run on Markdown and pure JSON stores with synthetic text, on this machine's platform; the scripts follow
 --package-root (NW_PACKAGE_ROOT). Windows was not run here.
 """
@@ -541,22 +551,29 @@ class AStoreR562LeftInAFolderWhoseNameTheRuleRefuses(Base):
                     send(store, **confirm)
                 self.assertEqual(loop.archive_chapters(store, keep_recent=1)["archived_chapters"], ["ch01"])
                 self.assertBothRead(store)
-                # shape it the way r5.62 left it: the second archive under "h:1", the first one still in place
-                (store.parent / "learning-history").rename(store.parent / "h:1")
+                # r5.64: the second archive no longer replaces ch01.json; it lies beside it under a name with a
+                # hash of the new file (up to r5.63 it took the place of the first, which this test relied on).
+                second_path = paths_in(store)[1][0]
+                self.assertNotEqual(second_path, "learning-history/ch01.json")
+                self.assertEqual((store.parent / "learning-history" / "ch01.json").read_bytes(), first)
+                # shape it the way r5.62 left it: the second archive under "h:1" as ch01.json, the first one still
+                # in place in learning-history/
+                (store.parent / "h:1").mkdir()
+                (store.parent / second_path).rename(store.parent / "h:1" / "ch01.json")
                 second = (store.parent / "h:1" / "ch01.json").read_bytes()
                 self.assertNotEqual(first, second)
                 raw = store.read_bytes().decode("utf-8")
                 if kind == "json":
                     raw = json.dumps(json.loads(raw), ensure_ascii=False)
-                self.assertIn('"history_path": "learning-history/ch01.json"', raw)
-                raw = raw.replace('"history_path": "learning-history/ch01.json"', '"history_path": "h:1/ch01.json"')
+                self.assertIn('"history_path": "%s"' % second_path, raw)
+                raw = raw.replace('"history_path": "%s"' % second_path, '"history_path": "h:1/ch01.json"')
                 if kind == "json":
                     held = json.loads(raw)
                     held["version"] = loop.state._version(held)
                     raw = json.dumps(held, ensure_ascii=False)
                 store.write_bytes(raw.encode("utf-8"))
-                (store.parent / "learning-history").mkdir()
-                (store.parent / "learning-history" / "ch01.json").write_bytes(first)
+                self.assertEqual(sorted(path.name for path in (store.parent / "learning-history").iterdir()),
+                                 ["ch01.json"])
                 code, error = gate_status(store, "ch01")
                 self.assertEqual((code, error["code"]), (2, "invalid_store"), error)
                 self.assertIn("hash mismatch", error["message"])
@@ -682,7 +699,12 @@ class AStoreR562LeftInAFolderWhoseNameTheRuleRefuses(Base):
                     self.assertBothRead(store)
                     result = loop.archive_chapters(store, keep_recent=1)
                     self.assertEqual(result["archived_chapters"], ["ch01"])
-                    self.assertEqual(paths_in(store)[1], ["learning-history/ch01.json"])
+                    # r5.64: the file the author copied in is not replaced (r5.63 pinned
+                    # ["learning-history/ch01.json"] here); the new archive has a hash of its own bytes in its name.
+                    held = loop.read_store(store)[0]["data"]["chapter_confirmations"]["ch01"]
+                    self.assertEqual(paths_in(store)[1], ["learning-history/ch01-%s.json" % held["sha256"][:12]])
+                    self.assertEqual((store.parent / "learning-history" / "ch01.json").read_bytes(),
+                                     (store.parent / history_name / "ch01.json").read_bytes())
                     shutil.rmtree(store.parent / history_name)
                     self.assertBothRead(store)
                     saved = send(store, event_id="next-1", chapter_id="ch03", action="present", stage="scope",

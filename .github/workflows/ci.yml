@@ -29,6 +29,9 @@ jobs:
       # The private-term list (sha256 only) is not in the repository: it comes from the repository secret
       # NW_PRIVATE_TERMS_SHA256. Without the secret (a fork's pull request, or not set up yet) the private-word check
       # is skipped and the log says so; the release workflow refuses to build without it.
+      # r5.64: -v, here and in the step against the package. The log had only a line of dots, so which tests were
+      # skipped on a runner, and why, was written nowhere (ubuntu 83 and 77, windows 101 and 95 for r5.63). With -v
+      # each test has its own line, and a skipped one carries its reason.
       - name: 运行整套回归测试（tests/run_tests.py：回归库、隐私与打包门禁、技能自带单测、对白声纹单测）
         shell: bash
         env:
@@ -36,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           python -I -B tools/private_terms.py where || echo "::warning::没有配置私词清单（secret NW_PRIVATE_TERMS_SHA256），这次没有查私人禁用词"
-          python -I -B tests/run_tests.py
+          python -I -B tests/run_tests.py -v
 
       # Each command is its own step (or runs under bash with set -e): under the default pwsh on Windows a multi-line
       # step only reported the last command's exit code, so a failed build could pass.
@@ -63,4 +66,4 @@ jobs:
         run: |
           set -euo pipefail
           python -I -B -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" dist/novel-workshop-commercial-ci-smoke.zip "$RUNNER_TEMP/pkg"
-          python -I -B tests/run_tests.py --package-root "$RUNNER_TEMP/pkg"
+          python -I -B tests/run_tests.py --package-root "$RUNNER_TEMP/pkg" -v

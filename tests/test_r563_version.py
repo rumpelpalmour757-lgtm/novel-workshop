@@ -1,15 +1,15 @@
-"""r5.63: the version strings agree, and the pages say what was and was not run.
+"""r5.63: the release notes r5.63 published, and the pages say what was and was not run.
 
-The places r5.62 changed for its version (README badge and links, the showcase page docs/index.html and docs/app.js,
-the version badge, the "适用版本" line of docs/tools.md and docs/usage.md, docs/versions.md) now say r5.63; the checks of
-those places moved here from tests/test_r562_version.py. The r5.63 notes the release workflow publishes exist, are not
-a draft, carry no unfilled number, and say what the version did not fix and did not verify. The published r5.62 notes
-keep every byte they were published with; what was learned afterwards is in a dated addition below them, and the
-pages that said "CI has not run this yet" for r5.62 carry a dated r5.63 line. These say nothing about the writing.
+The places that name the current version (README badge and links, the showcase page docs/index.html and docs/app.js,
+the version badge, the "适用版本" line of docs/tools.md and docs/usage.md, docs/versions.md) were checked here for
+r5.63; from r5.64 on tests/test_r564_version.py checks them. The r5.63 notes the release workflow published exist,
+are not a draft, carry no unfilled number, and say what the version did not fix and did not verify. The published
+r5.62 notes keep every byte they were published with; what was learned afterwards is in a dated addition below them,
+and the pages that said "CI has not run this yet" for r5.62 carry a dated r5.63 line. These say nothing about the
+writing.
 """
 import hashlib
 from pathlib import Path
-import re
 import sys
 import unittest
 
@@ -35,49 +35,11 @@ def outside_review(notes):
     return notes[:review] + notes[notes.index("\n## ", review + 1):]
 
 
-class VersionStrings(unittest.TestCase):
-    def test_readme_badge_and_downloads(self):
-        text = read(ROOT / "README.md")
-        self.assertIn(f'alt="版本 {VERSION}"', text)
-        self.assertIn(f"releases/download/{VERSION}/novel-workshop-commercial-{VERSION}.zip", text)
-        self.assertIn(f"releases/download/{VERSION}/portable-novel-workshop.md", text)
-        self.assertNotIn(f"releases/download/{PREVIOUS}/", text)
-
-    def test_badge_svg(self):
-        text = read(ROOT / "docs" / "images" / "home" / "badge-version.svg")
-        self.assertIn(f">{VERSION}<", text)
-        self.assertIn(f"版本 {VERSION}", text)
-
-    def test_showcase_page(self):
-        html = read(ROOT / "docs" / "index.html")
-        app = read(ROOT / "docs" / "app.js")
-        self.assertIn(f'RELEASE_VERSION = "{VERSION}"', app)
-        self.assertIn(f"novel-workshop-commercial-{VERSION}.zip", app)
-        self.assertNotRegex(app, r"novel-workshop-commercial-r5\.6[012]\.zip")
-        self.assertIn(f"<title>小说写作工坊 {VERSION}", html)
-        self.assertIn(f"releases/download/{VERSION}/portable-novel-workshop-full.md", html)
-        self.assertNotIn(f"releases/download/{PREVIOUS}/", html)
-        self.assertNotIn(f"releases/tag/{PREVIOUS}", html)
-        # the date beside the version in the first stat box is the one in the version id (missed in the first draft)
-        self.assertIn(f'<div class="stat-val">{VERSION}</div>', html)
-        self.assertEqual(re.findall(r"当前公开版（([0-9-]+)）", html), [VERSION_ID[:10]])
-
-    def test_applicable_version_lines(self):
-        for rel in ("docs/tools.md", "docs/usage.md"):
-            with self.subTest(page=rel):
-                self.assertIn(f"适用版本 `{VERSION_ID}`", read(ROOT / rel))
-
-    def test_versions_page(self):
-        text = read(ROOT / "docs" / "versions.md")
-        self.assertIn(f"版本号：`{VERSION_ID}`", text)
-        self.assertIn(f"| **{VERSION}**（当前版） |", text)
-        self.assertIn(f"| **{PREVIOUS}** | ZIP，2,223,888 字节", text)
-        self.assertIn("| **r5.61** | ZIP，2,168,413 字节", text)
-        self.assertEqual(text.count("（当前版）"), 1)
-        self.assertIn("### r5.63 改了什么", text)
-
-    def test_the_package_readme(self):
-        self.assertIn(VERSION, read(ROOT / "tools" / "package" / "README.md"))
+# r5.64: the checks that the README badge and links, the showcase page, the version badge, the "适用版本" lines,
+# docs/versions.md and the package README name the current version moved to tests/test_r564_version.py, which reads
+# them for r5.64. What stays here is what r5.63 published: its notes, the r5.62 notes it added to, and the dated
+# r5.63 lines on the living pages. The r5.63 notes themselves are pinned byte for byte in tests/test_r564_version.py;
+# what was learned after their release is in a dated addition below them.
 
 
 class ReleaseNotes(unittest.TestCase):
