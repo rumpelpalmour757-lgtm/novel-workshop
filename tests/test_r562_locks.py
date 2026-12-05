@@ -4,10 +4,11 @@ r5.61 changed three files that were meant to stay as they were: workflow_guard.p
 The author looked at the changes and approved them (the retract command, native Windows support, the new install
 options). r5.60 pinned the bound scripts in a test that r5.61 dropped, so from r5.62 this file pins them again:
 
-1. The five scripts the delivery records are bound to (workflow_guard.VERIFIERS), chapter_gate.py, install.py and
-   _platform_io.py (project_state.py loads it, but it is not in VERIFIERS, so a change to it would not make an old
-   record STALE). install.py is pinned at its r5.62 bytes: r5.61's plus the style-pack fix (the only change the
-   author allowed to it); the r5.61 hash is kept beside it.
+1. The five scripts the delivery records are bound to (workflow_guard.VERIFIERS), install.py and _platform_io.py
+   (project_state.py loads it, but it is not in VERIFIERS, so a change to it would not make an old record STALE).
+   chapter_gate.py was pinned here too until r5.63 changed it with the author's approval; its lock is in
+   tests/test_r563_locks.py now. install.py is pinned at its r5.62 bytes: r5.61's plus the style-pack fix (the only
+   change the author allowed to it); the r5.61 hash is kept beside it.
 2. The six protected sections of constitution-rules.json, section by section (from the heading to the next heading of
    the same or a higher level, the way darwin_eval.py reads them). The author approved one change inside them: item 5
    of "作者收回采纳" in quality-loop.md, which said workflow_guard.py had no command to take an acceptance back. That
@@ -53,18 +54,17 @@ PINNED_FILES_SHA256 = {
     "skills/novel-workshop/scripts/fact_guard.py": "1d8cc4e027674ce27f7413ef63fdced9986043618db95217d4c7dcb0b41be9e4",
     "skills/novel-workshop/scripts/project_state.py": "3310edb66c71bcef9a493ba739d6798e3b57a0774eefda3767dbfe6db85ad53d",
     "skills/novel-workshop/scripts/_platform_io.py": "446aea0644598d062e9696a51771223a24a213fb30e871a403e386569b02143f",
-    "skills/novel-workshop/scripts/chapter_gate.py": "341f232273bb0982bc2bccd8eff6683d2c5ce7ffed0afa57f8ffa7f88423423e",
+    # chapter_gate.py: r5.63 changed it with the author's approval; its lock is in tests/test_r563_locks.py now.
     # r5.62: the style-pack fix (tests/test_r562_style_packs.py); r5.61's bytes were 1a675de5...1879.
     "install.py": "8a7a4c5eb6c3f69557847f5ea24ff011cfd8d2ec0764c9d54e0891ef975237ad",
 }
 R561_INSTALL_SHA256 = "1a675de56ac7643469436fd99fbbbe146c2cc2a8176ae9e5db2bb832671a1879"
-# r5.60's bytes of the three files r5.61 changed (and of chapter_gate.py, which r5.61 changed too; the author accepted
-# that change after reading the diff), kept to show what the lock replaced. The other three bound scripts are r5.60's.
+# r5.60's bytes of the three files r5.61 changed, kept to show what the lock replaced. The other three bound scripts
+# are r5.60's. (chapter_gate.py, which r5.61 changed too, has its history in tests/test_r563_locks.py since r5.63.)
 R560_SHA256 = {
     "skills/novel-workshop/scripts/workflow_guard.py": "f4d644de5235f49e382018b12447c5de596c2273edeb3b947f1119f710d87200",
     "skills/novel-workshop/scripts/project_state.py": "48f938f4df33e0d7805d75593bb15802d8ff397f7c060e59e61ac63c8d2011c1",
     "install.py": "42b5d44b964890ff034dbf8023a3252192650cf0c5e41ce6f8421b31fd4839a2",
-    "skills/novel-workshop/scripts/chapter_gate.py": "570b148498d976bb5ca8e01d6d214ceb2c6f9a1b575fb30eb27a62fb42c4f3c2",
 }
 UNCHANGED_SINCE_R560 = ("punctuation_lint", "prose_lint", "fact_guard")
 

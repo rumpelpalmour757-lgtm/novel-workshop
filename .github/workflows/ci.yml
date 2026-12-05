@@ -54,8 +54,12 @@ jobs:
 
       # r5.62: the checks that only run on an assembled package (manifest and internal links, the single file, the
       # installer from the package) were always skipped in CI. Run the suite again against the unpacked ZIP.
+      # r5.63: this step gets the private-term list too. Without it the private-word check of the suite was skipped
+      # in this run against the package, although the first run above had the list.
       - name: 拿整套测试查刚构建的包（--package-root）
         shell: bash
+        env:
+          NW_PRIVATE_TERMS_JSON: ${{ secrets.NW_PRIVATE_TERMS_SHA256 }}
         run: |
           set -euo pipefail
           python -I -B -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" dist/novel-workshop-commercial-ci-smoke.zip "$RUNNER_TEMP/pkg"
