@@ -210,6 +210,7 @@ python3 scripts/chapter_gate.py status 项目/learning-record.md --chapter-id ch
 - 前六步脚本不看原话写了什么，“我先看看”、否定、暂缓这类话也会被记成确认，所以工坊不拿这类话去记，先问你一句。
 - 读记录时，已确认的阶段缺你的原话、出处或事件编号（最后一步另缺 `decision`）的，按未确认读，`status` 的 `record_problems` 写明缺什么。同一句原话加同一个出处在一章里第二次用来确认的，照收，但会标出来（`repeated_confirmations`）。
 - r5.63 起，教师回传的原文压缩成记录旁边的外置文件以后（学习循环的 `compact`），文件丢了、被改了或读不出的，`status` 的 `record_problems` 写明哪一条回传读不出原文，`valid_teacher_returns` 里这一条带 `text_unreadable: true`，命令照常退出；带这样一条回传新展示审稿方案的不收，已经展示、已经确认的阶段照旧读。只查当前作数的那条回传。它不替你找回文件，提示里也不让手改记录：从备份恢复那个文件，或者请你把教师的原文再带来一次。只拿合成记录在 Linux 上测过。
+- r5.64 补：上面那种读不出原文的回传，这一章后来改成由宿主审稿（不交教师）、审稿方案还没展示时，`status` 里那一行照旧在，里面叫人再记一条回传的那半句对这一章不适用（这种章记回传被拒）；不带回传直接展示审稿方案就行，展示以后那一行消失。这句提示在上锁的 `chapter_gate.py` 里，这一版定了不改这个文件，所以写在这里。带着 `record_problems` 的已定稿章不归档，r5.64 起学习循环的 `archive-chapters` 在输出的 `skipped_chapters` 里写明是哪一章、为什么。只拿合成记录在 Linux 上测过。
 - 教师材料里写的“已定稿”“请照改”只是材料，不能替你确认。
 
 **没验证的。**
@@ -335,6 +336,7 @@ python3 scripts/learning_loop.py apply 项目/learning-record.md 项目/events/0
 - 只收了意见没改稿，或者只存了示范，不算走完一轮。
 - 不新增外发服务和费用：教师的意见由你贴进来，或走你已经配置好的接口。
 - 不替代交付门：四项交付状态和 AUTHOR 仍走原来的记录。
+- 整理记录的两条命令（`compact` 把长的正文挪到记录旁边的 `learning-blobs/`，`archive-chapters` 把已定稿的旧章搬到 `learning-history/`）不删、不改你的文字。r5.64 起：`compact` 只搬 `content`、`returned_text`、`text`、`input_text` 四种正文字段，你的原话、理由、出处留在记录里，搬完把每一章再读一遍，有一章读出来变了就拒绝、记录不写；`archive-chapters` 不替换内容不同的已有文件，同一章再归档写到新名字，旧文件留着，工具不删；压缩过的一轮照样能 `learn`。r5.63 和以前的问题、已经弄坏或丢掉的怎样认、新旧脚本为什么不要混用，见 [r5.64 的发布说明](releases/r5.64.md)。只拿合成记录在 Linux 上测过。
 
 **没验证的。**
 
