@@ -169,3 +169,5 @@ r5.63 已经发布的测试里有 7 个用例在 r5.64 改了，作者 2026-12-0
 - `test_r563_store_folders.py` 6 个：`test_an_older_file_of_the_same_name_in_learning_history_must_be_replaced`（两种记录各 1 个）要核的还是章节门对同名旧文件的读法（报哈希对不上，作者把对的文件放进去才读得出），这一点没改；改的是摆出 r5.62 那种记录的步骤，因为第二次归档不再自己落在 `ch01.json` 上。`test_the_author_can_reopen_such_a_chapter_and_it_is_archived_again_in_the_default_folder`（两种记录、两种目录名共 4 个）原来钉再归档以后记录指着 `learning-history/ch01.json`，现在钉的是带哈希的新名字，并且作者拷进去的那份文件逐字节没变。
 
 这几项只核记录读不读得出、文件写到哪里、哪些字段被搬走、锁着的字节和页面上的说法，不说明写得更好。本机只在 Linux 上跑过：整套用 Python 3.13；这七个文件和改过的三个 r5.63 文件（`test_r563_archive_names.py`、`test_r563_store_folders.py`、`test_r563_version.py`）另用 Python 3.11、3.12 各跑了一遍（2026-12-05）。Windows、macOS 没有在本机跑过；写这一句时（2026-12-05）CI 上也还没有跑过，未验证。
+
+r5.64 补（2026-12-05，推上去以后）：提交 `aab235b` 在 CI 的 `ubuntu-latest`、`windows-latest` 两支上（Python 3.12）跑完了，结果通过；`ubuntu-latest` 跳过 83（查包 77），`windows-latest` 跳过 102（查包 96），都是 2293 项。Windows 一支比 r5.63 那次多跳过的 1 项是 `test_r564_archive_generations.py` 的 `test_a_name_the_file_system_refuses_ends_in_plain_words`：那里系统报的是 `[Errno 22] Invalid argument`，不是脚本认得的“名字太长”，所以 Windows 上这种编号被拒绝时提示是原样的报错，被拒绝时有没有写进东西没有测到，未验证。
