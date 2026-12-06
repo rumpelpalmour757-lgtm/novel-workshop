@@ -336,7 +336,7 @@ python3 scripts/learning_loop.py apply 项目/learning-record.md 项目/events/0
 - 只收了意见没改稿，或者只存了示范，不算走完一轮。
 - 不新增外发服务和费用：教师的意见由你贴进来，或走你已经配置好的接口。
 - 不替代交付门：四项交付状态和 AUTHOR 仍走原来的记录。
-- 整理记录的两条命令（`compact` 把长的正文挪到记录旁边的 `learning-blobs/`，`archive-chapters` 把已定稿的旧章搬到 `learning-history/`）不删、不改你的文字。r5.64 起：`compact` 只搬 `content`、`returned_text`、`text`、`input_text` 四种正文字段，你的原话、理由、出处留在记录里，搬完把每一章再读一遍，有一章读出来变了就拒绝、记录不写；`archive-chapters` 不替换内容不同的已有文件，同一章再归档写到新名字，旧文件留着，工具不删；压缩过的一轮照样能 `learn`。r5.63 和以前的问题、已经弄坏或丢掉的怎样认、新旧脚本为什么不要混用，见 [r5.64 的发布说明](releases/r5.64.md)。只拿合成记录在 Linux 上测过。
+- 整理记录的两条命令（`compact` 把长的正文挪到记录旁边的 `learning-blobs/`，`archive-chapters` 把已定稿的旧章搬到 `learning-history/`）不删、不改你的文字。r5.64 起：`compact` 只搬 `content`、`returned_text`、`text`、`input_text` 四种正文字段，你的原话、理由、出处留在记录里，搬完把每一章再读一遍，有一章读出来变了就拒绝、记录不写；`archive-chapters` 不替换内容不同的已有文件，同一章再归档写到新名字，旧文件留着，工具不删；压缩过的一轮照样能 `learn`。r5.63 和以前的问题、已经弄坏或丢掉的怎样认、新旧脚本为什么不要混用，见 [r5.64 的发布说明](releases/r5.64.md)。只拿合成记录在 Linux 上测过。r5.65 补：一个目录里放着两份记录文件、两份同时 `archive-chapters` 的，r5.64 和以前可能互相换掉对方的归档文件，r5.65 起不会（两边都要是 r5.65 的脚本），见 [r5.65 的发布说明](releases/r5.65.md)。只拿合成记录在 Linux 上测过。
 
 **没验证的。**
 

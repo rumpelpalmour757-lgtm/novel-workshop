@@ -1,8 +1,8 @@
-"""r5.64: the version strings agree, and the pages say what was and was not run.
+"""r5.64: the release notes r5.64 published, and the pages say what was and was not run.
 
-The places r5.63 changed for its version (README badge and links, the showcase page docs/index.html and docs/app.js,
-the version badge, the "适用版本" line of docs/tools.md and docs/usage.md, docs/versions.md, the package README) now
-say r5.64; the checks of those places moved here from tests/test_r563_version.py. The r5.64 notes the release workflow
+The places that name the current version (README badge and links, the showcase page docs/index.html and docs/app.js,
+the version badge, the "适用版本" line of docs/tools.md and docs/usage.md, docs/versions.md, the package README) were
+checked here for r5.64; from r5.65 on tests/test_r565_version.py checks them. The r5.64 notes the release workflow
 publishes exist, are not a draft, carry no unfilled number, and say what the version did not fix, did not do and did
 not verify, and what happens when r5.63 scripts are run on r5.64 records. The published r5.63 notes keep every byte
 they were published with; what was learned afterwards is in a dated addition below them. The r5.62 notes, with the
@@ -12,7 +12,6 @@ the CI workflow print every test (-v). These say nothing about the writing.
 """
 import hashlib
 from pathlib import Path
-import re
 import sys
 import unittest
 
@@ -45,65 +44,12 @@ def section(text, heading):
     return text[start:] if end < 0 else text[start:end]
 
 
-class VersionStrings(unittest.TestCase):
-    def test_readme_badge_and_downloads(self):
-        text = read(ROOT / "README.md")
-        self.assertIn(f'alt="版本 {VERSION}"', text)
-        self.assertIn(f"releases/download/{VERSION}/novel-workshop-commercial-{VERSION}.zip", text)
-        self.assertIn(f"releases/download/{VERSION}/portable-novel-workshop.md", text)
-        self.assertNotIn(f"releases/download/{PREVIOUS}/", text)
-
-    def test_badge_svg(self):
-        text = read(ROOT / "docs" / "images" / "home" / "badge-version.svg")
-        self.assertIn(f">{VERSION}<", text)
-        self.assertIn(f"版本 {VERSION}", text)
-        self.assertNotIn(PREVIOUS, text)
-
-    def test_showcase_page(self):
-        html = read(ROOT / "docs" / "index.html")
-        app = read(ROOT / "docs" / "app.js")
-        self.assertIn(f'RELEASE_VERSION = "{VERSION}"', app)
-        self.assertIn(f"novel-workshop-commercial-{VERSION}.zip", app)
-        self.assertNotRegex(app, r"novel-workshop-commercial-r5\.6[0123]\.zip")
-        self.assertIn(f"<title>小说写作工坊 {VERSION}", html)
-        self.assertIn(f"releases/download/{VERSION}/portable-novel-workshop-full.md", html)
-        self.assertNotIn(f"releases/download/{PREVIOUS}/", html)
-        self.assertNotIn(f"releases/tag/{PREVIOUS}", html)
-        self.assertIn(f'<div class="stat-val">{VERSION}</div>', html)
-        # the date beside the version in the first stat box is the one in the version id
-        self.assertEqual(re.findall(r"当前公开版（([0-9-]+)）", html), [VERSION_ID[:10]])
-
-    def test_applicable_version_lines(self):
-        for rel in ("docs/tools.md", "docs/usage.md"):
-            with self.subTest(page=rel):
-                self.assertIn(f"适用版本 `{VERSION_ID}`", read(ROOT / rel))
-
-    def test_versions_page(self):
-        text = read(ROOT / "docs" / "versions.md")
-        self.assertIn(f"版本号：`{VERSION_ID}`", text)
-        self.assertIn(f"| **{VERSION}**（当前版） |", text)
-        self.assertEqual(text.count("（当前版）"), 1)
-        # r5.63 moved down to a history row and has the figures of what was published
-        self.assertIn(R563_ROW, text)
-        self.assertIn("| **r5.62** | ZIP，2,223,888 字节", text)
-        self.assertIn("| **r5.61** | ZIP，2,168,413 字节", text)
-        self.assertLess(text.index(f"| **{VERSION}**（当前版） |"), text.index(R563_ROW))
-        self.assertIn("### r5.64 改了什么", text)
-        self.assertLess(text.index("### r5.64 改了什么"), text.index("### r5.63 改了什么"))
-        changed = text[text.index("### r5.64 改了什么"):text.index("### r5.63 改了什么")]
-        self.assertIn("上锁的文件一个没有改", changed)
-        self.assertIn(CHAPTER_GATE_SHA256, changed)
-        self.assertIn("tests/test_r564_locks.py", changed)
-
-    def test_the_package_readme(self):
-        text = read(ROOT / "tools" / "package" / "README.md")
-        self.assertIn(f"`{VERSION}`", text)
-        self.assertIn(f"`{VERSION_ID}`", text)
-
-    def test_the_demo_page_says_it_was_not_rerun(self):
-        text = read(ROOT / "demo" / "README.md")
-        self.assertIn("r5.61、r5.62、r5.63、r5.64 没有拿新版重跑这些演示", text)
-        self.assertIn("在 r5.64 下是否照样成立未验证", text)
+# r5.65: the checks that the README badge and links, the version badge, the showcase page, the "适用版本" lines,
+# docs/versions.md, the package README and the demo page name the current version (class VersionStrings, seven
+# cases) moved to tests/test_r565_version.py, which reads them for r5.65; r5.64 moved r5.63's the same way. What stays
+# here is what r5.64 published: its notes, the r5.63 and r5.62 notes it pinned, the dated r5.64 lines on the living
+# pages, and the numbers read from the CI logs. The r5.64 notes themselves are pinned byte for byte in
+# tests/test_r565_version.py; what was learned after their release is in a dated addition below them.
 
 
 class ReleaseNotes(unittest.TestCase):
@@ -270,16 +216,15 @@ class WhatCISkips(unittest.TestCase):
                 with self.subTest(file=rel, name=name):
                     self.assertIn(name if name.startswith("class ") else "def " + name + "(", text)
 
-    def test_the_ci_commands_print_every_test_and_install_nothing(self):
+    def test_the_ci_commands_print_every_test(self):
+        # r5.65: this case was test_the_ci_commands_print_every_test_and_install_nothing. Its second half said
+        # that neither workflow installs anything (r5.64's pages say CI has neither PyYAML nor Pillow). From
+        # r5.65 both workflows install the two libraries, so that half went; what the workflows install is pinned
+        # in tests/test_r565_ci_workflow.py. r5.64's pages keep their sentences, with dated lines beside them.
         text = read(ROOT / ".github" / "workflows" / "ci.yml")
         commands = [line.strip() for line in text.splitlines() if line.strip().startswith("python -I -B tests/")]
         self.assertEqual(commands, ["python -I -B tests/run_tests.py -v",
                                     'python -I -B tests/run_tests.py --package-root "$RUNNER_TEMP/pkg" -v'])
-        # The pages say CI has neither PyYAML nor Pillow. A step that installs them makes those sentences untrue:
-        # change tests/README.md ("CI 上实际跳过的") and the notes of that version together with the workflow.
-        for rel in (".github/workflows/ci.yml", ".github/workflows/release.yml"):
-            with self.subTest(workflow=rel):
-                self.assertNotRegex(read(ROOT / rel), r"pip3? install|requirements")
 
 
 if __name__ == "__main__":

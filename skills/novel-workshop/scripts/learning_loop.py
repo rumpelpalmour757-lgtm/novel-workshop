@@ -15,6 +15,8 @@ import os
 from pathlib import Path
 import re
 import sys
+import tempfile
+import time
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True  # the sibling modules load by path; keep the skill folder free of __pycache__
@@ -1116,11 +1118,25 @@ def _store_subdir(option, store_parent, default_name, flag, unusable=""):
 
 def _held_archive(target):
     """What a regular file under an archive name holds: (bytes, document). (None, None) when it cannot be read; the
-    document is None when the bytes are not a JSON object."""
-    try:
-        raw = target.read_bytes()
-    except OSError:
-        return None, None
+    document is None when the bytes are not a JSON object.
+
+    r5.65: on Windows a read that is refused (PermissionError) is tried again every 0.025 s, up to 40 times, before
+    the file counts as one that cannot be read. Another store's run that has just hard-linked this name removes its
+    temporary name straight afterwards; the two names are one file, Windows opens a file to remove a name of it,
+    and Python's open does not share a file with a removal in progress. Without the wait, a run that finds the name
+    taken at that moment would take the file for "not an archive" and write the same bytes again under the next
+    name. Elsewhere the read is tried once, as before. (Read from how Windows is documented to behave and tried
+    with a stand-in; not run there when this was written, 2026-12-06.)"""
+    for attempt in range(40 if os.name == "nt" else 1):
+        try:
+            raw = target.read_bytes()
+            break
+        except PermissionError:
+            if os.name != "nt" or attempt == 39:
+                return None, None
+            time.sleep(0.025)
+        except OSError:
+            return None, None
     try:
         held = json.loads(raw.decode("utf-8"))
     except (UnicodeError, ValueError, RecursionError):
@@ -1142,7 +1158,11 @@ def _archive_target(hist_path, chapter_id, project_id, raw_doc):
     of a chapter that was reopened since, or one written by a copy of the store) stays untouched, and the new
     document goes to that name with the first 12 hex digits of its own SHA-256 added, or with the whole SHA-256 when
     that name is taken too. A file that holds another chapter, or is not an archive, is passed over as before.
-    Up to r5.63 the chapter's own earlier file was replaced in place, and the event entries only it held were lost."""
+    Up to r5.63 the chapter's own earlier file was replaced in place, and the event entries only it held were lost.
+
+    r5.65: this only chooses. Another store file in the same folder has its own lock and may take the chosen name
+    before it is written, so archive_chapters creates the file in a way that fails when the name exists by then,
+    and asks here again."""
     safe = re.sub(r"[^A-Za-z0-9._-]+", "_", chapter_id).strip("_") or "chapter"
     digest = _hash(chapter_id)
     hashed = f"{safe[:120]}-{digest[:12]}"
@@ -1386,6 +1406,118 @@ def compact_store(path, blobs_dir=None, min_chars=400, include_demos=False):
 
 def archive_chapters(path, history_dir=None, keep_recent=1):
     """Move older finalized chapter_confirmations and chapter_gate events out to per-chapter JSON files."""
+    def refused_for_length(error, target):
+        """Whether the system refused the archive file because its name or path is too long. Asked only about an
+        error from creating the temporary file the archive is first written under (place_new): that name is 14
+        characters longer than the final one and in the same folder, so once it exists the length has fitted,
+        and an error from a later step is never about length.
+
+        Linux and macOS say so (ENAMETOOLONG). Windows does not: a name over 255 characters came back from a CI
+        runner as "[Errno 22] Invalid argument", and a path over the 260-character limit of a system without long
+        paths comes back as "No such file or directory" (ENOENT; winerror 3, 206 or 123). Those two codes mean
+        many other things too, so they count only when the length explains them: the temporary name (the final
+        name and 14 more characters) is over 255 characters, or on Windows the temporary file's whole path (the
+        final path and 14 more characters) is at or over 260, which is a final path of 246 characters or more;
+        and the folder itself is there. Anything else stays the system's own words."""
+        if error.errno == errno.ENAMETOOLONG:
+            return True
+        if error.errno not in (errno.EINVAL, errno.ENOENT) and getattr(error, "winerror", None) not in (3, 123, 206):
+            return False
+        try:
+            folder_there = target.parent.is_dir()
+        except OSError:
+            folder_there = False
+        return folder_there and (len(target.name) + 14 > 255 or (os.name == "nt" and len(str(target)) + 14 >= 260))
+
+    def place_new(target, raw, ch_id):
+        """r5.65: write raw under a name that must still be free; False when the name is taken by now. Nothing
+        that exists is ever replaced.
+
+        Why: two store files in one folder share learning-history/ and each has only its own lock. Up to r5.64 the
+        name was looked at and then written with a replacing rename, so of two runs that both found ch01.json free
+        the later one replaced the earlier one's file and both reported success. Now the bytes go to a temporary
+        file in the same folder (the same temporary name as before, so the same lengths fit), and the last step is
+        one the system itself refuses when the name exists: a hard link to the final name. Where the folder takes
+        no hard links (some USB and network file systems) the fallback is a rename on Windows, which never replaces
+        there, and elsewhere an exclusive create of the final name written in place.
+
+        Locks: there is no lock on the archive folder and no lock file in it. The only lock held is the store's
+        own (state._locked), as before, so there is no second lock to order against it and nothing left behind
+        that a later run has to clear.
+
+        What a run killed in here leaves: with hard links (and with the Windows rename) at most a
+        .<name>.<random>.tmp file, as a killed run always could; the final name appears with the whole content or
+        not at all. On the exclusive-create fallback the final name exists before its bytes are written, so a run
+        killed between the two leaves an empty or partly written file under the final name as well, and so
+        does a run whose write fails part of the way (a full disk). No run replaces or removes such a file, the
+        run that created it included: it is passed over as "not an archive" and the next name is used, and a
+        chapter has three such names, two when its id is not a plain file name."""
+        try:
+            descriptor, temp_name = tempfile.mkstemp(prefix="." + target.name + ".", suffix=".tmp",
+                                                     dir=target.parent)
+        except OSError as exc:
+            if not refused_for_length(exc, target):
+                raise
+            raise LoopError("invalid_event", "The archive file for chapter " + ch_id + " could not "
+                            "be written: its name (" + str(len(target.name)) + " characters, and a "
+                            "few more for the temporary name used while writing) is longer than this "
+                            "file system takes"
+                            + (" at the end of a path this long (" + str(len(str(target)))
+                               + " characters in all)"
+                               if os.name == "nt" and len(target.name) + 14 <= 255 else "")
+                            + ". The store was not written and no file was replaced; "
+                            "archive files this run wrote for other chapters stay in " + str(target.parent)
+                            + " and are used again by the next run.") from exc
+        try:
+            with os.fdopen(descriptor, "wb") as handle:
+                handle.write(raw)
+                handle.flush()
+                os.fsync(handle.fileno())
+            try:
+                os.link(temp_name, target)
+            except FileExistsError:
+                return False
+            except OSError:
+                if os.name == "nt":
+                    try:
+                        os.rename(temp_name, target)  # on Windows a rename fails when the new name exists
+                    except FileExistsError:
+                        return False
+                else:
+                    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+                    try:
+                        descriptor = os.open(target, flags, 0o600)
+                    except FileExistsError:
+                        return False
+                    # No cleanup when the write, the fsync or the close fails: the name stays. By the time one of
+                    # them raises the bytes can be whole (an error reported late, or Ctrl-C during a slow fsync),
+                    # and another store with the same text may already have read the file, found it equal and
+                    # pointed its record at it. Removing the name here would leave that record without its file.
+                    # A whole file left behind is found equal and used by the next run; a partial one is passed
+                    # over like the file of a killed run (see above).
+                    with os.fdopen(descriptor, "wb") as handle:
+                        handle.write(raw)
+                        handle.flush()
+                        os.fsync(handle.fileno())
+            _plat.fsync_dir_if_posix(target.parent)
+            return True
+        finally:
+            # After the hard link the temporary name and the final name are one file. Windows refuses to remove
+            # any name of a file that some program has open, and another store's run may be reading the final
+            # name at this very moment (_archive_target, when it finds the name taken). So on Windows the removal
+            # is tried again for about a second before the temporary name is left behind; elsewhere once. The
+            # archive itself is in place either way. (Read from how Windows is documented to behave; not run
+            # there when this was written, 2026-12-06.)
+            for _ in range(40 if os.name == "nt" else 1):
+                try:
+                    os.unlink(temp_name)
+                    break
+                except FileNotFoundError:  # renamed away
+                    break
+                except OSError:
+                    if os.name == "nt":
+                        time.sleep(0.025)
+
     try:
         keep_recent = int(keep_recent)
         _need(keep_recent >= 0, "keep_recent must be >= 0")
@@ -1460,19 +1592,21 @@ def archive_chapters(path, history_dir=None, keep_recent=1):
                 }
                 raw_doc = _encode_pretty(archive_doc) + b"\n"
                 # r5.64: the name is chosen with the bytes in hand; a file with other bytes is never replaced.
-                target, already_there = _archive_target(hist_path, ch_id, updated["project_id"], raw_doc)
-                if not already_there:
-                    try:
-                        _atomic_bytes(target, raw_doc)
-                    except OSError as exc:
-                        if exc.errno != errno.ENAMETOOLONG:
-                            raise
-                        raise LoopError("invalid_event", "The archive file for chapter " + ch_id + " could not "
-                                        "be written: its name (" + str(len(target.name)) + " characters, and a "
-                                        "few more for the temporary name used while writing) is longer than this "
-                                        "file system takes. The store was not written and no file was replaced; "
-                                        "archive files this run wrote for other chapters stay in " + str(hist_path)
-                                        + " and are used again by the next run.") from exc
+                # r5.65: and it is created in a way that fails when the name was taken meanwhile (place_new); then
+                # the name is chosen again, which finds the other file and goes on to the next name as r5.64 does
+                # for a file that was there from the start. A chapter has five names at most and no tool removes a
+                # file, so this ends; the count is only a guard against a file system that answers both "not
+                # there" and "exists" for one name.
+                for _ in range(12):
+                    target, already_there = _archive_target(hist_path, ch_id, updated["project_id"], raw_doc)
+                    if already_there:
+                        break
+                    if place_new(target, raw_doc, ch_id):
+                        break
+                else:
+                    raise LoopError("invalid_store", "No archive file could be created for chapter " + ch_id
+                                    + " in " + str(hist_path) + ": each name tried was reported free and then "
+                                    "reported taken. The store was not written and no file was replaced.")
                 doc_sha = _hash(raw_doc)
                 rel_path = (relative + "/" if relative else "") + target.name
                 chapters[ch_id] = {

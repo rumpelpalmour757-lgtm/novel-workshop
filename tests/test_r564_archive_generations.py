@@ -477,12 +477,19 @@ class Names(Base):
         before = store.read_bytes()
         code, answer = cli("learning_loop.py", "archive-chapters", store, "--keep-recent", "0")
         if code == 0:
-            self.skipTest("this file system takes a name of 250 characters and its temporary name")
+            # r5.65: no skip here either. A file system that takes a name of 250 characters and its temporary name
+            # (none of the CI's three is expected to): then the chapter is archived, and reads through the gate.
+            self.assertIn(chapter, answer["archived_chapters"], answer)
+            code, status = gate_status(store, chapter)
+            self.assertEqual((code, status.get("status")), (0, "final_confirmation_recorded"), status)
+            return
         self.assertEqual((code, answer.get("code")), (2, "invalid_event"), answer)
         self.assertNotIn("Errno 36", answer["message"])
         self.assertNotIn("File name too long", answer["message"])
-        if "longer than this file system takes" not in answer["message"]:
-            self.skipTest("this system reports a name that is too long in another way: " + answer["message"][:80])
+        # r5.65: no skip here any more. r5.64 skipped when the system reported the refusal in other words; the
+        # Windows runner did ("[Errno 22] Invalid argument"), so there the test said nothing. learning_loop.py now
+        # knows those words too (tests/test_r565_long_names.py), and the sentence is asserted on every system.
+        self.assertIn("longer than this file system takes", answer["message"])
         self.assertIn("The store was not written", answer["message"])
         self.assertEqual(store.read_bytes(), before)
 

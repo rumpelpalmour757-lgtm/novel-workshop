@@ -38,6 +38,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      # r5.65: the same two libraries as in ci.yml, so the suite run before publishing skips what the CI skips.
+      - name: 装上 Pillow 和 PyYAML（和 ci.yml 一样）
+        shell: bash
+        run: python -m pip install pillow pyyaml
+
       - name: 检查版本标签、发布说明，已发布的版本不覆盖
         env:
           GH_TOKEN: ${{ github.token }}
