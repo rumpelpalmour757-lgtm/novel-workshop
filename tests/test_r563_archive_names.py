@@ -17,7 +17,15 @@ From r5.63 (learning_loop.py, not a locked file):
 - the store keeps each chapter's history_path, so stores archived by r5.61 and r5.62 read as before
   (tests/fixtures/r562-written-stores was written by r5.62's own learning_loop.py).
 
-What this does not bring back: a chapter whose archive file r5.62 already replaced with another chapter's. Run on
+What this does not bring back: a chapter whose archive file r5.62 already replaced with another chapter's.
+
+Changed in r5.64, with the author's approval (2026-12-05), one case: a file under the chapter's name that holds this
+same chapter with other bytes was replaced by the new archive (the case called it "used again"). That replacement
+is what lost the first archive of a chapter that was reopened and archived again, so r5.64 never replaces it: the
+case now pins that the file stays byte for byte and the chapter goes to a name with a hash of the new file added.
+Nothing else in this file was changed (tests/test_r564_archive_generations.py holds the r5.64 cases).
+
+Run on
 Markdown and pure JSON stores with synthetic text, on this machine's platform; the scripts follow --package-root
 (NW_PACKAGE_ROOT). File systems that fold upper and lower case were not run here.
 """
@@ -274,11 +282,17 @@ class FilesAlreadyThere(Base):
                 self.assertEqual(self.assertEachReadsBack(store, ["ch01"]),
                                  ["learning-history/ch01-%s.json" % sha("ch01")[:12]])
 
-    def test_the_chapters_own_file_left_by_an_interrupted_run_is_used_again(self):
+    def test_the_chapters_own_file_with_other_bytes_is_kept_and_not_replaced(self):
+        # r5.63 pinned the opposite here (test_the_chapters_own_file_left_by_an_interrupted_run_is_used_again: the
+        # file was replaced and the chapter read from learning-history/ch01.json). Changed in r5.64: a file that
+        # holds this chapter with other bytes may be the only copy of an earlier archive, so it is left as it is.
         store = self.store_with("markdown", ["ch01"])
-        self.planted(store, "ch01.json", json.dumps({"project_id": PROJECT, "chapter_id": "ch01"}).encode("utf-8"))
+        data = json.dumps({"project_id": PROJECT, "chapter_id": "ch01"}).encode("utf-8")
+        planted = self.planted(store, "ch01.json", data)
         loop.archive_chapters(store, keep_recent=0)
-        self.assertEqual(self.assertEachReadsBack(store, ["ch01"]), ["learning-history/ch01.json"])
+        self.assertEqual(planted.read_bytes(), data)
+        self.assertEqual(self.assertEachReadsBack(store, ["ch01"]),
+                         ["learning-history/ch01-%s.json" % records(store)["ch01"]["sha256"][:12]])
 
     def test_with_no_free_name_the_command_stops_and_replaces_nothing(self):
         store = self.store_with("markdown", ["ch 01"])

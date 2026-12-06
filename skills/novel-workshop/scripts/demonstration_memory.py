@@ -76,6 +76,10 @@ def digest(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+# The reference learning_loop.py compact leaves where it moved a text out (the same pattern as there).
+_BLOB_REF_RE = re.compile(r"^\[blob:sha256:([0-9a-f]{64}) chars:(\d+) path:([^\]]+)\]$")
+
+
 def validate(payload):
     errors = []
     if not isinstance(payload, dict) or not isinstance(payload.get("data"), dict):
@@ -216,7 +220,10 @@ def earlier_author_objections(run, runs=None):
     # Texts this run took from another run: its input, and any draft that is also there.
     line = {}
     if isinstance(run.get("input_text"), str):
-        line[digest(run["input_text"])] = -1
+        # r5.64: compact may have moved the input text to a file and left a reference that names its SHA-256.
+        # That hash is the text's own; hashing the reference instead lost the author's objection to it.
+        moved = _BLOB_REF_RE.match(run["input_text"])
+        line[moved.group(1) if moved else digest(run["input_text"])] = -1
     for index, text in enumerate(texts):
         line.setdefault(text, index)
     for other_id, other in (runs.items() if isinstance(runs, dict) else ()):

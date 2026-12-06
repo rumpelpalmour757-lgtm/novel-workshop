@@ -7,6 +7,7 @@ The host executes the writing/review and continues to obey workflow_guard.
 """
 import argparse
 import copy
+import errno
 import hashlib
 import importlib.util
 import json
@@ -125,6 +126,32 @@ def _resolve_blob_text(value, store_path, blobs_dir=None):
             if _hash(raw) == expected_sha:
                 return raw.decode("utf-8")
     raise LoopError("missing_blob", f"Blob {expected_sha[:16]} missing or corrupted for {rel_path}")
+
+
+def _stored_text(value, what, sha256=None):
+    """A run's text for learn (r5.64). compact may have moved it to a file and left a reference in the run; the case
+    must hold the words themselves, so the file is read back and checked against the SHA-256 in the reference (and
+    against the hash the run keeps for that text, when it keeps one). A file that is missing, cannot be read, or
+    holds other bytes is a refusal in plain words; the caller then writes nothing."""
+    if not isinstance(value, str) or not BLOB_REF_RE.match(value):
+        return value
+    named, _, rel_path = BLOB_REF_RE.match(value).groups()
+    ending = (" learn copies that text into the case, so no case was made and nothing was written. Put the file "
+              "back from a backup (it is checked against the SHA256 in the record); do not write the file or the "
+              "record by hand.")
+    _need(sha256 is None or sha256 == named,
+          "learn: the record keeps " + what + " as a reference to the file " + rel_path + " (compact moved the "
+          "text there), and the SHA256 in that reference is not the one the run keeps for this text." + ending,
+          "missing_blob")
+    store_dir = chapter_gate._STORE_DIR.get()
+    try:
+        _need(store_dir is not None, "no store folder is known here", "missing_blob")
+        return _resolve_blob_text(value, Path(store_dir) / "store")
+    except (LoopError, OSError, UnicodeError) as exc:
+        raise LoopError("missing_blob",
+                        "learn: the record keeps " + what + " as a reference to the file " + rel_path + " (compact "
+                        "moved the text there), and that file is missing, cannot be read, or its bytes differ from "
+                        "the SHA256 in the record." + ending) from exc
 
 
 def _validate(payload):
@@ -909,9 +936,13 @@ def _apply(payload, event, project_id):
             # r5.59: tags written now replace the run's start tags on the case (the ledger keeps the event);
             # where the trouble lay is often known only after the revision.
             tags = _strings(event["tags"], "tags") if "tags" in event else run["tags"]
+            # r5.64: a text compact moved out is read back from its file; the case holds the words, not a reference
+            # (r5.63 copied the reference, and the case was then refused for a before/after hash that did not match).
             case = {"id": case_id, "project_id": project_id, "group_id": run["group_id"],
-                    "task": run["task"], "tags": copy.deepcopy(tags), "before": run["input_text"],
-                    "after": draft["text"], "why": _text(event.get("why"), "why"),
+                    "task": run["task"], "tags": copy.deepcopy(tags),
+                    "before": _stored_text(run["input_text"], "the run's input text"),
+                    "after": _stored_text(draft["text"], "the run's final draft", draft["sha256"]),
+                    "why": _text(event.get("why"), "why"),
                     "when": _strings(event.get("when"), "when", True),
                     "except": _strings(event.get("except"), "except"),
                     "decisions": _strings(event.get("decisions"), "decisions", True),
@@ -1083,29 +1114,123 @@ def _store_subdir(option, store_parent, default_name, flag, unusable=""):
     return target, relative
 
 
-def _archive_target(hist_path, chapter_id, project_id):
-    """The file one chapter is archived to. An id that is already a plain file name keeps the name r5.61 and r5.62
-    gave it; any other id (r5.62 turned every run of other characters into "_", so two ids written in non-ASCII
-    characters both became chapter.json and the second replaced the first) gets a short hash of the id added. A
-    file already there that holds another chapter, or cannot be read as an archive, is never replaced. The part of
-    the id in a name with a hash is cut at 120 characters, so adding the hash never makes a name the file system
-    refuses for its length (the hash keeps two long ids apart)."""
+def _held_archive(target):
+    """What a regular file under an archive name holds: (bytes, document). (None, None) when it cannot be read; the
+    document is None when the bytes are not a JSON object."""
+    try:
+        raw = target.read_bytes()
+    except OSError:
+        return None, None
+    try:
+        held = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, ValueError, RecursionError):
+        return raw, None
+    return raw, held if isinstance(held, dict) else None
+
+
+def _archive_target(hist_path, chapter_id, project_id, raw_doc):
+    """The file one chapter is archived to, and whether it already holds exactly raw_doc.
+
+    An id that is already a plain file name keeps the name r5.61 and r5.62 gave it; any other id (r5.62 turned every
+    run of other characters into "_", so two ids written in non-ASCII characters both became chapter.json and the
+    second replaced the first) gets a short hash of the id added. The part of the id in a name with a hash is cut at
+    120 characters, so adding a hash never makes a name the file system refuses for its length.
+
+    r5.64: no existing file is ever replaced by other bytes. A file under one of the chapter's names that holds
+    exactly the bytes to be written is used as it is (a run that was interrupted after writing it, or the same
+    chapter archived again unchanged). A file there that holds this chapter with other bytes (an earlier archive
+    of a chapter that was reopened since, or one written by a copy of the store) stays untouched, and the new
+    document goes to that name with the first 12 hex digits of its own SHA-256 added, or with the whole SHA-256 when
+    that name is taken too. A file that holds another chapter, or is not an archive, is passed over as before.
+    Up to r5.63 the chapter's own earlier file was replaced in place, and the event entries only it held were lost."""
     safe = re.sub(r"[^A-Za-z0-9._-]+", "_", chapter_id).strip("_") or "chapter"
     digest = _hash(chapter_id)
-    for name in ([safe] if safe == chapter_id else []) + [f"{safe[:120]}-{digest[:12]}", f"{safe[:120]}-{digest}"]:
+    hashed = f"{safe[:120]}-{digest[:12]}"
+    earlier = False
+    for name in ([safe] if safe == chapter_id else []) + [hashed, f"{safe[:120]}-{digest}"]:
         target = hist_path / f"{name}.json"
         if not os.path.lexists(target):
-            return target
+            return target, False
         if not target.is_file():  # a folder, a pipe, a link that leads nowhere: not opened (a pipe would never answer)
             continue
-        try:
-            held = json.loads(target.read_bytes().decode("utf-8"))
-        except (OSError, UnicodeError, ValueError, RecursionError):
-            continue
-        if isinstance(held, dict) and (held.get("project_id"), held.get("chapter_id")) == (project_id, chapter_id):
-            return target
+        raw, held = _held_archive(target)
+        if raw == raw_doc:
+            return target, True
+        if held is not None and (held.get("project_id"), held.get("chapter_id")) == (project_id, chapter_id):
+            earlier = True
+            break
+    if earlier:
+        doc_sha = _hash(raw_doc)
+        stem = safe if safe == chapter_id and len(safe) <= 120 else hashed
+        for name in (f"{stem}-{doc_sha[:12]}", f"{stem}-{doc_sha}"):
+            target = hist_path / f"{name}.json"
+            if not os.path.lexists(target):
+                return target, False
+            if target.is_file() and _held_archive(target)[0] == raw_doc:
+                return target, True
     raise LoopError("invalid_store", "No free archive file name for chapter " + chapter_id + " in " + str(hist_path)
-                    + ": the files with its names hold other chapters. No file was replaced.")
+                    + ": the files with its names hold other chapters"
+                    + (" or other archives of this chapter" if earlier else "") + ". No file was replaced.")
+
+
+def _earlier_events_not_found(events, chapter_id, project_id, hist_path, store_parent):
+    """Read-only (r5.64). The ledger entries of this chapter that an earlier archive run turned into stubs, checked
+    against the file each stub names: entries that file does not hold, by the path the stub carries. Up to r5.63 a
+    chapter archived, reopened and archived again had its first file replaced, so such stubs can point at a file
+    that no longer holds their entries. Nothing is changed or deleted; a file that is missing or unreadable gives
+    an entry that says so. A path of a shape the tools do not write is not used; the file is then looked for by
+    its name in the folder being archived to and in learning-history/, as the chapter gate does."""
+    by_path = {}
+    for ev_id in sorted(events):
+        entry = events[ev_id]
+        if (isinstance(entry, dict) and entry.get("archived") is True and entry.get("op") == "chapter_gate"
+                and entry.get("chapter_id") == chapter_id):
+            path = entry.get("history_path")
+            by_path.setdefault(path if isinstance(path, str) else "", []).append(ev_id)
+    report = []
+    for path in sorted(by_path):
+        name = path.rsplit("/", 1)[-1]
+        places = [store_parent / path] if path and _plain_relative(path) else []
+        if name and _plain_relative(name):
+            places += [hist_path / name, store_parent / "learning-history" / name]
+        held_events, seen, unreadable = {}, False, False
+        for place in places:
+            try:
+                regular = place.is_file()
+            except OSError:
+                regular = False
+            if not regular:
+                continue
+            seen = True
+            held = _held_archive(place)[1]
+            if held is None or (held.get("project_id"), held.get("chapter_id")) != (project_id, chapter_id) \
+                    or not isinstance(held.get("chapter_gate_events"), dict):
+                unreadable = True
+                continue
+            for ev_id, kept in held["chapter_gate_events"].items():
+                # Only a hash written as text counts; anything else in its place (a damaged or hand-edited file)
+                # is "not held". This report must never stop the command.
+                if isinstance(kept, dict) and isinstance(kept.get("payload_sha256"), str):
+                    held_events.setdefault(ev_id, set()).add(kept["payload_sha256"])
+        absent = [ev_id for ev_id in by_path[path]
+                  if not isinstance(events[ev_id].get("payload_sha256"), str)
+                  or events[ev_id]["payload_sha256"] not in held_events.get(ev_id, ())]
+        if not absent:
+            continue
+        if not path:
+            note = "These earlier entries of the chapter name no archive file, so their full text cannot be looked up."
+        elif not seen:
+            note = ("The archive file these earlier entries name was not found, so their full text could not be "
+                    "looked up.")
+        elif unreadable and not held_events:
+            note = ("The file these earlier entries name cannot be read as an archive of this chapter, so their "
+                    "full text could not be looked up.")
+        else:
+            note = ("The archive file these earlier entries name does not hold them: their full text is not in "
+                    "it. The store keeps each one's hash and result.")
+        report.append({"chapter_id": chapter_id, "history_path": path, "event_ids": absent,
+                       "note": note + " Reported only; nothing was changed or deleted."})
+    return report
 
 
 def _write_blob(blobs_path, store_parent, text, relative="learning-blobs"):
@@ -1129,11 +1254,18 @@ def _write_blob(blobs_path, store_parent, text, relative="learning-blobs"):
     return pointer, not reused
 
 
+# r5.64: the only fields compact moves out. Each is a manuscript body that its readers read back from the file: the
+# chapter gate (content, returned_text), export-samples and learn (input_text, text). Up to r5.63 every long string
+# was moved, also quotes, reasons, source references and findings, which nothing reads back: a 400-character
+# source_ref left the chapter an invalid record, and compact reported success.
+COMPACT_KEYS = ("content", "returned_text", "text", "input_text")
+
+
 def _compact_walk(obj, blobs_path, store_parent, min_chars, stats, relative="learning-blobs"):
     if isinstance(obj, dict):
         for key, value in obj.items():
             if isinstance(value, str):
-                if len(value) >= min_chars and not BLOB_REF_RE.match(value):
+                if key in COMPACT_KEYS and len(value) >= min_chars and not BLOB_REF_RE.match(value):
                     pointer, wrote_new = _write_blob(blobs_path, store_parent, value, relative)
                     obj[key] = pointer
                     stats["fields_compacted"] += 1
@@ -1144,18 +1276,32 @@ def _compact_walk(obj, blobs_path, store_parent, min_chars, stats, relative="lea
             else:
                 _compact_walk(value, blobs_path, store_parent, min_chars, stats, relative)
     elif isinstance(obj, list):
-        for idx, value in enumerate(obj):
-            if isinstance(value, str):
-                if len(value) >= min_chars and not BLOB_REF_RE.match(value):
-                    pointer, wrote_new = _write_blob(blobs_path, store_parent, value, relative)
-                    obj[idx] = pointer
-                    stats["fields_compacted"] += 1
-                    if wrote_new:
-                        stats["blobs_written"] += 1
-                    else:
-                        stats["blobs_reused"] += 1
-            else:
+        for value in obj:  # a string that is itself a list item is never moved: no reader looks for a reference there
+            if not isinstance(value, str):
                 _compact_walk(value, blobs_path, store_parent, min_chars, stats, relative)
+
+
+def _chapter_readings(payload, store_parent):
+    """What the chapter gate reads for every chapter in the store, for comparing before and after compact: the
+    whole status answer, or the refusal's code and words for a chapter that cannot be read."""
+    chapters = payload["data"].get("chapter_confirmations", {})
+    readings = {}
+    for ch_id in sorted(chapters) if isinstance(chapters, dict) else ():
+        try:
+            readings[ch_id] = ("read", chapter_gate.status(payload, ch_id, store_dir=store_parent))
+        except RecursionError:
+            readings[ch_id] = ("not read", "RecursionError", "")
+        except (OSError, UnicodeError, TypeError, ValueError, KeyError) as exc:
+            readings[ch_id] = ("not read", getattr(exc, "code", type(exc).__name__), str(exc))
+    return readings
+
+
+def _reading_words(reading):
+    if reading[0] != "read":
+        return "not readable (" + str(reading[1]) + ": " + str(reading[2]) + ")"
+    answer = reading[1]
+    return ("status " + str(answer.get("status")) + ", current stage " + str(answer.get("current_stage"))
+            + ", " + str(len(answer.get("record_problems", []))) + " record note(s)")
 
 
 def compact_store(path, blobs_dir=None, min_chars=400, include_demos=False):
@@ -1171,6 +1317,9 @@ def compact_store(path, blobs_dir=None, min_chars=400, include_demos=False):
             before_raw = resolved.read_bytes()
             payload, version, markdown = _decode(before_raw, resolved)
             updated = copy.deepcopy(payload)
+            # r5.64: every chapter is read through the chapter gate before and after; see below.
+            with chapter_gate.blob_context(resolved.parent):
+                read_before = _chapter_readings(payload, resolved.parent)
             stats = {"fields_compacted": 0, "blobs_written": 0, "blobs_reused": 0}
             namespaces = ["learning_events", "chapter_confirmations", "learning_runs"]
             if include_demos:
@@ -1191,6 +1340,19 @@ def compact_store(path, blobs_dir=None, min_chars=400, include_demos=False):
                 }
             with chapter_gate.blob_context(resolved.parent):
                 _validate(updated)
+                # r5.64: compact may only change where a text is kept, never what a chapter reads as. A chapter
+                # that could not be read before and cannot be read after, for the same reason, counts as unchanged.
+                read_after = _chapter_readings(updated, resolved.parent)
+            differing = [ch_id for ch_id in read_before if read_after.get(ch_id) != read_before[ch_id]]
+            _need(not differing and sorted(read_after) == sorted(read_before),
+                  "compact stopped: " + "; ".join(
+                      "chapter " + ch_id + " would read differently afterwards (before: "
+                      + _reading_words(read_before[ch_id]) + "; after: "
+                      + _reading_words(read_after.get(ch_id, ("not read", "missing", ""))) + ")"
+                      for ch_id in differing)
+                  + ". The record was not written. Text files this run already wrote to " + str(blobs_path)
+                  + " stay there. If the difference is that a chapter became readable, a text file that was "
+                  "missing has been written again: run compact once more.", "invalid_store")
             updated["revision"] += 1
             if markdown is not None:
                 text, start, end = markdown
@@ -1238,14 +1400,30 @@ def archive_chapters(path, history_dir=None, keep_recent=1):
             chapters = updated["data"].get("chapter_confirmations", {})
             events = updated["data"].get("learning_events", {})
             finalized = []
+            skipped = []  # r5.64: finished chapters that are not archived, each with the reason
             with chapter_gate.blob_context(resolved.parent):
                 for ch_id in sorted(chapters):
                     rec = chapters[ch_id]
                     if not isinstance(rec, dict) or rec.get("archived") is True:
                         continue
-                    ch_status = chapter_gate.status(updated, ch_id, store_dir=resolved.parent)
+                    try:
+                        ch_status = chapter_gate.status(updated, ch_id, store_dir=resolved.parent)
+                    except (OSError, UnicodeError, TypeError, ValueError, KeyError) as exc:
+                        # r5.64: the same stop and the same code as before; the message now names the chapter.
+                        words = str(exc)
+                        raise LoopError("invalid_event", "Chapter " + ch_id + " cannot be read: " + words
+                                        + ("" if words.rstrip().endswith((".", "。")) else ".")
+                                        + " archive-chapters stopped at this chapter; nothing was archived or "
+                                        "written.") from exc
                     if ch_status.get("current_stage") is None and not ch_status.get("record_problems"):
                         finalized.append((ch_id, ch_status))
+                    elif ch_status.get("current_stage") is None:
+                        skipped.append({
+                            "chapter_id": ch_id, "reason": "record_problems",
+                            "note": "Finished, but not archived: the chapter's record carries the notes below, "
+                                    "and a chapter is archived only when its record reads without notes. It stays "
+                                    "in the store as it is.",
+                            "record_problems": copy.deepcopy(ch_status["record_problems"])})
             to_archive = finalized[:-keep_recent] if keep_recent > 0 else finalized
             if not to_archive:
                 return {
@@ -1255,13 +1433,16 @@ def archive_chapters(path, history_dir=None, keep_recent=1):
                     "history_dir": str(hist_path),
                     "archived_chapters": [],
                     "kept_finalized_chapters": [ch_id for ch_id, _ in finalized],
+                    **({"skipped_chapters": skipped} if skipped else {}),
                     "version": version,
                 }
             hist_path.mkdir(parents=True, exist_ok=True)
             archived_ids = []
             events_archived = 0
+            not_found = []  # r5.64, read-only: earlier stubs of these chapters whose file does not hold them
             for ch_id, ch_status in to_archive:
-                target = _archive_target(hist_path, ch_id, updated["project_id"])
+                not_found += _earlier_events_not_found(events, ch_id, updated["project_id"], hist_path,
+                                                       resolved.parent)
                 matched_ev_ids = [
                     ev_id for ev_id, entry in events.items()
                     if isinstance(entry, dict) and entry.get("archived") is not True
@@ -1278,7 +1459,20 @@ def archive_chapters(path, history_dir=None, keep_recent=1):
                     "chapter_gate_events": {ev_id: copy.deepcopy(events[ev_id]) for ev_id in sorted(matched_ev_ids)},
                 }
                 raw_doc = _encode_pretty(archive_doc) + b"\n"
-                _atomic_bytes(target, raw_doc)
+                # r5.64: the name is chosen with the bytes in hand; a file with other bytes is never replaced.
+                target, already_there = _archive_target(hist_path, ch_id, updated["project_id"], raw_doc)
+                if not already_there:
+                    try:
+                        _atomic_bytes(target, raw_doc)
+                    except OSError as exc:
+                        if exc.errno != errno.ENAMETOOLONG:
+                            raise
+                        raise LoopError("invalid_event", "The archive file for chapter " + ch_id + " could not "
+                                        "be written: its name (" + str(len(target.name)) + " characters, and a "
+                                        "few more for the temporary name used while writing) is longer than this "
+                                        "file system takes. The store was not written and no file was replaced; "
+                                        "archive files this run wrote for other chapters stay in " + str(hist_path)
+                                        + " and are used again by the next run.") from exc
                 doc_sha = _hash(raw_doc)
                 rel_path = (relative + "/" if relative else "") + target.name
                 chapters[ch_id] = {
@@ -1326,6 +1520,8 @@ def archive_chapters(path, history_dir=None, keep_recent=1):
                 "archived_chapters": archived_ids,
                 "kept_finalized_chapters": [ch_id for ch_id, _ in finalized if ch_id not in set(archived_ids)],
                 "events_archived": events_archived,
+                **({"skipped_chapters": skipped} if skipped else {}),
+                **({"earlier_events_not_found": not_found} if not_found else {}),
                 "version": new_version,
                 "warnings": warnings,
             }
@@ -1586,10 +1782,15 @@ def main(argv=None):
         if name == "compact":
             sub.add_argument("--blobs-dir", type=Path, default=None)
             sub.add_argument("--min-chars", type=int, default=400)
-            sub.add_argument("--include-demos", action="store_true")
+            sub.add_argument("--include-demos", action="store_true",
+                             help="also look through the cases (demonstrations). From r5.64 compact moves only "
+                                  "content, returned_text, text and input_text; a case keeps its texts under "
+                                  "before/after, so nothing in a case is moved")
         if name == "archive-chapters":
             sub.add_argument("--history-dir", type=Path, default=None)
-            sub.add_argument("--keep-recent", type=int, default=1)
+            sub.add_argument("--keep-recent", type=int, default=1,
+                             help="how many finished chapters stay in the store: the last ones in the order of "
+                                  "their ids, not of when they were finished (default 1)")
         if name == "export-samples":
             sub.add_argument("--out", type=Path, default=None)
             sub.add_argument("--blobs-dir", type=Path, default=None)
