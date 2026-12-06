@@ -13,7 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # r5.65: macos-latest added. It is a GitHub-hosted runner; no real macOS or Windows machine is behind any
+        # of these three.
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.12"]
 
     steps:
@@ -23,6 +25,24 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+
+      # r5.65: Pillow and PyYAML are installed before the tests. Up to r5.64 neither was, and the 69 tests that need
+      # them (67 Pillow, 2 PyYAML) were skipped on every runner and in the release workflow, which installs them
+      # the same way from r5.65. No version is pinned: the runner gets whatever pip resolves that day.
+      - name: 装上 Pillow 和 PyYAML（找图链路和风格卡库的测试要用）
+        shell: bash
+        run: python -m pip install pillow pyyaml
+
+      # r5.65, macOS only: the temporary folder is named by its real path for the steps below. On macOS the default
+      # temporary folder lies under /var, which is a link to /private/var, and install.py refuses a destination with
+      # a link anywhere on its path ("Linked destination is not supported"). About 46 tests install into a temporary
+      # folder; with a linked temporary folder they stop at that refusal (seen on Linux with TMPDIR set to a link;
+      # not seen on macOS itself). install.py is a locked file and was not changed, and the tests were not changed.
+      # What this leaves untested here: nothing is installed under a linked path on this runner.
+      - name: macOS：临时目录用真实路径（/var 是链接，安装器不装进带链接的路径）
+        if: runner.os == 'macOS'
+        shell: bash
+        run: echo "TMPDIR=$(cd "${TMPDIR:-/tmp}" && pwd -P)" >> "$GITHUB_ENV"
 
       # r5.62: the whole regression suite is back in tests/. run_tests.py runs every tests/test_*.py module (the
       # public-repo gate and the locks included) plus the skill's own tests and the dialogue_lint tests, once each.

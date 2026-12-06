@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/versions.md"><img alt="版本 r5.64" src="docs/images/home/badge-version.svg" width="91" height="26"></a>
+  <a href="docs/versions.md"><img alt="版本 r5.65" src="docs/images/home/badge-version.svg" width="91" height="26"></a>
   <a href="docs/style-cards.md"><img alt="风格卡 83 张" src="docs/images/home/badge-cards.svg" width="101" height="26"></a>
   <a href="docs/tools.md"><img alt="脚本需要 Python 3.9+" src="docs/images/home/badge-python.svg" width="129" height="26"></a>
   <a href="LICENSE"><img alt="许可 MIT" src="docs/images/home/badge-license.svg" width="79" height="26"></a>
@@ -25,8 +25,8 @@
 
 <p align="center">
   <a href="https://rumpelpalmour757-lgtm.github.io/novel-workshop/"><img src="docs/images/home/cta-showcase.svg" width="151" height="38" alt="打开交互展示台（GitHub Pages）"></a>
-  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.64/portable-novel-workshop.md"><img src="docs/images/home/portable.svg" width="148" height="38" alt="下载便携版 Markdown"></a>
-  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.64/novel-workshop-commercial-r5.64.zip"><img src="docs/images/home/package.svg" width="150" height="38" alt="下载完整包 ZIP"></a>
+  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.65/portable-novel-workshop.md"><img src="docs/images/home/portable.svg" width="148" height="38" alt="下载便携版 Markdown"></a>
+  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.65/novel-workshop-commercial-r5.65.zip"><img src="docs/images/home/package.svg" width="150" height="38" alt="下载完整包 ZIP"></a>
   <a href="demo/README.md"><img src="docs/images/home/examples.svg" width="138" height="38" alt="查看写作样例"></a>
 </p>
 
