@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for the novel workshop package. Standard library only.
 
-Usage:  python3 tests/run_tests.py [--package-root DIR] [-v]
+Usage:  python3 tests/run_tests.py [--package-root DIR] [-v] [--jobs N]
 The default package root is the folder that contains this tests directory.
 Point --package-root at an older release to see which guarantees it lacks.
 """
@@ -1269,26 +1269,130 @@ class Package(unittest.TestCase):
             self.assertEqual({s["name"] for s in json.loads(out)["skills"]}, {"novel-workshop", "darwin-novel-workshop"})
 
 
+def _suite_folders():
+    """(folder, top-level folder) of every place the run discovers test_*.py modules, in the order they run."""
+    folders = [(HERE, HERE)]
+    # The merged skill carries its own tests with the executable modules.
+    for folder in (skill() / "tests", skill() / "scripts" / "dialogue_lint" / "tests"):
+        if folder.is_dir():
+            folders.append((folder, folder))
+    # A personal build also carries private regression tests inside its project packs (never in the commercial build).
+    packs = ROOT / "skills" / "novel-workshop" / "assets" / "project-packs"
+    for folder in sorted(packs.glob("*/tests")) if packs.is_dir() else []:
+        folders.append((folder, folder))
+    return folders
+
+
+def build_suite(only=None):
+    """The whole run: this file's own tests, then every test_*.py module of each folder, each module once.
+
+    only: None for everything, or a (folder index, module name) pair to load one module alone (a parallel worker);
+    module name "" is this file's own tests."""
+    suite = unittest.TestSuite()
+    if only is None or only == (0, ""):
+        suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__]))
+    for index, (folder, top) in enumerate(_suite_folders()):
+        if only is not None and (only[0] != index or not only[1]):
+            continue
+        pattern = "test_*.py" if only is None else only[1] + ".py"
+        # Every tests/test_*.py module is part of the same run; never count a module twice by also running it alone.
+        suite.addTests(unittest.TestLoader().discover(str(folder), pattern=pattern, top_level_dir=str(top)))
+    return suite
+
+
+def _work_items():
+    """Every (folder index, module name) of the run, the largest module files first (they tend to run longest)."""
+    items = [((0, ""), Path(__file__).stat().st_size)]
+    for index, (folder, _top) in enumerate(_suite_folders()):
+        for path in sorted(folder.glob("test_*.py")):
+            items.append(((index, path.stem), path.stat().st_size))
+    return [item for item, _size in sorted(items, key=lambda x: -x[1])]
+
+
+def _run_parallel(args, jobs):
+    """Run each module in its own process, `jobs` at a time; every test still runs exactly once.
+
+    Each module's own output is printed whole when the module finishes, so lines of two modules never mix. The
+    summary at the end counts every test, as a serial run does; a worker that dies without a result is a failure."""
+    import concurrent.futures
+    import time
+    work = Path(tempfile.mkdtemp(prefix="nw-tests-"))
+    totals = {"run": 0, "failures": 0, "errors": 0, "skipped": 0, "expected": 0, "unexpected": 0}
+    broken = []
+    start = time.perf_counter()
+
+    def one(number, item):
+        result = work / ("%04d.json" % number)
+        command = [sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--package-root", str(ROOT),
+                   "--worker", "%d:%s" % item, "--worker-result", str(result)] + (["-v"] if args.verbose else [])
+        proc = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        try:
+            counts = json.loads(result.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            counts = None
+        return item, proc, counts
+
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+            futures = [pool.submit(one, number, item) for number, item in enumerate(_work_items())]
+            for future in concurrent.futures.as_completed(futures):
+                item, proc, counts = future.result()
+                sys.stderr.write(proc.stderr)
+                sys.stdout.write(proc.stdout)
+                if counts is None:
+                    broken.append("%s (exit %s)" % (item[1] or "run_tests", proc.returncode))
+                    continue
+                for key in totals:
+                    totals[key] += counts[key]
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    elapsed = time.perf_counter() - start
+    stream = sys.stderr
+    stream.write("\n" + "-" * 70 + "\n")
+    stream.write("Ran %d tests in %.3fs (%d processes at a time)\n\n" % (totals["run"], elapsed, jobs))
+    for name in broken:
+        stream.write("WORKER DIED WITHOUT A RESULT: %s\n" % name)
+    bad = totals["failures"] + totals["errors"] + totals["unexpected"] + len(broken)
+    parts = [("failures", totals["failures"]), ("errors", totals["errors"] + len(broken)),
+             ("skipped", totals["skipped"]), ("expected failures", totals["expected"]),
+             ("unexpected successes", totals["unexpected"])]
+    detail = ", ".join("%s=%d" % (name, value) for name, value in parts if value)
+    stream.write(("FAILED" if bad else "OK") + (" (%s)" % detail if detail else "") + "\n")
+    return 1 if bad else 0
+
+
+def _default_jobs():
+    value = os.environ.get("NW_TEST_JOBS", "")
+    if value.strip():
+        return max(1, int(value))
+    return max(1, min(os.cpu_count() or 1, 8))
+
+
 def main():
     global ROOT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package-root", type=Path, default=ROOT)
     parser.add_argument("-v", "--verbose", action="store_true")
+    parser.add_argument("-j", "--jobs", type=int, default=None,
+                        help="modules run in this many processes at once (default: the number of CPUs, at most 8, "
+                             "or NW_TEST_JOBS); 1 runs everything in this process, one test after another")
+    parser.add_argument("--worker", help=argparse.SUPPRESS)
+    parser.add_argument("--worker-result", type=Path, help=argparse.SUPPRESS)
     args, rest = parser.parse_known_args()
     ROOT = args.package_root.resolve()
     os.environ["NW_PACKAGE_ROOT"] = str(ROOT)
-    suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
-    # Every tests/test_*.py module is part of the same run; never count a module twice by also running it alone.
-    suite.addTests(unittest.defaultTestLoader.discover(str(HERE), pattern="test_*.py", top_level_dir=str(HERE)))
-    # The merged skill carries its own tests with the executable modules.
-    for folder in (skill() / "tests", skill() / "scripts" / "dialogue_lint" / "tests"):
-        if folder.is_dir():
-            suite.addTests(unittest.TestLoader().discover(str(folder), pattern="test_*.py", top_level_dir=str(folder)))
-    # A personal build also carries private regression tests inside its project packs (never in the commercial build).
-    packs = ROOT / "skills" / "novel-workshop" / "assets" / "project-packs"
-    for folder in sorted(packs.glob("*/tests")) if packs.is_dir() else []:
-        suite.addTests(unittest.defaultTestLoader.discover(str(folder), pattern="test_*.py", top_level_dir=str(folder)))
-    result = unittest.TextTestRunner(verbosity=2 if args.verbose else 1).run(suite)
+    if args.worker is not None:
+        index, _, name = args.worker.partition(":")
+        result = unittest.TextTestRunner(verbosity=2 if args.verbose else 1).run(build_suite((int(index), name)))
+        args.worker_result.write_bytes(json.dumps({
+            "run": result.testsRun, "failures": len(result.failures), "errors": len(result.errors),
+            "skipped": len(result.skipped), "expected": len(result.expectedFailures),
+            "unexpected": len(result.unexpectedSuccesses)}).encode("utf-8"))
+        return 0 if result.wasSuccessful() else 1
+    jobs = args.jobs if args.jobs is not None else _default_jobs()
+    if jobs > 1:
+        return _run_parallel(args, jobs)
+    result = unittest.TextTestRunner(verbosity=2 if args.verbose else 1).run(build_suite())
     return 0 if result.wasSuccessful() else 1
 
 
