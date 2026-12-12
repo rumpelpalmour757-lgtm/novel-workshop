@@ -1,0 +1,13 @@
+{
+  "schema": "chapter-stats-rules/1",
+  "min_chars": 2500,
+  "max_chars": 4500,
+  "max_short_paragraph_ratio": 0.45,
+  "repeat_min_chars": 8,
+  "span_min_chars": 20,
+  "short_paragraph_max_chars": 12,
+  "off": [],
+  "ignore": [
+    {"rule": "stutter", "line": 12, "text": "他看着她，他看着她，他看着她", "reason": "示例：作者要的回环，第12行保留"}
+  ]
+}

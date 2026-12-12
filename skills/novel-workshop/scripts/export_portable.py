@@ -155,6 +155,7 @@ SALE_FILES = frozenset({
     "assets/icon.svg",
     "assets/fact-ledger-template.json",
     "assets/fact-claims-template.json",
+    "assets/chapter-stats-rules-template.json",
     "assets/investigation-table.md",  # r5.51: optional investigation table (CORE), not in the default flow
     "assets/editorial-review-template.json",
     "assets/project-template.md",
@@ -249,6 +250,8 @@ SALE_FILES = frozenset({
     "scripts/_platform_io.py",
     "scripts/project_state.py",
     "scripts/state_precheck.py",
+    "scripts/chapter_state.py",
+    "scripts/chapter_stats.py",
     "scripts/prose_lint.py",
     "scripts/dialogue_lines.py",
     "scripts/detail_check.py",

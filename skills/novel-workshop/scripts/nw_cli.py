@@ -156,11 +156,20 @@ def cmd_scan_chapter(args):
     if args.handoff:
         steps.append(_run_tool("check_chapter_handoff.py", [args.manuscript]))
 
+    # r5.66: length, short-paragraph share and repetition (chapter_stats.py). Run on every scan; it lists length and
+    # short paragraphs only when the book's rules file sets the numbers.
+    stats_args = [args.manuscript, "--format", "json", "--paragraph-mode", args.paragraph_mode]
+    stats_rules = getattr(args, "stats_rules", None)
+    if stats_rules is not None:
+        stats_args.extend(["--rules", stats_rules])
+    steps.append(_run_tool("chapter_stats.py", stats_args))
+
     by_tool = {s["tool"]: s for s in steps}
     prose_out = by_tool["prose_lint.py"].get("output") or {}
     punct_out = by_tool["punctuation_lint.py"].get("output") or {}
     dlg_out = by_tool["dialogue_lines.py"].get("output") or {}
     handoff_step = by_tool.get("check_chapter_handoff.py")
+    stats_out = by_tool["chapter_stats.py"].get("output") or {}
 
     prose_count = len(prose_out.get("findings", [])) if isinstance(prose_out, dict) else None
     punct_count = len(punct_out.get("findings", [])) if isinstance(punct_out, dict) else None
@@ -178,10 +187,12 @@ def cmd_scan_chapter(args):
         elif s["tool"] not in {"check_chapter_handoff.py"} and s["returncode"] >= 2:
             hard_blocked = True
 
+    stats_count = len(stats_out.get("findings", [])) if isinstance(stats_out, dict) else None
     summary = {
         "manuscript": str(args.manuscript),
         "prose_findings": prose_count,
         "punctuation_findings": punct_count,
+        "stats_findings": stats_count,
         "dialogue_lines": dlg_count,
         "handoff_status": (handoff_step.get("output") or {}).get("status") if isinstance(handoff_step, dict) and isinstance(handoff_step.get("output"), dict) else None,
         "hard_blocked": hard_blocked,
@@ -192,7 +203,19 @@ def cmd_scan_chapter(args):
         "steps": steps,
         "limits": "All scanner hits are read-only pointers to re-read in context; never treat counts as literary verdicts.",
     }
-    return report, (1 if hard_blocked else 0)
+    code = 1 if hard_blocked else 0
+    if getattr(args, "strict", False):
+        # r5.66: "0 open hits passes". A hit the author keeps goes into that tool's rules file under ignore, with the
+        # reason; it then no longer counts here. A count that could not be read is not a pass.
+        counts = {"prose_findings": prose_count, "punctuation_findings": punct_count, "stats_findings": stats_count}
+        unread = sorted(k for k, v in counts.items() if v is None)
+        open_hits = sum(v for v in counts.values() if v is not None)
+        passed = not hard_blocked and not unread and open_hits == 0
+        summary["strict"] = {"open_hits": open_hits, "unread": unread, "passed": passed,
+                             "rule": "每处命中改掉，或者写进对应规则文件的 ignore（带理由）；0 处未处理才算过"}
+        if not passed:
+            code = 1
+    return report, code
 
 
 def cmd_gate_status(args):
@@ -221,11 +244,16 @@ def _format_text(report):
             f"[nw_cli scan-chapter] {sm['manuscript']}",
             f"- prose_findings: {sm['prose_findings']}",
             f"- punctuation_findings: {sm['punctuation_findings']}",
+            f"- stats_findings: {sm.get('stats_findings')}",
             f"- dialogue_lines: {sm['dialogue_lines']}",
         ]
         if sm.get("handoff_status") is not None:
             lines.append(f"- handoff_status: {sm['handoff_status']}")
         lines.append(f"- hard_blocked: {sm['hard_blocked']}")
+        if sm.get("strict") is not None:
+            st = sm["strict"]
+            lines.append(f"- strict: passed={st['passed']} open_hits={st['open_hits']}"
+                         + (f" unread={','.join(st['unread'])}" if st["unread"] else ""))
         lines.append(report["limits"])
         return "\n".join(lines)
     out = report.get("output")
@@ -252,7 +280,7 @@ def main(argv=None):
     pre.add_argument("--chapter-num", type=int)
     pre.add_argument("--format", choices=("json", "text"), default="json")
 
-    scan = sub.add_parser("scan-chapter", help="Run post-draft read-only scans (prose, punctuation, dialogue, optional detail/facts/handoff)")
+    scan = sub.add_parser("scan-chapter", help="Run post-draft read-only scans (prose, punctuation, dialogue, length and repetition, optional detail/facts/handoff)")
     scan.add_argument("manuscript", type=Path)
     scan.add_argument("--original", type=Path)
     scan.add_argument("--keep", type=Path)
@@ -268,6 +296,9 @@ def main(argv=None):
     scan.add_argument("--fact-claims", type=Path)
     scan.add_argument("--chapters-dir", type=Path)
     scan.add_argument("--handoff", action="store_true")
+    scan.add_argument("--stats-rules", type=Path, help="chapter_stats.py rules: length, short-paragraph share, ignore list")
+    scan.add_argument("--strict", action="store_true",
+                      help="exit 1 unless every prose, punctuation and stats hit is fixed or kept with a reason")
     scan.add_argument("--format", choices=("json", "text"), default="json")
 
     gs = sub.add_parser("gate-status", help="Inspect workflow_guard four-state gate status")
