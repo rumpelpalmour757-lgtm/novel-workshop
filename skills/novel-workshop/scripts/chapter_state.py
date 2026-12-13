@@ -14,6 +14,11 @@ Commands:
          The current state of each person and object, who knows what, the foreshadowing threads and the timeline, all
          worked out again from the ledger. With --out it writes that one view file and nothing else.
 
+card and views also keep apart the three layers of a secret (references/continuity.md, "秘密分三层"): what the author
+has decided (author_confirmed facts of the thing itself, each marked whether an accepted chapter already has the same
+value), what the reader has been told (known_by.读者, in reading order) and what each person knows (known_by.<person>),
+with their beliefs (belief.<person>.) listed apart.
+
 The ledger is the fact ledger of fact_guard.py (assets/fact-ledger-template.json). card and views also read a
 project_state.py snapshot that keeps it at data.facts; commit writes only a ledger file of its own (a snapshot is saved
 with project_state.py commit, which checks the version). Foreshadowing threads are entities of kind "thread" (or
@@ -129,6 +134,60 @@ def _mentioned(entity, text):
     return any(alias in text for alias in entity["aliases"])
 
 
+def _plain(attribute):
+    """An attribute of the thing itself: not who knows it, not a record of it, not someone's belief or claim."""
+    return not attribute.startswith(fact_guard.KNOWN) and not attribute.startswith(fact_guard.REPORTED)
+
+
+def _secrets(facts, latest, entities, keys):
+    """The three layers of continuity.md ("秘密"), from the facts given: what the author has decided (author_confirmed
+    facts of the thing itself, each marked whether an accepted chapter has already put the same value in the text),
+    what the reader has been told (known_by.读者, in reading order), what each person in the story knows
+    (known_by.<person>) and what they only believe (belief.<person>.). Only entities with at least one of these."""
+    shown = {(f["entity"], f["attribute"], json.dumps(f["value"], ensure_ascii=False, sort_keys=True))
+             for f in facts if f["layer"] == "accepted"}
+    out = []
+    for key in keys:
+        entity = entities[key]
+        rows = [(a, f) for (e, a), f in sorted(latest.items(), key=lambda kv: kv[0][1]) if e == key]
+        truth = []
+        for attribute, fact in rows:
+            if _plain(attribute) and fact["layer"] == "author_confirmed":
+                value = json.dumps(fact["value"], ensure_ascii=False, sort_keys=True)
+                truth.append(dict(_row(fact), in_text=(key, attribute, value) in shown))
+        reader = [_row(f) for a, f in rows if a in fact_guard.READER]
+        people = [dict(_row(f), person=a[len(fact_guard.KNOWN):]) for a, f in rows
+                  if a.startswith(fact_guard.KNOWN) and a not in fact_guard.READER]
+        beliefs = [_row(f) for a, f in rows if a.startswith("belief.")]
+        if truth or reader or people or beliefs:
+            out.append({"entity": key, "name": entity["name"], "author_truth": truth,
+                        "not_yet_in_text": [r["attribute"] for r in truth if not r["in_text"]],
+                        "reader_knows": reader, "characters_know": people, "beliefs": beliefs})
+    return out
+
+
+def _secrets_text(secrets):
+    out = ["## 秘密分三层（作者真相／读者已知／人物已知）"]
+    if not secrets:
+        return out + ["- 账上没有作者确认的答案，也没有知情和猜测的记录"]
+    for item in secrets:
+        out.append("### %s（%s）" % (item["name"], item["entity"]))
+        for row in item["author_truth"]:
+            where = "正文已写到" if row["in_text"] else "正文还没揭示：只限制创作，不直接写进人物对白"
+            out.append("- 作者真相 %s：%s（%s；%s）" % (row["attribute"], _text_value(row["value"]), where, row["source"]))
+        for row in item["reader_knows"]:
+            out.append("- 读者已知：%s（第 %d 章，按阅读先后）" % (_text_value(row["value"]), row["chapter"]))
+        if not item["reader_knows"]:
+            out.append("- 读者已知：账上没记")
+        for row in item["characters_know"]:
+            when = "，故事时间 %s" % row["time"] if "time" in row else ""
+            out.append("- %s 知道：%s（第 %d 章%s）" % (row["person"], _text_value(row["value"]), row["chapter"], when))
+        for row in item["beliefs"]:
+            out.append("- 猜测/误信 %s：%s（第 %d 章；只是看法，不算知道）" % (row["attribute"][len("belief."):],
+                                                              _text_value(row["value"]), row["chapter"]))
+    return out
+
+
 def card(ledger, chapter, plan_text=None, names=()):
     facts = _baseline(ledger, before=chapter)
     latest = _latest(facts)
@@ -160,11 +219,12 @@ def card(ledger, chapter, plan_text=None, names=()):
                 persistent.append(dict(row, entity=item["entity"], name=item["name"]))
     plans = [_row(f) | {"entity": f["entity"]} for f in ledger["facts"]
              if f["layer"] == "plan" and f["chapter"] == chapter]
+    secrets = _secrets(facts, latest, ledger["entities"], [item["entity"] for item in people])
     return {"tool": "chapter_state", "command": "card", "chapter": chapter,
             "basis": ("第 %d 章以前、已采纳或作者确认的事实（accepted 事实的来源章须登记为已采纳），每个实体每个属性取最后一条："
                       "按章节先后，同章按账本顺序" % chapter),
             "entities": people, "persistent_states": persistent, "open_threads": threads,
-            "plans_for_this_chapter": plans,
+            "secrets": secrets, "plans_for_this_chapter": plans,
             "left_out": left_out if selective else [],
             "limits": ("这是事实账的索引，不是正文证据：落笔前要用的状态回原文核对出处。卡片不校验账本，先跑 fact_guard.py "
                        "status；谁知道什么按故事时间核要用 fact_guard.py check，卡片只列账上最后记下的值和它的 time。"
@@ -196,6 +256,7 @@ def card_text(report):
         planted = "第 %d 章" % thread["planted_in_chapter"] if thread["planted_in_chapter"] is not None else "未记"
         flag = "" if thread["named_in_plan"] in (None, True) else "（章纲没提到）"
         out.append("- %s：%s，首次入账 %s%s" % (thread["name"], state, planted, flag))
+    out += [""] + _secrets_text(report["secrets"])
     if report["plans_for_this_chapter"]:
         out += ["", "## 本章规划（不是事实）"]
         out += ["- %s %s：%s" % (p["entity"], p["attribute"], _text_value(p["value"]))
@@ -367,8 +428,9 @@ def views(ledger):
               "chapter": f["chapter"], "time": f.get("time") or ledger["chapters"].get(str(f["chapter"]), {}).get("story_time"),
               "source": f["source"]}
              for f in sorted(facts, key=lambda f: _span_key(ledger, f)) if f.get("change") or f.get("time")]
+    secrets = _secrets(facts, latest, entities, [k for k, e in entities.items() if not _is_thread(e)])
     return {"tool": "chapter_state", "command": "views", "state": state, "knowledge": knowledge,
-            "threads": threads, "chapters": timeline, "events": timed,
+            "secrets": secrets, "threads": threads, "chapters": timeline, "events": timed,
             "limits": ("都从事实账算出来：现状取每个属性最后一条已采纳的事实（按章节先后），知情只列账上最后记下的值，按故事时间"
                        "核要用 fact_guard.py check。事件只列标了变化（change）或写了时间的事实，写了第几天的按故事时间排在前，"
                        "其余按章节先后。账上没记的，这里也没有。")}
@@ -390,6 +452,7 @@ def views_text(report):
         when = "，故事时间 %s" % row["time"] if "time" in row else ""
         out.append("- %s 对“%s”：%s（第 %d 章%s）" % (row["person"], row["name"], _text_value(row["value"]),
                                                 row["chapter"], when))
+    out += [""] + _secrets_text(report["secrets"])
     out += ["", "## 伏笔"]
     if not report["threads"]:
         out.append("- 账上没有伏笔（kind 写 thread 或 伏笔 的实体）")

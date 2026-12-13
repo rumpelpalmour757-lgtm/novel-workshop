@@ -3,9 +3,9 @@
 
 python3 style_cards.py index [--layer L] [--project BOOK_CONFIG] [--format text|json]
 python3 style_cards.py match [--text TEXT] [--file FILE ...] [--project BOOK_CONFIG] [--top N] [--format text|json]
-python3 style_cards.py load CARD_ID [CARD_ID ...] [--examples] [--no-fixed-base] [--project BOOK_CONFIG]
-python3 style_cards.py review CARD_ID [CARD_ID ...] [--no-fixed-base] [--project BOOK_CONFIG] [--format text|json]
-python3 style_cards.py copied CARD_ID [CARD_ID ...] --file DRAFT [--file ...] [--no-fixed-base] [--project BOOK_CONFIG]
+python3 style_cards.py load [CARD_ID ...] [--chapter N] [--examples] [--no-fixed-base] [--project BOOK_CONFIG]
+python3 style_cards.py review [CARD_ID ...] [--chapter N] [--no-fixed-base] [--project BOOK_CONFIG] [--format text|json]
+python3 style_cards.py copied [CARD_ID ...] [--chapter N] --file DRAFT [--file ...] [--no-fixed-base] [--project BOOK_CONFIG]
                               [--format text|json]
 python3 style_cards.py check [--project BOOK_CONFIG]
 
@@ -33,7 +33,9 @@ A book may keep a config next to its project files (--project): keywords per car
 does not use (exclude), a default card only when the author has decided one (default_card; without it a scene that
 matches nothing gets no card), and a fixed base card only when the author has named one for the whole book and the book
 has no sample of the author's own prose yet (fixed_base_card; load, review and copied add it when no base card is named,
---no-fixed-base leaves it out). check validates the library and the config. Read-only and offline; it calls no model.
+--no-fixed-base leaves it out), and the cards of each chapter (chapters, r5.66): load, review and copied with
+--chapter N take the cards the config gives chapter N, then any named on the command line, under the same limits; a
+chapter the config gives no card prints NO_CARDS (the fixed base card, if any, is still loaded). check validates the library and the config. Read-only and offline; it calls no model.
 """
 import argparse
 import json
@@ -48,7 +50,9 @@ CARD_FIELDS = ("id", "aliases", "name", "layer", "domain", "scene_triggers", "sy
 SECTIONS = ("subtext_logic", "lexical_map", "kinetic_verbs_text", "somatosensory", "syntax_rhythm", "example_before",
             "example_after", "overuse")
 SYNTAX_FIELDS = {"avg_clause_length", "sentence_final_particles", "punctuation"}
-CONFIG_FIELDS = {"format", "format_version", "book", "keywords", "exclude", "default_card", "fixed_base_card", "note"}
+CONFIG_FIELDS = {"format", "format_version", "book", "keywords", "exclude", "default_card", "fixed_base_card", "chapters",
+                 "note"}
+CHAPTER_KEY = re.compile(r"^[1-9][0-9]*$")
 BASE_LAYER = "base"
 FREE_DOMAIN = "functional-modes"
 ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -77,6 +81,8 @@ FIXED_HEAD = "本书固定的底色卡：%s（作者定的；只在本书还没�
 FIXED_ADDED = ("本书固定的底色卡 %s 已经带上（作者定的）。它只在本书还没有作者正文样本时用：有了样本或本书文风卡，底色照样本，"
                "这一场不带它就加 --no-fixed-base。")
 FIXED_PASSED = "这一次点名了底色卡 %s，本书固定的 %s 没有带。"
+NO_CHAPTER_CARDS = ("本书配置没给第 %d 章点风格卡，这一章不加载卡，照本书原来的写法写；要用卡，先对照索引挑，"
+                    "作者认了再写进配置的 chapters，或者这一次直接点名卡的 id。")
 FIXED_CLASH = "%s 是本书固定的底色卡：这一场不带它就加 --no-fixed-base"
 COPIED_HINTS = ("提示（三个字的专名，不算照搬）：%s。卡里的示例用过这几个名字：是这本书自己的东西就留着，"
                 "是顺手从卡里带来的，换成这本书的。")
@@ -293,6 +299,26 @@ def config_report(config, data):
             problems.append("fixed_base_card must be a base-layer card: %s is a %s card" % (fixed, card["layer"]))
         elif fixed in exclude:
             problems.append("fixed_base_card is excluded by the same config: " + fixed)
+    chapters = config.get("chapters", {})
+    if not isinstance(chapters, dict):
+        problems.append("chapters must map a chapter number to a list of card ids")
+        chapters = {}
+    for number, names in chapters.items():
+        if not CHAPTER_KEY.match(str(number)):
+            problems.append("chapters: %s is not a chapter number (1, 2, 3 ...)" % number)
+            continue
+        if not (isinstance(names, list) and names and all(isinstance(n, str) for n in names)):
+            problems.append("chapters %s must be a non-empty list of card ids" % number)
+            continue
+        missing = [n for n in names if n not in ids]
+        if missing:
+            problems.append("chapters %s names cards that are not in the library (write the card id): %s"
+                            % (number, ", ".join(missing)))
+            continue
+        try:
+            choose(data, config, names)  # the same limits and conflicts load applies (excluded cards too)
+        except CardError as exc:
+            problems.append("chapters %s: %s" % (number, exc))
     return problems, notices
 
 
@@ -440,6 +466,18 @@ def with_fixed_base(data, config, names, use_fixed=True):
     if named_base:
         return names, None, (named_base[0] if fixed not in named_base else None)
     return names + [fixed], fixed, None
+
+
+def chapter_names(config, chapter, names):
+    """The cards the book config gives chapter N (r5.66), then the cards named on the command line."""
+    if chapter is None:
+        return list(names)
+    if config is None:
+        raise CardError("--chapter needs --project: the book config holds the cards of each chapter (chapters)")
+    if chapter < 1:
+        raise CardError("--chapter must be 1 or more")
+    given = list(config.get("chapters", {}).get(str(chapter), []))
+    return given + [n for n in names if n not in given]
 
 
 def pick(data, config, names, use_fixed=True):
@@ -762,17 +800,19 @@ def main():
     commands["match"].add_argument("--file", action="append", type=Path, help="text file to read (repeatable)")
     commands["match"].add_argument("--top", type=int, default=5)
     commands["match"].add_argument("--format", choices=("text", "json"), default="text")
-    commands["load"].add_argument("card_ids", nargs="+")
+    commands["load"].add_argument("card_ids", nargs="*")
     commands["load"].add_argument("--examples", action="store_true",
                                   help="also print the example tables and the model passage")
-    commands["review"].add_argument("card_ids", nargs="+")
+    commands["review"].add_argument("card_ids", nargs="*")
     commands["review"].add_argument("--format", choices=("text", "json"), default="text")
-    commands["copied"].add_argument("card_ids", nargs="+")
+    commands["copied"].add_argument("card_ids", nargs="*")
     commands["copied"].add_argument("--file", action="append", type=Path, required=True, help="the draft (repeatable)")
     commands["copied"].add_argument("--format", choices=("text", "json"), default="text")
     for name in ("load", "review", "copied"):
         commands[name].add_argument("--no-fixed-base", action="store_true",
                                     help="leave out the book's fixed base card (fixed_base_card) for this scene")
+        commands[name].add_argument("--chapter", type=int, default=None,
+                                    help="the cards the book config (--project) gives this chapter, and only those")
     args = parser.parse_args()
     library = args.library or default_library()
     try:
@@ -804,7 +844,14 @@ def main():
             result = match(data, config, read_text(args), args.top)
             print(json.dumps(result, ensure_ascii=False, indent=1) if args.format == "json" else match_text(result), end="")
             return 0
-        cards, added, passed_over = pick(data, config, args.card_ids, use_fixed=not args.no_fixed_base)
+        names = chapter_names(config, args.chapter, args.card_ids)
+        if not names and args.chapter is not None and not (config.get("fixed_base_card") and not args.no_fixed_base):
+            print(json.dumps({"status": "NO_CARDS", "chapter": args.chapter,
+                              "message": NO_CHAPTER_CARDS % args.chapter}, ensure_ascii=False, indent=1))
+            return 0
+        if not names and args.chapter is None:
+            raise CardError("name the cards to load, or give --chapter N with --project")
+        cards, added, passed_over = pick(data, config, names, use_fixed=not args.no_fixed_base)
         fixed_note = FIXED_ADDED % added if added else None
         if args.command == "review":
             result = review(data, cards)

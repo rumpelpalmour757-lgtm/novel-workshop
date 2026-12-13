@@ -326,20 +326,46 @@ class DownloadableCheckerIsTheShippedChecker(unittest.TestCase):
         self.assertEqual(tools_copy.read_bytes(), (SCRIPTS / "check_chapter_handoff.py").read_bytes())
 
 
-class KnownCounterexamples(unittest.TestCase):
-    """Inputs that break an invariant the tools aim at. Kept as expected failures: the suite passes and shows them;
-    when the behaviour is changed on purpose the test reports an unexpected success and is moved to a real test."""
+class ANameEndingInHalfAWordStillSpeaks(unittest.TestCase):
+    """Found by SpeakerFollowsTheName (tests/test_properties_fixed_bugs.py) with names drawn from a pool that held 顾:
+    renaming 老林 to 老顾 changed the attribution, because "顾问" (adviser) is listed in NOT_SPEECH_BEFORE and
+    “……”老顾问。 was read as the noun. Kept as an expected failure in r5.65 work; fixed: a registered name that ends
+    where a one-character verb starts, with the tag ending right after the verb, is the speaker. Without a registered
+    name there, the word reading stays (顾问, 小说, 学问 are not tags)."""
 
-    @unittest.expectedFailure
-    def test_a_registered_name_ending_in_gu_before_wen_is_the_speaker(self):
-        # Found by SpeakerFollowsTheName (tests/test_properties_fixed_bugs.py) with names drawn from a pool that
-        # held 顾: renaming 老林 to 老顾 changed the attribution. "顾问" (adviser) is listed in NOT_SPEECH_BEFORE,
-        # so in “……”老顾问。 the tag is read as the noun, although 老顾 is a registered name. With a colon after
-        # the name (老顾问：“……”) the line is attributed. Same class: a registered name ending in a character that
-        # NOT_SPEECH_BEFORE lists for 说/问/道 (e.g. 小, 学, 公, 人).
+    def test_the_counterexample(self):
         text = "“几点了？”老顾问。\n\n“几点了？”老林问。"
         report = dialogue_lines.inspect(text, names=["老顾", "老林"])
         self.assertEqual(sorted(report["speakers"]), ["老林", "老顾"])
+
+    def test_every_listed_half_word_works_as_the_end_of_a_name(self):
+        def generate(rng):
+            verb = rng.choice(sorted(dialogue_lines.NOT_SPEECH_BEFORE))
+            last = rng.choice(dialogue_lines.NOT_SPEECH_BEFORE[verb])
+            name = rng.choice("老阿小大") + last
+            other = "老" + rng.choice("林周岚韩冯")
+            line = "“%s%s”" % (P.han(rng, 2, 8), rng.choice("。？！"))
+            ending = rng.choice(["。", "：“好。”", "道。", "了一句。", "，转身走了。"])
+            return name, other, line, verb, ending
+
+        def prop(value):
+            name, other, line, verb, ending = value
+            if name == other or name in line or other in line:
+                return
+            text = "%s%s%s%s\n\n%s%s%s%s" % (line, name, verb, ending, line, other, verb, ending)
+            control = dialogue_lines.inspect(line + other + verb + ending, names=[other])
+            if not control["speakers"]:
+                return  # the verb and ending do not make a tag even after a plain name
+            report = dialogue_lines.inspect(text, names=[name, other])
+            self.assertIn(name, report["speakers"], text)
+            self.assertIn(other, report["speakers"], text)
+        P.check(self, generate, prop, cases=300)
+
+    def test_without_a_registered_name_the_word_reading_stays(self):
+        for word, verb in (("顾问", "问"), ("小说", "说"), ("学问", "问"), ("知道", "道")):
+            text = "他是%s。“走吧。”" % word
+            report = dialogue_lines.inspect(text, names=["老林"])
+            self.assertEqual(report["speakers"], {}, text)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,9 @@ import unittest
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _here  # noqa: E402
+
 ROOT = Path(os.environ.get("NW_PACKAGE_ROOT", Path(__file__).resolve().parents[1]))
 SCRIPT = ROOT / "skills" / "novel-workshop" / "scripts" / "fact_guard.py"
 CASES = Path(__file__).resolve().parent / "fixtures" / "knowledge-time"
@@ -60,6 +63,14 @@ def run_check(script, folder):
                              "--chapters-dir", "chapters"], cwd=str(folder), capture_output=True, text=True,
                             encoding="utf-8")
     return result.returncode, json.loads(result.stdout)
+
+
+def run_check_here(script, folder):
+    """The same command as run_check, run by the same main() inside this process: no interpreter start-up, which was
+    nearly all of the time when every case is checked twice (r5.66). test_every_case_gets_the_expected_answer shows,
+    case by case, that this gives the report and the exit code the command line gives."""
+    code, out, _ = _here.run_main(script, ["check", "ledger.json", "claims.json", "--chapters-dir", "chapters"], folder)
+    return code, json.loads(out)
 
 
 def load_cases():
@@ -102,6 +113,7 @@ class KnowledgeByStoryTime(unittest.TestCase):
                     self.assertTrue(hits, (item, report["watch"]))
                 for cid, phrase in expect.get("reason", {}).items():
                     self.assertIn(phrase, by[cid]["reason"])
+                self.assertEqual(run_check_here(SCRIPT, self.tmp / name), (code, report))
 
     def test_the_two_reported_cases(self):
         # Case 1 (cross-chapter flashback): the 10:00 learning moment of chapter 2 does not support 09:00.
@@ -166,9 +178,9 @@ class KnowledgeByStoryTime(unittest.TestCase):
         # r5.51, third review: the same facts and claims listed in another order must get the same verdicts.
         for name, spec in load_cases().items():
             with self.subTest(case=name):
-                _, report = run_check(SCRIPT, build_case(spec, self.tmp / (name + "-a")))
+                _, report = run_check_here(SCRIPT, build_case(spec, self.tmp / (name + "-a")))
                 turned = dict(spec, facts=list(reversed(spec["facts"])), claims=list(reversed(spec["claims"])))
-                _, other = run_check(SCRIPT, build_case(turned, self.tmp / (name + "-b")))
+                _, other = run_check_here(SCRIPT, build_case(turned, self.tmp / (name + "-b")))
                 self.assertEqual(report["status"], other["status"])
                 self.assertEqual({r["claim"]: r["status"] for r in report["results"]},
                                  {r["claim"]: r["status"] for r in other["results"]})

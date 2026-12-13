@@ -35,11 +35,22 @@ def whole_text(text):
             "segments": [{"from": begin, "to": end, "note": "测试数据：只验证结构，从“%s”连读到“%s”" % (begin, end)}]}
 
 
+_PUNCTUATION = []
+
+
+def punctuation():
+    # Loaded once for this test module (r5.66): compare_texts keeps no state between calls (nothing at module level
+    # is changed by any function), and loading the 2,000-line script for every comparison was most of the run time.
+    if not _PUNCTUATION:
+        spec = importlib.util.spec_from_file_location("r52_punctuation", SCRIPTS / "punctuation_lint.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _PUNCTUATION.append(module)
+    return _PUNCTUATION[0]
+
+
 def compare(original, revised):
-    spec = importlib.util.spec_from_file_location("r52_punctuation", SCRIPTS / "punctuation_lint.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.compare_texts(original, revised)
+    return punctuation().compare_texts(original, revised)
 
 
 def changes(original, revised):
