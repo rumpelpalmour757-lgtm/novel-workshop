@@ -28,6 +28,10 @@ import sys
 import tempfile
 import unittest
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _here  # noqa: E402
+
 ROOT = Path(os.environ.get("NW_PACKAGE_ROOT", Path(__file__).resolve().parents[1]))
 GUARD = ROOT / "skills" / "novel-workshop" / "scripts" / "workflow_guard.py"
 DIMENSIONS = ("paragraphing", "dialogue_punctuation", "scene_reconstruction", "narrative_function", "continuity",
@@ -53,6 +57,22 @@ def keep(quote, **extra):
     return dict({"decision": "keep", "quote": quote, "judgment": NOTE, "reason": NOTE}, **extra)
 
 
+STARTED_AT = re.compile(rb'("started_at": )-?[0-9][0-9.eE+-]*')
+
+
+def same_time(text):
+    """The clock time a run was started at (the one value two runs of the same step never share), made the same."""
+    raw = text.encode("utf-8") if isinstance(text, str) else text
+    found = STARTED_AT.sub(rb"\1<time>", raw)
+    return found.decode("utf-8") if isinstance(text, str) else found
+
+
+def files_of(folder):
+    """{relative path: bytes} of every file under folder, the start time of the run made the same."""
+    return {path.relative_to(folder).as_posix(): same_time(path.read_bytes())
+            for path in sorted(folder.rglob("*")) if path.is_file()}
+
+
 class Steps(unittest.TestCase):
     """Start a strict run, record a PASS on the old text, edit it, record reviews of the edit."""
 
@@ -65,13 +85,31 @@ class Steps(unittest.TestCase):
     def write(self, name, text):
         (self.dir / name).write_bytes((text).encode("utf-8"))
 
+    CLI = False  # "both": every step also as a real `python -I -B workflow_guard.py ...` command (BothWays below)
+
     def guard(self, *args):
-        proc = subprocess.run([sys.executable, "-I", "-B", str(GUARD), *args], cwd=self.dir, capture_output=True,
-                              text=True, encoding="utf-8")
+        # In this process (r5.66): starting Python and compiling workflow_guard.py again for every step was most of
+        # this module's time. The BothWays classes below run whole test classes both ways and compare every answer.
+        if self.CLI == "both":
+            # The command line runs on a copy of the folder as it stands before the step, so both ways start from the
+            # same files; afterwards both folders must hold the same files with the same bytes.
+            twin = self.dir.with_name(self.dir.name + "-cli")
+            shutil.rmtree(twin, ignore_errors=True)
+            shutil.copytree(self.dir, twin)
+            self.addCleanup(shutil.rmtree, twin, True)
+            proc = subprocess.run([sys.executable, "-I", "-B", str(GUARD), *args], cwd=twin, capture_output=True,
+                                  text=True, encoding="utf-8")
+            here = _here.run_main(GUARD, args, self.dir)
+            self.assertEqual((here[0], same_time(here[1].replace("\r\n", "\n"))), (proc.returncode, same_time(proc.stdout)),
+                             args)
+            self.assertEqual(files_of(self.dir), files_of(twin), args)
+            code, text, err = here
+        else:
+            code, text, err = _here.run_main(GUARD, args, self.dir)
         try:
-            return proc.returncode, json.loads(proc.stdout)
+            return code, json.loads(text)
         except ValueError:
-            return proc.returncode, {"raw": proc.stdout[-400:], "stderr": proc.stderr[-400:]}
+            return code, {"raw": text[-400:], "stderr": err[-400:]}
 
     def review(self, name, text, decisions):
         value = {"schema": "editorial-review/2", "verdict": "PASS",
@@ -355,6 +393,12 @@ class EachDecisionIsDoneAtItsPlace(Steps):
         self.edit_after_pass(old, new)
         code, out = self.record("v2", new, [change(R, R.replace("门口", "门外")), change("竹筐放在门口。", "竹筐放在门外。")])
         self.assertEqual(code, 0, out)
+
+
+class DeletionPlacesBothWays(DeletionPlaces):
+    """The same steps, each run in this process and as a real command on a copy of the folder: the same exit code,
+    the same printed report and the same files afterwards (r5.66)."""
+    CLI = "both"
 
 
 class TheNotesSaySo(unittest.TestCase):

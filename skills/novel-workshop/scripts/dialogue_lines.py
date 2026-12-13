@@ -92,6 +92,8 @@ SPEECH = ("说道", "问道", "答道", "喊道", "叫道", "嚷道", "喝道", 
           "嚷", "吼", "骂", "答", "应")
 NOT_SPEECH_BEFORE = {"说": "听小传据学演游劝解", "问": "学疑访顾", "道": "知难味街轨通频渠管隧车霸公人一这那几两地",
                      "讲": "演", "应": "反适供效相"}
+# What may follow a one-character verb that ends a tag right after a name: punctuation, a quotation mark, the end.
+TAG_END = "，。！？；：、…—“”‘’「」『』,.!?;: \t\r\n道着了"
 NOT_SPEECH_AFTER = {"说": "明服法", "问": "题号", "道": "理路具德观士", "讲": "究座台义", "应": "该当用付", "答": "案卷"}
 PRONOUNS = ("他们", "她们", "它们", "我们", "你们", "咱们", "他", "她", "它", "我", "你", "您", "咱", "对方", "那人",
             "这人", "此人", "来人", "有人", "众人", "大家", "谁")
@@ -253,6 +255,9 @@ class Who:
         self.openers = re.compile("(?:%s)+" % "|".join(OPENERS))
         names = "|".join(re.escape(w) for w in sorted(self.canonical, key=len, reverse=True)) or "(?!)"
         self.joined = re.compile("[%s](%s)" % (JOINED, names))
+        # A registered name that ends where a one-character verb starts: 老顾问。 is 老顾 asking, not 顾问 (adviser).
+        self.name_before = re.compile("(?:%s)$" % names)
+        self.longest_name = max(map(len, self.canonical), default=0)
 
     def verbs(self, text):
         """Speaking verbs in text that are not part of another word."""
@@ -262,10 +267,21 @@ class Who:
             before = text[m.start() - 1] if m.start() else ""
             after = text[m.end()] if m.end() < len(text) else ""
             if len(word) == 1 and (before and before in NOT_SPEECH_BEFORE.get(word, "")
+                                   and not self.name_ends_at(text, m.start(), after)
                                    or after and after in NOT_SPEECH_AFTER.get(word, "")):
                 continue
             out.append(m)
         return out
+
+    def name_ends_at(self, text, start, after):
+        """Whether a registered name ends at start and the verb after it ends a tag (老顾问。 老顾问道： 老顾问：), so
+        the character before the verb is the end of the name, not the first half of a word like 顾问 or 小说. A
+        verb followed by more text (老顾问说) is left to the word reading."""
+        if not self.longest_name or start == 0:
+            return False
+        if after and after not in TAG_END:
+            return False
+        return bool(self.name_before.search(text, max(0, start - self.longest_name), start))
 
     def opens_clause(self, text, start):
         """Whether the person at start is where a clause's subject stands (after 这时, or 门口的…)."""

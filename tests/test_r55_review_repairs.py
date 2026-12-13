@@ -57,11 +57,22 @@ MIXED_MOVED = "陈青低声说：\n\n“知道了！”\n卢石低声说：\n\n�
 MIXED_CHANGED = "陈青低声说：\n\n“知道了！”\n卢石低声说：\n\n“知道了！”\n孟迟低声说：\n\n“知道了。”\n"
 
 
+_PUNCTUATION = []
+
+
+def punctuation():
+    # Loaded once for this test module (r5.66): compare_texts keeps no state between calls (nothing at module level
+    # is changed by any function), and loading the 2,000-line script for every comparison was most of the run time.
+    if not _PUNCTUATION:
+        spec = importlib.util.spec_from_file_location("r55_punctuation", SCRIPTS / "punctuation_lint.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _PUNCTUATION.append(module)
+    return _PUNCTUATION[0]
+
+
 def compare(original, revised):
-    spec = importlib.util.spec_from_file_location("r55_punctuation", SCRIPTS / "punctuation_lint.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.compare_texts(original, revised)
+    return punctuation().compare_texts(original, revised)
 
 
 def certain(report):
