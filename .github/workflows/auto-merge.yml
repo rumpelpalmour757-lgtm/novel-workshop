@@ -1,0 +1,158 @@
+# Claude 修复分支的自动合并。
+#
+# 每次运行都把所有开着的 claude/ 分支 PR 核对一遍，条件全部满足的才合，少一条就跳过：
+#   - PR 来自本仓库（不是 fork），分支名以 claude/ 开头，目标是 main；
+#   - PR 已经不是草稿（Claude 做完才会标成“可审阅”，草稿表示还在改）；
+#   - PR 当前提交上 ci.yml（CI · 跨平台验证与防泄密门禁）每一次运行都成功，提交上其他检查也都通过；
+#   - PR 已经包含 main 的最新提交（不落后），合进去的内容就是 CI 跑过的内容；
+#   - 没有人点“要求修改”，没有 no-automerge 标签，没有改动（包括改名移出）.github/ 下的文件。
+# 整个仓库同一时间只有一次运行在做决定：先合的那个进了 main 以后，后面的 PR 就算落后，要更新分支、重跑 CI。
+# 不依赖 GitHub 自带的 auto-merge 开关：那个开关在 main 没有“必需检查”时会立刻合并。
+# 这里自己核对 CI 结果再合，main 加不加保护规则都不会跳过 CI。
+#
+# 关掉：Settings → Secrets and variables → Actions → Variables 新建变量 AUTO_MERGE，值填 off；
+# 或者 Actions 页选这个工作流 → Disable workflow；或者删掉这个文件。
+# 单个 PR 不想自动合：给它加 no-automerge 标签。
+name: 自动合并 Claude 修复
+
+on:
+  workflow_run:
+    workflows: ["CI · 跨平台验证与防泄密门禁"]
+    types: [completed]
+  pull_request_target:
+    types: [ready_for_review, unlabeled]
+  # 有人批准或撤掉“要求修改”以后再核对一次。这个事件按 PR 分支上的工作流文件运行；
+  # 下面只认本仓库的 claude/ 分支，而且改了 .github/ 的 PR 不会被合。
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  checks: read
+  statuses: read
+
+# 整个仓库一个组：两次运行不会同时看到“不落后 main”然后都合。排队时较早的等待运行会被新的顶掉，
+# 这不会漏掉 PR，因为每次运行都核对全部开着的 PR。
+concurrency:
+  group: auto-merge
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # 先用事件里的字段筛掉明显不相关的运行；真正的核对在下面的脚本里，用 API 重新读一遍。
+    # 这里不检出任何代码，PR 里的文件不会在这个有写权限的任务里运行。
+    if: >-
+      vars.AUTO_MERGE != 'off' && (
+        (github.event_name == 'workflow_run'
+          && github.event.workflow_run.conclusion == 'success'
+          && startsWith(github.event.workflow_run.head_branch, 'claude/')
+          && github.event.workflow_run.head_repository.full_name == github.repository)
+        ||
+        ((github.event_name == 'pull_request_target'
+            || (github.event_name == 'pull_request_review'
+                && (github.event.action == 'dismissed' || github.event.review.state == 'approved')))
+          && !github.event.pull_request.draft
+          && github.event.pull_request.base.ref == 'main'
+          && startsWith(github.event.pull_request.head.ref, 'claude/')
+          && github.event.pull_request.head.repo.full_name == github.repository)
+      )
+    steps:
+      - name: 核对所有 claude/ 分支 PR，条件全部满足就合并
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CI_FILE: ci.yml
+          DISPATCH_CI: "true"
+        run: |
+          set -euo pipefail
+          say() { echo "$*" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          # 同一个原因只在 PR 里留一次言（标记里带着提交号，新提交会再提醒一次）。
+          note() {
+            local key="$1" text="$2" marker="<!-- auto-merge:$1:$SHA -->" bodies
+            bodies="$(gh api --paginate "repos/$REPO/issues/$PR/comments" --jq '.[].body')"
+            if ! grep -qF "$marker" <<<"$bodies"; then
+              gh api -X POST "repos/$REPO/issues/$PR/comments" -f body="$text
+
+          $marker" >/dev/null
+            fi
+          }
+
+          # 核对一个 PR：OK=yes 表示可以合，OK=no 表示跳过（原因写进摘要）。
+          # check 不在 if 或 || 里调用，里面任何一次 API 调用失败都会让整个任务失败，不会当成“通过”。
+          no() { say "#$PR 不合：$*"; OK=no; }
+          check() {
+            OK=yes
+            local pr blocked files runs bad status behind
+            pr="$(gh api "repos/$REPO/pulls/$PR")"
+            field() { jq -r "$1" <<<"$pr"; }
+            SHA="$(field .head.sha)"
+            [ "$(field .state)" = open ] || { no "不是开着的"; return; }
+            [ "$(field .draft)" = false ] || { no "还是草稿"; return; }
+            [ "$(field .base.ref)" = main ] || { no "目标不是 main"; return; }
+            [ "$(field .head.repo.full_name)" = "$REPO" ] || { no "来自别的仓库"; return; }
+            case "$(field .head.ref)" in claude/*) ;; *) no "分支不是 claude/ 开头"; return ;; esac
+            if jq -e '.labels[].name | select(. == "no-automerge")' <<<"$pr" >/dev/null; then
+              no "有 no-automerge 标签"; return
+            fi
+
+            # 每位审阅人只看最后一次表态：有人还停在“要求修改”就不合。
+            blocked="$(gh api --paginate "repos/$REPO/pulls/$PR/reviews" --jq '.[] | select(.state != "COMMENTED" and .state != "PENDING") | [.user.login, .state] | @tsv' \
+              | awk -F'\t' '{last[$1]=$2} END {for (u in last) if (last[u] == "CHANGES_REQUESTED") print u}')"
+            [ -z "$blocked" ] || { no "有人要求修改（$blocked）"; return; }
+
+            # 改了工作流或其他 .github/ 文件的 PR 留给人看（这类改动也能放宽 CI 本身）。
+            # 改名时 filename 是新路径、previous_filename 是旧路径，两个都看。
+            files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')"
+            if grep -q '^\.github/' <<<"$files"; then
+              note github "这个 PR 改了 .github/ 下的文件，自动合并不处理这类改动，需要人看过再合。"
+              no "改了 .github/ 下的文件"; return
+            fi
+
+            # CI：这次提交上 $CI_FILE 的每一次运行（push 和 pull_request 可能各一次）都要跑完且成功。
+            runs="$(gh api "repos/$REPO/actions/workflows/$CI_FILE/runs?head_sha=$SHA&per_page=100" \
+              --jq '[.workflow_runs[] | {status, conclusion}]')"
+            [ "$(jq length <<<"$runs")" -ge 1 ] || { no "提交上还没有 $CI_FILE 的运行"; return; }
+            [ "$(jq '[.[] | select(.status != "completed" or .conclusion != "success")] | length' <<<"$runs")" -eq 0 ] \
+              || { no "$CI_FILE 还有没跑完或没通过的运行"; return; }
+
+            # 提交上的其他检查（别的工作流、第三方检查）也要全部通过；跳过的和中性的不拦。
+            bad="$(gh api --paginate "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+              --jq '.check_runs[] | select(.name != "auto-merge") | select(.status != "completed" or (.conclusion != "success" and .conclusion != "neutral" and .conclusion != "skipped")) | .name')"
+            [ -z "$bad" ] || { no "还有没通过的检查（$(sort -u <<<"$bad" | paste -sd ',')）"; return; }
+            status="$(gh api "repos/$REPO/commits/$SHA/status" --jq '[.total_count, .state] | @tsv')"
+            if [ "${status%%$'\t'*}" -gt 0 ] && [ "${status#*$'\t'}" != success ]; then
+              no "状态检查没有全部成功"; return
+            fi
+
+            # PR 落后 main 时，合并结果和 CI 跑过的内容不一样，先不合，等分支更新到最新 main 再跑一次 CI。
+            behind="$(gh api "repos/$REPO/compare/main...$SHA" --jq '.behind_by')"
+            [[ "$behind" =~ ^[0-9]+$ ]] || { no "读不出落后 main 几个提交"; return; }
+            if [ "$behind" -gt 0 ]; then
+              note behind "这个 PR 落后 main $behind 个提交，自动合并先不合。把分支更新到最新的 main，CI 再通过后会自动合并。"
+              no "落后 main $behind 个提交"; return
+            fi
+          }
+
+          prs="$(gh api --paginate "repos/$REPO/pulls?state=open&base=main&per_page=100" \
+            --jq ".[] | select(.head.repo.full_name == \"$REPO\" and (.head.ref | startswith(\"claude/\"))) | .number")"
+          [ -n "$prs" ] || { say "没有开着的 claude/ 分支 PR"; exit 0; }
+          merged=0
+          for PR in $prs; do
+            check
+            [ "$OK" = yes ] || continue
+            # sha 参数保证合进去的就是上面核对过的那次提交；这期间又有新提交，GitHub 会拒绝合并。
+            gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=merge -f sha="$SHA" >/dev/null
+            say "已合并 #$PR（$SHA）"
+            merged=$((merged + 1))
+          done
+
+          # 用这个任务的令牌合并，GitHub 不会因为这次合并再触发 main 上的工作流，所以手动派发一次 CI。
+          if [ "$merged" -gt 0 ] && [ "$DISPATCH_CI" = true ]; then
+            gh api -X POST "repos/$REPO/actions/workflows/$CI_FILE/dispatches" -f ref=main
+            say "已在 main 上派发 $CI_FILE"
+          fi
