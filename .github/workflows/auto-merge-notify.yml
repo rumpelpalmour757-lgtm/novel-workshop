@@ -1,0 +1,27 @@
+# PR 分支只发出复查信号，不检出代码，也没有仓库写权限。
+# 有写权限的合并步骤只使用 main 上的 auto-merge.yml，并通过 API 重新核对所有条件。
+name: Claude PR 复查通知
+
+on:
+  pull_request:
+    branches: [main]
+    types: [ready_for_review, unlabeled]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: >-
+      vars.AUTO_MERGE == 'on' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'claude/') &&
+      github.event.pull_request.base.ref == 'main' &&
+      !github.event.pull_request.draft &&
+      (github.event_name == 'pull_request' || github.event.action == 'dismissed' ||
+       github.event.review.state == 'approved')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo '请用主分支上的规则复查合并条件'
