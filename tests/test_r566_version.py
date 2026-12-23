@@ -83,7 +83,7 @@ class VersionStrings(unittest.TestCase):
         html = read(ROOT / "docs" / "index.html")
         self.assertIn("macOS 未验证（r5.65 配了 macOS 运行器，2026-12-06 还没跑过）", html)
         self.assertEqual(html.count("r5.66 补（2026-12-23）：r5.65 在三种运行器上都跑过、通过；真机未验证"), 1)
-        self.assertEqual(html.count("（r5.66 补，2026-12-23："), 2)
+        self.assertEqual(html.count("（r5.66 补，2026-12-23："), 3)
         self.assertIn("在 CI 的 Windows、macOS 运行器上跑过，这一支也在里面，通过；真机照旧未验证。）</td>", html)
 
     def test_applicable_version_lines(self):
@@ -207,6 +207,9 @@ class WhatR565Published(unittest.TestCase):
                 ("docs/tools.md", "r5.65 的改动写这一句时还没有在 CI 上跑过，Windows、macOS 两支都未验证。）", 2),
                 ("docs/tools.md", "写这一句时还没有跑过，未验证；它是托管的运行器，macOS 真机照旧没有跑过。）", 1),
                 ("docs/tools.md", "都没有在 Windows 上跑过，CI 的 Windows、macOS 两支写这一句时未验证，真机未验证。）", 1),
+                ("docs/tools.md", "缺少 fcntl 重跑过，还没有在 Windows 上重跑。", 1),
+                ("docs/modules.md", "\n- Windows 和 macOS 上没有跑过。", 1),
+                ("docs/index.html", "仅在 Linux 实测（含 Python 3.9.25 与 3.13.17）。", 1),
                 ("docs/usage.md", "它不是 macOS 真机，macOS、Windows 桌面真机照旧未验证。）", 1)):
             with self.subTest(page=rel, sentence=kept):
                 text = read(ROOT / rel)

@@ -89,7 +89,7 @@ r5.46 到 r5.58 的写作台有两个可选的侧栏：“改稿建议”（自�
 | `delivery_manifest.py` | 多章交付：核对约定章数、实际文件、漏章、空稿和旧审稿 |
 | `state_precheck.py` | 项目状态保存以前，列出候选要删、要改、要加的字段，只读（r5.49） |
 | `chapter_state.py` | 事实账的章级用法（r5.66）：`card` 写下一章前列出这一章要用的人和物在前面各章里已采纳或作者确认的最新状态（只有作者确认、正文还没写到的，每一处都标出来）、还亮着的持续状态、没收的伏笔和本章规划，只读；`commit` 作者采纳一章以后把核过的主张写回事实账（核账本哈希；`fact_guard.py check` 有冲突、待核项没逐个写明已定、`depends_on` 指着不存在的编号、主张和账本已经记的不一样，都不写）；`views` 从事实账重新算出状态、知情、伏笔线和时间线，只覆盖自己生成的视图文件。卡和视图都有“秘密分三层”一节：作者确认的答案（注明正文写没写到）、读者已知（`known_by.读者`）、各角色已知和猜测分开列。见[衔接](../skills/novel-workshop/references/continuity.md#章级状态卡与采纳后回写) |
-| `chapter_stats.py` | 字数、短段占比和重复的机械检查（r5.66），只读：整句重复、长段重复、连续三遍的同一小句；字数和短段占比只在这本书的规则文件写了数字时才查；字数按汉字数比，不含标点，章名那一行也算；命中可以写理由留下。`nw_cli.py scan-chapter` 每次都跑它，加 `--strict` 时，语感、标点和这项检查里还开着的命中有一条就退出码 1；有一项扫描没跑成也是 1；只按次数或长短报的提示（字数、短段占比、词频、段落长短，本书 `terms` 里写了 `min_occurrences` 的词）照样列出来，不算在内 |
+| `chapter_stats.py` | 字数、短段占比和重复的机械检查（r5.66），只读：整句重复、长段重复、连续三遍的同一小句；字数和短段占比只在这本书的规则文件写了数字时才查；字数按汉字数比，不含标点，章名那一行也算；命中可以写理由留下。`nw_cli.py scan-chapter` 每次都跑它，加 `--strict` 时，语感、标点和这项检查里还开着的命中有一条就退出码 1；有一项扫描没跑成也是 1；只按次数或长短报的提示（字数、短段占比、词频、段落长短，本书 `terms` 里 `min_occurrences` 大于 1 的词）照样列出来，不算在内 |
 | `project_state.py` | 多人、多代理共用的项目状态文件，条件保存 |
 | `style_cards.py` | 风格卡：列索引（`index`）、字面线索（`match`）、加载选中的卡（`load`）、写完印出写过头是什么样（`review`，r5.60 新加）、查有没有照搬卡里原话（`copied`）、核对卡库和本书配置（`check`）。本书配置可以写 `chapters` 按章点卡，`load`、`review`、`copied` 加 `--chapter N --project 配置` 只加载这一章点的卡（r5.66）。r5.60 改了几处输出，见表下“风格卡脚本 r5.60 的变化”那一段 |
 | `inspiration_library.py` | 本书灵感库：核对记录、按章或按人物地方列出、出素材卡的素材块 |
@@ -169,6 +169,6 @@ r5.61 起完整包里不带 `tests/`；r5.62 起整套回归测试放回仓库�
 - 四个模块的脚本只用 Python 标准库。`learning_loop.py` 每次读写会在记录旁边留一个 `.记录文件名.lock` 的空文件。`demonstration_memory.py` 和 `dialogue_lint/run_lint.py` 不用文件锁，按写法不挑系统。
 - r5.55 起，`chapter_gate.py status` 和 `dialogue_lint/run_lint.py` 加 Python 隔离模式（`python3 -I`）也能启动（r5.54-merged 下会报 `ModuleNotFoundError`）；按普通写法 `python3 scripts/…` 运行也行。包里写明 `chapter_gate.py`、`learning_loop.py` 照普通写法跑也不在技能目录里留 `__pycache__`；`run_lint.py` 的代码里也设了不写缓存。
 - `dialogue_lint/` 这一组：r5.54-merged 在 Python 3.9 上一导入就报错，r5.55 修了；包内验证记录写着这一组的测试在 Python 3.9.25 上也过。这一页没有在 3.9 上重跑。
-- 一组 Windows 上的测试问题在 r5.25 修过，只在 Linux 上模拟 Windows 的换行和缺少 fcntl 重跑过，还没有在 Windows 上重跑。遇到问题，保留命令和完整输出，到仓库的 [Issues](https://github.com/rumpelpalmour757-lgtm/novel-workshop/issues) 提；包内说明里请你“发给维护者”的地方，也发到那里。
+- 一组 Windows 上的测试问题在 r5.25 修过，只在 Linux 上模拟 Windows 的换行和缺少 fcntl 重跑过，还没有在 Windows 上重跑。（r5.66 补，2026-12-23：这一组后来在 CI 的 Windows 运行器上跑过，通过；真机照旧没有跑过。）遇到问题，保留命令和完整输出，到仓库的 [Issues](https://github.com/rumpelpalmour757-lgtm/novel-workshop/issues) 提；包内说明里请你“发给维护者”的地方，也发到那里。
 - 工作台：r5.59 删掉两个侧栏以后，页面上的按钮只在 Linux 上的无头 Chromium 里点过（包内验证记录），Windows、macOS 实机没有测。
 - `install.py` 拒绝 Windows 的目录联接，删文件遇到只读文件时清掉只读位再试一次：这两样只在 Linux 上模拟过，没有在原生 Windows 上跑；macOS 和不分大小写的文件系统也没有跑过（r5.56）。（r5.65 补，2026-12-06：`install.py` 对目的地路径上的每一层都查，有一层是链接就拒绝。macOS 的 `/tmp`、`/var` 是链接，默认的临时目录在 `/var` 下面，所以在 macOS 上 `--dest` 指到这些目录下面会被拒绝，装到 `/Users/…` 下面不受影响。这是照代码读的，另在 Linux 上把临时目录指到一个链接试过（46 项往临时目录里装的测试都停在这句拒绝上）；没有在 macOS 上试过，未验证。`install.py` 是上锁的文件，没有改；CI 的 macOS 一支是把临时目录换成真实路径绕开的。）
