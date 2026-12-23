@@ -1,8 +1,10 @@
 """r5.66: the version strings agree, and the pages say what was and was not run.
 
-The places that name the current version (README badge and links, the showcase page docs/index.html and docs/app.js,
-the version badge, the "适用版本" line of docs/tools.md and docs/usage.md, docs/versions.md, the package README, the
-demo page) say r5.66; the checks of those places moved here from tests/test_r565_version.py. The r5.66 notes the
+The places that name the current version (README badge, the showcase page docs/index.html and docs/app.js, the version
+badge, the "适用版本" line of docs/tools.md and docs/usage.md, docs/versions.md, the package README, the demo page) say
+r5.66; the checks of those places moved here from tests/test_r565_version.py. The download links of the README and the
+showcase page name no version: main is ahead of the releases from a merge until the next release, and a link to files
+that are not out yet is a 404. They give the last published version, and both pages say so. The r5.66 notes the
 release workflow publishes exist, are not a draft, carry no unfilled number, and say what the version did not fix, what
 was not verified, what to take out before going back to r5.65, and which published r5.65 tests were changed. The r5.65
 notes keep every byte they were published with; what was learned afterwards is in a dated addition below them. The pages
@@ -21,6 +23,11 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = "r5.66"
 VERSION_ID = "2026-12-23-r5.66"
 PREVIOUS = "r5.65"
+RELEASES = "https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases"
+# Files the last release (r5.65) has under a name without a version, read from its page on 2026-12-23. A file that only
+# the next release will have is a 404 behind a button until then, so its name is added here after that release.
+IN_THE_LAST_RELEASE = {"portable-novel-workshop.md", "portable-novel-workshop-full.md",
+                       "portable-style-cards-directions.md"}
 CHAPTER_GATE_SHA256 = "f4f0cf51d2d48af3f2ca704f7d0f9d3565f24c5d7953c40dca246c753949b0dd"
 # docs/releases/r5.65.md as published with r5.65 (commit 315533d): its length in bytes and their sha256.
 R565_NOTES_BYTES = 50964
@@ -45,13 +52,34 @@ def section(text, heading):
     return text[start:] if end < 0 else text[start:end]
 
 
+def released_under_one_name():
+    """The files the next release will carry under the same name; the ZIP has the version in its name."""
+    listed = re.findall(r"for name in (.+?); do", read(ROOT / ".github" / "workflows" / "release.yml"))
+    assert len(listed) == 1, f"release.yml: expected one 'for name in ...; do' list of files, found {listed}"
+    return {name for name in listed[0].split() if "$TAG" not in name}
+
+
 class VersionStrings(unittest.TestCase):
+    def check_downloads(self, text, after_the_link, expected):
+        """Every link to the releases with the button it belongs to; none names a version."""
+        link = re.escape(RELEASES) + r'(/latest(?:/download/[^"]+)?)?"'
+        self.assertEqual(re.findall(link + after_the_link, text), expected)
+        self.assertEqual(text.count(RELEASES), len(expected))
+        names = {target.rsplit("/", 1)[1] for target, _ in expected if "/download/" in target}
+        self.assertLessEqual(names, IN_THE_LAST_RELEASE & released_under_one_name())
+        # A link that needs the tag (blob/r5.66/..., archive/refs/tags/r5.66.zip) is a 404 until that release is out;
+        # the notes in docs/releases/ are there before it.
+        self.assertNotRegex(text, r'(?:href="|\]\()[^")]*r5\.\d+(?![\d.]*\.md)')
+        self.assertIn("最新已发布的版本", text)
+        self.assertIn("可能比已发布的版本新", text)
+
     def test_readme_badge_and_downloads(self):
         text = read(ROOT / "README.md")
         self.assertIn(f'alt="版本 {VERSION}"', text)
-        self.assertIn(f"releases/download/{VERSION}/novel-workshop-commercial-{VERSION}.zip", text)
-        self.assertIn(f"releases/download/{VERSION}/portable-novel-workshop.md", text)
-        self.assertNotIn(f"releases/download/{PREVIOUS}/", text)
+        self.check_downloads(text, r'><img src="docs/images/home/([a-z]+)\.svg"', [
+            ("/latest/download/portable-novel-workshop.md", "portable"),
+            ("/latest", "package"),  # the ZIP has the version in its name: the button opens the page it is on
+        ])
 
     def test_badge_svg(self):
         text = read(ROOT / "docs" / "images" / "home" / "badge-version.svg")
@@ -66,12 +94,20 @@ class VersionStrings(unittest.TestCase):
         self.assertIn(f"novel-workshop-commercial-{VERSION}.zip", app)
         self.assertNotRegex(app, r"novel-workshop-commercial-r5\.6[012345]\.zip")
         self.assertIn(f"<title>小说写作工坊 {VERSION}", html)
-        self.assertIn(f"releases/download/{VERSION}/portable-novel-workshop-full.md", html)
-        self.assertNotIn(f"releases/download/{PREVIOUS}/", html)
-        self.assertNotIn(f"releases/tag/{PREVIOUS}", html)
+        self.check_downloads(html, r"[^>]*>([^<]*)</a>", [
+            ("/latest/download/portable-novel-workshop.md", "下载便携核心版（最新发布版）"),
+            ("/latest", "到最新发布页下载完整包 ZIP"),
+            ("/latest/download/portable-novel-workshop.md", "下载便携核心 Markdown"),
+            ("/latest/download/portable-style-cards-directions.md", "下载纯方向风格卡"),
+            ("/latest/download/portable-novel-workshop-full.md", "下载完整版单文件（约 1.4 MB）"),
+            ("/latest", "到最新发布页下载完整包 ZIP"),
+            ("", "查看全部发布版本"),
+        ])
+        self.assertNotIn("/releases", app)
         self.assertIn(f'<div class="stat-val">{VERSION}</div>', html)
         # the date beside the version in the first stat box is the one in the version id
-        self.assertEqual(re.findall(r"当前公开版（([0-9-]+)）", html), [VERSION_ID[:10]])
+        self.assertEqual(re.findall(r"本页介绍的版本（([0-9-]+)）", html), [VERSION_ID[:10]])
+        self.assertNotIn("当前公开版", html)
 
     def test_the_showcase_page_no_longer_says_the_ci_leaves_macos_out(self):
         # The r5.65 sentences stay as written on 2026-12-06; each is followed by what happened since.

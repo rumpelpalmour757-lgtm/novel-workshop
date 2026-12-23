@@ -1,6 +1,6 @@
 # 本地工作台与检查工具
 
-[← 返回首页](../README.md) · 适用版本 `2026-12-23-r5.66`
+[← 返回首页](../README.md) · 适用版本 `2026-12-23-r5.66`（可能比最新已发布的版本新，见[版本记录](versions.md)）
 
 这些都是可选的。只在聊天里写作用不到它们；除维护用的 `darwin_eval.py`（在 `skills/darwin-novel-workshop/scripts/`）外，都在完整包的 `skills/novel-workshop/` 里；便携单文件里没有可运行的脚本。完整命令见 `skills/novel-workshop/references/local-workbench.md`（r5.60 及以前的包内 `USAGE.md` 第五节也写过，r5.61 起包里不带那一页）。
 
