@@ -1,13 +1,9 @@
 {
   "schema": "chapter-stats-rules/1",
-  "min_chars": 2500,
-  "max_chars": 4500,
-  "max_short_paragraph_ratio": 0.45,
+  "note": "复制到作品目录后填写。字数和短段占比只在作者定了数字时才加：min_chars、max_chars（汉字数，不含标点，标题行也算在内）、max_short_paragraph_ratio（0 到 1）；不写就只报统计，不列成命中。ignore 每条写 rule、line、text、reason 四样，text 照报告里的原文抄，例：{\"rule\": \"stutter\", \"line\": 12, \"text\": \"他看着她，他看着她，他看着她\", \"reason\": \"作者要的回环\"}",
   "repeat_min_chars": 8,
   "span_min_chars": 20,
   "short_paragraph_max_chars": 12,
   "off": [],
-  "ignore": [
-    {"rule": "stutter", "line": 12, "text": "他看着她，他看着她，他看着她", "reason": "示例：作者要的回环，第12行保留"}
-  ]
+  "ignore": []
 }

@@ -23,7 +23,7 @@
 初稿落定后，切换到审校轮次：
 1. 若环境可执行脚本，先运行统一扫描入口定位线索：
    `python3 scripts/nw_cli.py scan-chapter <稿件> --deai [--original <原稿>] [--handoff]`
-   （内部汇总 `prose_lint.py`、`punctuation_lint.py`、`dialogue_lines.py` 与可选 `detail_check.py` / `fact_guard.py` / `check_chapter_handoff.py`）。
+   （内部汇总 `prose_lint.py`、`punctuation_lint.py`、`dialogue_lines.py`、`chapter_stats.py`（字数和重复）与可选 `detail_check.py` / `fact_guard.py` / `check_chapter_handoff.py`）。
 2. 按 [修改的五道工序](revision-passes.md) 查改，读 [模板腔复核](prose-audit.md)、[句式专项](sentence-craft.md)、[中文标点](chinese-punctuation.md) 与 [编辑](editing.md)。
 3. 遇到具体动作接不上、空间遮挡或多种参考口径冲突的疑点时，按需只取 [补现场与分轨速查卡](../assets/scene-revision-card.md) 对应一项。
 4. **本阶段仍不提前加载** `chapter-confirmation.md`、`learning-loop.md` 记账流水，避免边修句边算章节门状态。

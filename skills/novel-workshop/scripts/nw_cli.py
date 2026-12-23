@@ -14,6 +14,16 @@ if __name__ == "__main__":
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 
+# r5.66: hits that rest on a count or a length alone: how often a word or an ending stands in the chapter, how long a
+# sentence, a paragraph or the chapter is. The author's rule is that such numbers never judge by themselves, so
+# scan-chapter --strict lists them and leaves them out of its answer. The same goes for a word of the book's own prose
+# rules (terms) with min_occurrences above 1: prose_lint.py gives that number with the hit, as threshold.
+COUNT_ONLY = {
+    "prose_lint.py": ("frequent-words", "negation-ending", "parallel-run", "soft-adverbs", "short-beats", "xian-density"),
+    "punctuation_lint.py": ("P10", "P11", "P12", "P13"),
+    "chapter_stats.py": ("length", "short-paragraphs"),
+}
+
 
 def _utf8_stdio():
     for stream in (sys.stdout, sys.stderr):
@@ -119,13 +129,14 @@ def cmd_scan_chapter(args):
     punct_args = [args.manuscript, "--format", "json"]
     if args.punct_rules is not None:
         punct_args.extend(["--rules", args.punct_rules])
+    if args.dialogue_soft_wrap:
+        punct_args.append("--dialogue-soft-wrap")
+    compare_args = []
     if args.original is not None:
         if not args.original.is_file():
             raise FileNotFoundError(f"Original manuscript not found: {args.original}")
-        punct_args.extend(["--baseline", args.original])
-    if args.dialogue_soft_wrap:
-        punct_args.append("--dialogue-soft-wrap")
-    steps.append(_run_tool("punctuation_lint.py", punct_args))
+        compare_args = ["--baseline", args.original]
+    steps.append(_run_tool("punctuation_lint.py", punct_args + compare_args))
 
     dlg_args = [args.manuscript, "--format", "json", "--paragraph-mode", args.paragraph_mode]
     if args.names:
@@ -165,14 +176,18 @@ def cmd_scan_chapter(args):
     steps.append(_run_tool("chapter_stats.py", stats_args))
 
     by_tool = {s["tool"]: s for s in steps}
-    prose_out = by_tool["prose_lint.py"].get("output") or {}
-    punct_out = by_tool["punctuation_lint.py"].get("output") or {}
     dlg_out = by_tool["dialogue_lines.py"].get("output") or {}
     handoff_step = by_tool.get("check_chapter_handoff.py")
-    stats_out = by_tool["chapter_stats.py"].get("output") or {}
 
-    prose_count = len(prose_out.get("findings", [])) if isinstance(prose_out, dict) else None
-    punct_count = len(punct_out.get("findings", [])) if isinstance(punct_out, dict) else None
+    def listed(step, *keys):
+        """How many entries a scanner listed under keys; None when it gave no such list (it stopped, or read nothing)."""
+        out = step.get("output")
+        lists = [out[k] for k in keys if isinstance(out.get(k), list)] if isinstance(out, dict) else []
+        return sum(map(len, lists)) if lists else None
+
+    prose_count = listed(by_tool["prose_lint.py"], "findings")
+    # With --original the punctuation scan is a comparison: it lists what the revision brought in, not "findings".
+    punct_count = listed(by_tool["punctuation_lint.py"], "findings", "introduced", "tone_changes")
     # dialogue_lines.py --format json reports the count as "dialogue_lines" (an int). r5.61 read "line_count"/"lines",
     # which that script never writes, so the summary always said 0 (fixed r5.62). Anything else reads as unknown.
     dlg_count = dlg_out.get("dialogue_lines") if isinstance(dlg_out, dict) else None
@@ -187,7 +202,7 @@ def cmd_scan_chapter(args):
         elif s["tool"] not in {"check_chapter_handoff.py"} and s["returncode"] >= 2:
             hard_blocked = True
 
-    stats_count = len(stats_out.get("findings", [])) if isinstance(stats_out, dict) else None
+    stats_count = listed(by_tool["chapter_stats.py"], "findings")
     summary = {
         "manuscript": str(args.manuscript),
         "prose_findings": prose_count,
@@ -206,13 +221,35 @@ def cmd_scan_chapter(args):
     code = 1 if hard_blocked else 0
     if getattr(args, "strict", False):
         # r5.66: "0 open hits passes". A hit the author keeps goes into that tool's rules file under ignore, with the
-        # reason; it then no longer counts here. A count that could not be read is not a pass.
-        counts = {"prose_findings": prose_count, "punctuation_findings": punct_count, "stats_findings": stats_count}
-        unread = sorted(k for k, v in counts.items() if v is None)
-        open_hits = sum(v for v in counts.values() if v is not None)
+        # reason; it then no longer counts here. A scanner whose list could not be read is not a pass.
+        # The comparison with --original leaves out what the original already had, so the chapter is read once more alone.
+        punct_step = by_tool["punctuation_lint.py"]
+        if compare_args:
+            punct_step = _run_tool("punctuation_lint.py", punct_args)
+            steps.append(punct_step)
+        labels = {"prose_lint.py": "prose_findings", "punctuation_lint.py": "punctuation_findings",
+                  "chapter_stats.py": "stats_findings"}
+        unread, open_hits, count_only, switched_off = [], 0, 0, 0
+        for step in steps:  # every scan that ran has to have ended with a result; 2 is one from the handoff check only
+            ended = step["returncode"] in (0, 1) or step["returncode"] == 2 and step["tool"] == "check_chapter_handoff.py"
+            label = labels.get(step["tool"], step["tool"])
+            if not (ended and isinstance(step.get("output"), dict)) or \
+                    step["tool"] in labels and listed(step, "findings", "introduced") is None:
+                unread += [label] if label not in unread else []
+        for step in (by_tool["prose_lint.py"], punct_step, by_tool["chapter_stats.py"]):
+            result = step["output"] if listed(step, "findings") is not None else {"findings": []}
+            for finding in result["findings"]:
+                if finding["rule"] in result.get("off_but_run", ()):
+                    switched_off += 1  # the author has switched the rule off for this book; --hint ran it once more
+                elif finding["rule"] in COUNT_ONLY[step["tool"]] or finding.get("threshold", 1) > 1:
+                    count_only += 1
+                else:
+                    open_hits += 1
         passed = not hard_blocked and not unread and open_hits == 0
-        summary["strict"] = {"open_hits": open_hits, "unread": unread, "passed": passed,
-                             "rule": "每处命中改掉，或者写进对应规则文件的 ignore（带理由）；0 处未处理才算过"}
+        summary["strict"] = {"open_hits": open_hits, "count_only_hits": count_only,
+                             "switched_off_hits": switched_off, "unread": unread, "passed": passed,
+                             "rule": "每处命中改掉，或者写进对应规则文件的 ignore（带理由）；0 处未处理才算过。"
+                                     "只按次数或长短报的提示照样列出，不算在内；作者给这本书关掉、用 --hint 又跑了一遍的规则也不算"}
         if not passed:
             code = 1
     return report, code
@@ -252,7 +289,8 @@ def _format_text(report):
         lines.append(f"- hard_blocked: {sm['hard_blocked']}")
         if sm.get("strict") is not None:
             st = sm["strict"]
-            lines.append(f"- strict: passed={st['passed']} open_hits={st['open_hits']}"
+            lines.append(f"- strict: passed={st['passed']} open_hits={st['open_hits']} count_only_hits={st['count_only_hits']}"
+                         + (f" switched_off_hits={st['switched_off_hits']}" if st["switched_off_hits"] else "")
                          + (f" unread={','.join(st['unread'])}" if st["unread"] else ""))
         lines.append(report["limits"])
         return "\n".join(lines)
@@ -298,7 +336,8 @@ def main(argv=None):
     scan.add_argument("--handoff", action="store_true")
     scan.add_argument("--stats-rules", type=Path, help="chapter_stats.py rules: length, short-paragraph share, ignore list")
     scan.add_argument("--strict", action="store_true",
-                      help="exit 1 unless every prose, punctuation and stats hit is fixed or kept with a reason")
+                      help="exit 1 while a prose, punctuation or stats hit is neither fixed nor kept with a reason, or a "
+                           "scan gave no result; hits that rest on a count or a length alone are listed and not counted")
     scan.add_argument("--format", choices=("json", "text"), default="json")
 
     gs = sub.add_parser("gate-status", help="Inspect workflow_guard four-state gate status")

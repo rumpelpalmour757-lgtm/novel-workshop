@@ -6,8 +6,8 @@ per test process and calls its main() with the same arguments, the same working 
 stderr, and returns what the command line returns: the exit code and the text printed.
 
 Only for scripts whose main() returns its exit code and keeps nothing between calls but loaded helper modules. The
-tests that use it keep checking, on real commands, that both ways give the same answer (see each module's
-...SameAsTheCommandLine test), and tests that need separate processes (state locks held by two processes, a process
+tests that use it keep checking, on real commands, that both ways give the same answer (the ...BothWays classes of
+test_r522_deletion_places.py and test_r523_gate_edges.py), and tests that need separate processes (state locks held by two processes, a process
 stopped half way) still start real ones.
 """
 import contextlib

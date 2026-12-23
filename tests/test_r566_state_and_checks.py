@@ -13,7 +13,7 @@
    view file only if that file is one it wrote.
 4. chapter_stats.py lists repeated sentences, repeated stretches and stutters; length and short paragraphs only when
    the book's rules give the numbers; a hit kept with a reason no longer counts. nw_cli.py scan-chapter --strict exits
-   1 while any prose, punctuation or stats hit is open.
+   1 while any prose, punctuation or stats hit is open that does not rest on a count or a length alone.
 """
 import hashlib
 import importlib.util
@@ -155,7 +155,7 @@ class StateCard(unittest.TestCase):
         report = self.card("--plan", plan)
         names = [e["entity"] for e in report["entities"]]
         self.assertEqual(sorted(names), ["item:铜匣", "person:周远", "person:林岚"])
-        self.assertEqual(report["left_out"], ["person:韩冯"])
+        self.assertEqual(report["left_out"], [{"entity": "person:韩冯", "name": "韩冯"}])
         box = next(e for e in report["entities"] if e["entity"] == "item:铜匣")
         self.assertEqual([(r["attribute"], r["value"]) for r in box["state"]], [("holder", "周远")])
         self.assertEqual([(p["entity"], p["attribute"], p["value"]) for p in report["persistent_states"]],

@@ -1142,6 +1142,12 @@ table.data-table th {
   min-width: 0;
 }
 
+/* A long badge wraps inside the card instead of running out of it (phones cut it off). */
+.download-card .badge {
+  white-space: normal;
+  border-radius: 14px;
+}
+
 .sha-line {
   font-family: var(--font-mono);
   font-size: 11.8px;

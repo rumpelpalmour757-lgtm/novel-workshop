@@ -94,6 +94,8 @@ NOT_SPEECH_BEFORE = {"说": "听小传据学演游劝解", "问": "学疑访顾"
                      "讲": "演", "应": "反适供效相"}
 # What may follow a one-character verb that ends a tag right after a name: punctuation, a quotation mark, the end.
 TAG_END = "，。！？；：、…—“”‘’「」『』,.!?;: \t\r\n道着了"
+# 道了谢, 问了路, 说了谎, 应了门 are no tags: after a name ending in half a word, a verb with 着/了 is one only when it ends at once.
+ENDS_AT_ONCE = re.compile("[着了](?:[一两几]?[声句])?(?=[%s]|$)" % re.escape(TAG_END[:-3]))
 NOT_SPEECH_AFTER = {"说": "明服法", "问": "题号", "道": "理路具德观士", "讲": "究座台义", "应": "该当用付", "答": "案卷"}
 PRONOUNS = ("他们", "她们", "它们", "我们", "你们", "咱们", "他", "她", "它", "我", "你", "您", "咱", "对方", "那人",
             "这人", "此人", "来人", "有人", "众人", "大家", "谁")
@@ -259,29 +261,34 @@ class Who:
         self.name_before = re.compile("(?:%s)$" % names)
         self.longest_name = max(map(len, self.canonical), default=0)
 
-    def verbs(self, text):
-        """Speaking verbs in text that are not part of another word."""
+    def verbs(self, text, then=""):
+        """Speaking verbs in text that are not part of another word. then: the mark that stood after text."""
         out = []
         for m in self.speech.finditer(text):
             word = m.group()
             before = text[m.start() - 1] if m.start() else ""
-            after = text[m.end()] if m.end() < len(text) else ""
+            after = text[m.end()] if m.end() < len(text) else then
             if len(word) == 1 and (before and before in NOT_SPEECH_BEFORE.get(word, "")
-                                   and not self.name_ends_at(text, m.start(), after)
+                                   and not self.name_ends_at(text, m.start(), word, after)
                                    or after and after in NOT_SPEECH_AFTER.get(word, "")):
                 continue
             out.append(m)
         return out
 
-    def name_ends_at(self, text, start, after):
+    def name_ends_at(self, text, start, verb, after):
         """Whether a registered name ends at start and the verb after it ends a tag (老顾问。 老顾问道： 老顾问：), so
         the character before the verb is the end of the name, not the first half of a word like 顾问 or 小说. A
-        verb followed by more text (老顾问说) is left to the word reading."""
+        verb followed by more text (老顾问说) is left to the word reading, and so is one that ends its clause without
+        a colon when the name does not open that clause (门口站着一个老顾问。 她最爱看小小说。)."""
         if not self.longest_name or start == 0:
             return False
-        if after and after not in TAG_END:
+        if after and (after not in TAG_END or after in "着了" and not ENDS_AT_ONCE.match(text, start + len(verb))):
             return False
-        return bool(self.name_before.search(text, max(0, start - self.longest_name), start))
+        name = self.name_before.search(text, max(0, start - self.longest_name), start)
+        if not name or after and after in "道着了：:":
+            return bool(name)
+        lead = text[max(text.rfind(ch, 0, name.start()) for ch in BOUNDARY + CLAUSE) + 1:name.start()].strip(SPACE)
+        return not lead or bool(self.openers.fullmatch(lead))
 
     def opens_clause(self, text, start):
         """Whether the person at start is where a clause's subject stands (after 这时, or 门口的…)."""
@@ -437,7 +444,8 @@ class Who:
             core = lead.rstrip(SPACE + "：:，,")
             clause_start = max(core.rfind(ch) for ch in CLAUSE) + 1
             last = core[clause_start:]
-            for m in reversed(self.verbs(last)):
+            colon = "：" if lead.rstrip(SPACE).endswith(("：", ":")) else ""
+            for m in reversed(self.verbs(last, colon)):
                 if self.tail.fullmatch(last[m.end():]):
                     if cross_paragraph:
                         prefix = last[:m.start()]
@@ -445,8 +453,7 @@ class Who:
                         if cue and not any(t.start() <= cue.start() < t.end() for t in self.tokens.finditer(prefix)):
                             return None, [], None
                     return self.subject(core[:clause_start + m.start()], True) + ("tag",)
-            basis = "colon" if lead.rstrip(SPACE).endswith(("：", ":")) else "beat"
-            return self.subject(core, False) + (basis,)
+            return self.subject(core, False) + ("colon" if colon else "beat",)
         # The line follows a whole sentence: the one acting in it, right before the line, is taken as the speaker.
         body = segment[:cut]
         return self.subject(body[max(body.rfind(ch) for ch in BOUNDARY) + 1:], False) + ("beat",)

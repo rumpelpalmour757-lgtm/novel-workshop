@@ -55,7 +55,8 @@ def _edited_pair(rng):
         elif op == "m" and revised:
             k = rng.randrange(len(revised))
             chars = list(revised[k])
-            chars[rng.randrange(len(chars))] = rng.choice(P.HAN)
+            if chars:  # "x" below may have left an empty piece
+                chars[rng.randrange(len(chars))] = rng.choice(P.HAN)
             revised[k] = "".join(chars)
         elif op == "s" and len(revised) > 1:
             revised.insert(rng.randint(0, len(revised) - 1), revised.pop(rng.randrange(len(revised))))
@@ -108,13 +109,15 @@ class AlignmentAccountsForEverySentence(unittest.TestCase):
             self.assertEqual(report["counts"]["unchanged"], report["counts"]["original"]["sentences"])
         P.check(self, _edited_pair, prop, cases=300)
 
+    @unittest.expectedFailure
     def test_deleted_one_way_is_added_the_other_way(self):
-        def prop(pair):
-            forward = detail_check.changes(pair[0], pair[1])
-            backward = detail_check.changes(pair[1], pair[0])
-            self.assertEqual(sorted(d["text"] for d in forward["deleted"]), sorted(d["text"] for d in backward["added"]))
-            self.assertEqual(forward["counts"]["unchanged"], backward["counts"]["unchanged"])
-        P.check(self, _edited_pair, prop, cases=300)
+        """Not true, and no page promises it: when a sentence moved and its neighbour was rewritten, the two directions
+        may pair the rewritten sentence differently, so one lists it as changed and the other as deleted and added.
+        Seen in about 0.5% of the generated pairs (72 of 15,000); each direction by itself accounts for every
+        sentence (the test above). This is the shortest pair found."""
+        original, revised = "或实结同表件比？\n发体！\n定向。", "品体！\n定向。\n或实结同表件比？"
+        forward, backward = detail_check.changes(original, revised), detail_check.changes(revised, original)
+        self.assertEqual(sorted(d["text"] for d in forward["deleted"]), sorted(d["text"] for d in backward["added"]))
 
 
 class SentenceSplitKeepsEveryCharacter(unittest.TestCase):

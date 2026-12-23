@@ -52,7 +52,7 @@ SECTIONS = ("subtext_logic", "lexical_map", "kinetic_verbs_text", "somatosensory
 SYNTAX_FIELDS = {"avg_clause_length", "sentence_final_particles", "punctuation"}
 CONFIG_FIELDS = {"format", "format_version", "book", "keywords", "exclude", "default_card", "fixed_base_card", "chapters",
                  "note"}
-CHAPTER_KEY = re.compile(r"^[1-9][0-9]*$")
+CHAPTER_KEY = re.compile(r"[1-9][0-9]*\Z")
 BASE_LAYER = "base"
 FREE_DOMAIN = "functional-modes"
 ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -141,9 +141,22 @@ def default_library():
     return Path(__file__).resolve().parents[1] / "assets" / "style-cards" / "cards.json"
 
 
+def _pairs(pairs):
+    """An object as json reads it, except that chapters or a chapter number written twice (the book config, r5.66) is
+    refused: json would keep the second and drop the first without a word."""
+    out = {}
+    for key, value in pairs:
+        if key in out and CHAPTER_KEY.match(key):
+            raise CardError("第 %s 章在 chapters 里写了两遍：同一章的卡写进一个列表" % key)
+        if key in out and key == "chapters":
+            raise CardError("chapters 这一栏写了两遍：各章都写进同一栏")
+        out[key] = value
+    return out
+
+
 def read_json(path, what):
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_pairs)
     except FileNotFoundError as exc:
         raise CardError(what + " not found: " + str(path)) from exc
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -319,6 +332,12 @@ def config_report(config, data):
             choose(data, config, names)  # the same limits and conflicts load applies (excluded cards too)
         except CardError as exc:
             problems.append("chapters %s: %s" % (number, exc))
+            continue
+        if fixed is not None and not any(p.startswith("fixed_base_card") for p in problems):
+            try:
+                pick(data, config, names)
+            except CardError as exc:
+                notices.append("第 %s 章的卡和本书固定的底色卡不能一起用，加载时加 --no-fixed-base，或者换卡：%s" % (number, exc))
     return problems, notices
 
 
@@ -812,7 +831,7 @@ def main():
         commands[name].add_argument("--no-fixed-base", action="store_true",
                                     help="leave out the book's fixed base card (fixed_base_card) for this scene")
         commands[name].add_argument("--chapter", type=int, default=None,
-                                    help="the cards the book config (--project) gives this chapter, and only those")
+                                    help="the cards the book config (--project) gives this chapter, plus any named here")
     args = parser.parse_args()
     library = args.library or default_library()
     try:

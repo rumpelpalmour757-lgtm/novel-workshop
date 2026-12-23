@@ -1,6 +1,6 @@
 # 详细用法
 
-[← 返回首页](../README.md) · 适用版本 `2026-12-06-r5.65`
+[← 返回首页](../README.md) · 适用版本 `2026-12-23-r5.66`
 
 本页展开首页没写的部分。安装、升级、退回旧版和到哪里取回备份里的记录，看完整包根目录的 `QUICKSTART.md`（r5.61 删了，r5.62 放回；仓库根目录的 [QUICKSTART.md](../QUICKSTART.md) 是同一份）。r5.60 及以前包里的 `USAGE.md`、`EXAMPLES.md`、`CHANGELOG.md` r5.61 起不随包：调用、检查强度、交付状态和可复制的请求写在本页，各版改了什么写在[发布说明](releases/)。
 
@@ -275,6 +275,8 @@ r5.60 起，包里 `references/author-preferences.md` 不再重复升级、退�
 在哪里：`references/continuity.md`；倒叙和多线另见 `references/nonlinear-timeline.md`、`references/parallel-timelines.md`。有 Python 时，`scripts/fact_guard.py` 比对已经登记的事实主张，正文里漏登的矛盾它发现不了。
 
 倒叙章怎样记（r5.60 补的说明，`fact_guard.py` 没有改）：程序按故事时间核的只有“谁知道什么”；谁拿着东西、伤势、地点仍按章节先后比，倒叙里的这几样它查不了。所以倒叙部分里早于主线的持有、伤势、地点不入主线的账：不提成这一章的主张，这一章采纳以后也不写成这一章的事实，不为了过检查标成变化；在那一章记一句“倒叙，早于第几章，主线状态没变”。倒叙里的这几样和它那个时点的前文对不对得上，要人回到那几章对着读，没读的照实写没核；倒叙部分的主张拿掉以后这一章一条主张也不剩的，事实核对这一项记 UNTESTED（没比），不写成通过。倒叙里人物知不知道某件事不在此列，照旧按故事时间核。同一页另补了一段：给“谁知道某件事”标持续提醒以前先看代价（正文一提到那样东西就弹一条要裁决的复核项，那个人物没出场也弹），只在这个人不知情是后面几场戏成立的前提时才标。做法照包里 `references/continuity.md`；这些说明没有在真实的书上用过。
+
+写下一章以前可以先出一张状态卡（r5.66，要有 Python 和登记过的事实账）：列出这一章要用的人和物在前面各章里的最新状态、还没好的伤这类持续状态、没收的伏笔；只有你确认过、正文还没写到的答案单独标出来，不会当成人物已经知道的事。你采纳一章以后，核过的主张可以用脚本写回事实账：账本在这中间被改过、核对有冲突、还有你没定过的待核项，一个字都不写。脚本只认账上登记过的，核不了采纳那句话是不是你本人说的；这两样没有在真实的书上用过。做法照包里 `references/continuity.md` 的“章级状态卡与采纳后回写”。
 
 ```text
 第八章改了一件物品的去向。
@@ -593,4 +595,4 @@ AUTHOR：NOT_ACCEPTED
 - 章节索引不代替文学分析；关系图需要已有的关系表；工作台按文件名搜索，不是全文检索，r5.59 起没有 AI 侧栏，不联网、不调用模型。
 - Darwin 只在你要求维护时使用，TypeSafe 属于可选开发扩展；安装不等于启动后台自优化、联网服务或定时写作。
 - 四个可选模块只记录和核对：认证不了谁说过什么、评审是不是独立，存下示范不是微调，也不证明文笔变好。教师回传流程只用合成稿测过；真的回传稿、对白自然度，都还没有验证。默认教师设置按作者/作品档案或当次指定，不绑定具体模型，审得好不好由你读过判断。
-- 各脚本在不同系统上的限制见[本地工作台与检查工具](tools.md#运行条件与平台限制)：r5.61 起 `project_state.py`、`learning_loop.py` 通过 `_platform_io.py`，`workflow_guard.py` 用自带的 `msvcrt`/`fcntl` 分支，写了原生 Windows 与 POSIX 两条加锁的路；`chapter_gate.py status` 经 `learning_loop.py` 读写，`nw_cli.py` 只调用别的脚本、不加锁。CI 只在 GitHub 托管的 Linux 和 Windows 运行器上跑测试；本机全量测试只在 Linux 上跑过；macOS、Windows 桌面真机未验证。（r5.65 补，2026-12-06：r5.65 起 CI 多了 GitHub 托管的 `macos-latest` 运行器，写这一句时它还没有跑过，未验证；它不是 macOS 真机，macOS、Windows 桌面真机照旧未验证。）
+- 各脚本在不同系统上的限制见[本地工作台与检查工具](tools.md#运行条件与平台限制)：r5.61 起 `project_state.py`、`learning_loop.py` 通过 `_platform_io.py`，`workflow_guard.py` 用自带的 `msvcrt`/`fcntl` 分支，写了原生 Windows 与 POSIX 两条加锁的路；`chapter_gate.py status` 经 `learning_loop.py` 读写，`nw_cli.py` 只调用别的脚本、不加锁。CI 只在 GitHub 托管的 Linux 和 Windows 运行器上跑测试；本机全量测试只在 Linux 上跑过；macOS、Windows 桌面真机未验证。（r5.65 补，2026-12-06：r5.65 起 CI 多了 GitHub 托管的 `macos-latest` 运行器，写这一句时它还没有跑过，未验证；它不是 macOS 真机，macOS、Windows 桌面真机照旧未验证。）（r5.66 补，2026-12-23：r5.65 的提交 2026-12-06 在 GitHub 托管的 Linux、Windows、macOS 三种运行器上都跑完了，结果通过；真机照旧未验证。）

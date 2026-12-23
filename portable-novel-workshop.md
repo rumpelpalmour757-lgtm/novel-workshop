@@ -219,7 +219,7 @@ python3 scripts/export_portable.py /目标目录/novel-workshop-sale.zip --mode 
 
 打包或检查分发来源时读取本包的 LICENSE（MIT，版权人 Celeste）、来源与许可记录（SOURCE-NOTES.md，本文件未内嵌） 和 上游许可（oh-story-LICENSE.txt）；日常创作无需读取。销售模式检查文件范围，不代表已核验所有来源的商业使用条件。本轮补全范围见 Oh Story 0.8.4 接入记录（INTEGRATION-NOTES.md，本文件未内嵌）。
 
-有 Python 和文件读写能力时，可按执行参考使用 workflow_guard.py 核查明确条件、保存修订计数和恢复点，把审稿绑定到候选稿哈希，并输出四项交付状态。标点用 punctuation_lint.py，跨章事实用 fact_guard.py，规则文件的冲突登记表用 rule_register.py；整章写完，语感扫描用 prose_lint.py（加 `--format text` 给人读），台词按人物分栏用 dialogue_lines.py；改稿以后，原稿里有、修订稿里没了的细节用 detail_check.py 列给作者定，逐句看删了、加了、改了哪几句用它的 `changes` 子命令（编辑（editing.md）“修订前后对照”第 3 步）；项目状态保存前列出要删、要改的字段用 state_precheck.py（只读）；本书的灵感库用 inspiration_library.py 核对、按章列出、出素材块。风格卡的索引、字面线索和加载用 style_cards.py；字数、短段和重复用 chapter_stats.py，写下一章前的状态卡和事实账视图用 chapter_state.py（衔接（continuity.md，本文件未内嵌）“章级状态卡与采纳后回写”）。这些工具只读文稿，只给定位和复核项。三个例外各有边界：作者采纳一章以后把核过的主张写回事实账只走 `chapter_state.py commit`（核账本哈希、待核项逐个写明已定，有冲突不写）；写灵感库只走 inspiration_write.py（迁移旧库、记作者的选择、回退，每次写都核修订号、留历史）；联网找图只走 visual_materials_cli.py（按预算取图，记录写进这一次的运行文件夹，不改正文）。它们不调用模型、不判断审美、不发布作品；只有实际执行的检查才有程序结果。纯聊天环境仍可使用同一套方法和文本交接，将未执行检查如实标为 UNTESTED 或人工核查。
+有 Python 和文件读写能力时，可按执行参考使用 workflow_guard.py 核查明确条件、保存修订计数和恢复点，把审稿绑定到候选稿哈希，并输出四项交付状态。标点用 punctuation_lint.py，跨章事实用 fact_guard.py，规则文件的冲突登记表用 rule_register.py；整章写完，语感扫描用 prose_lint.py（加 `--format text` 给人读），台词按人物分栏用 dialogue_lines.py；改稿以后，原稿里有、修订稿里没了的细节用 detail_check.py 列给作者定，逐句看删了、加了、改了哪几句用它的 `changes` 子命令（编辑（editing.md）“修订前后对照”第 3 步）；项目状态保存前列出要删、要改的字段用 state_precheck.py（只读）；本书的灵感库用 inspiration_library.py 核对、按章列出、出素材块。风格卡的索引、字面线索和加载用 style_cards.py；字数、短段和重复用 chapter_stats.py，写下一章前的状态卡和事实账视图用 chapter_state.py（衔接（continuity.md，本文件未内嵌）“章级状态卡与采纳后回写”；`views --out` 另写一份生成的视图文件）。这些工具只读文稿，只给定位和复核项。三个例外各有边界：作者采纳一章以后把核过的主张写回事实账，单独存成文件的账本只走 `chapter_state.py commit`（核账本哈希、待核项逐个写明已定，有冲突不写），存在项目状态文件里的用 `project_state.py commit`；写灵感库只走 inspiration_write.py（迁移旧库、记作者的选择、回退，每次写都核修订号、留历史）；联网找图只走 visual_materials_cli.py（按预算取图，记录写进这一次的运行文件夹，不改正文）。它们不调用模型、不判断审美、不发布作品；只有实际执行的检查才有程序结果。纯聊天环境仍可使用同一套方法和文本交接，将未执行检查如实标为 UNTESTED 或人工核查。
 
 标点脚本的 P11（连续单行短段）、P12（段落负担）、P13（长段对白）给出阅读密度的复核位置；作品确认在同一引号内按物理行软换行时，在作品规则里开启 `dialogue_soft_wrap`（或单次运行加 `--dialogue-soft-wrap`）。这些提示不替代审稿，也不自动改稿；复核线按作品调，一本书的阈值只写在它自己的项目配置里，不改通用默认。
 
@@ -1072,7 +1072,7 @@ python3 scripts/export_portable.py /目标目录/novel-workshop-sale.zip --mode 
 初稿落定后，切换到审校轮次：
 1. 若环境可执行脚本，先运行统一扫描入口定位线索：
    `python3 scripts/nw_cli.py scan-chapter <稿件> --deai [--original <原稿>] [--handoff]`
-   （内部汇总 `prose_lint.py`、`punctuation_lint.py`、`dialogue_lines.py` 与可选 `detail_check.py` / `fact_guard.py` / `check_chapter_handoff.py`）。
+   （内部汇总 `prose_lint.py`、`punctuation_lint.py`、`dialogue_lines.py`、`chapter_stats.py`（字数和重复）与可选 `detail_check.py` / `fact_guard.py` / `check_chapter_handoff.py`）。
 2. 按 修改的五道工序（revision-passes.md） 查改，读 模板腔复核（prose-audit.md）、句式专项（sentence-craft.md）、中文标点（chinese-punctuation.md，本文件未内嵌） 与 编辑（editing.md）。
 3. 遇到具体动作接不上、空间遮挡或多种参考口径冲突的疑点时，按需只取 补现场与分轨速查卡（scene-revision-card.md，本文件未内嵌） 对应一项。
 4. **本阶段仍不提前加载** `chapter-confirmation.md`、`learning-loop.md` 记账流水，避免边修句边算章节门状态。
