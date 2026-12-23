@@ -166,24 +166,31 @@ def _told(facts):
     return told
 
 
-def _in_text(fact, told, event=False):
+def _same_moment(ledger, left, right):
+    """Both facts give a time of their own, and it is the same one. A clock time alone in a chapter that says its day is
+    no moment: nobody knows which day is meant (fact_guard.with_day)."""
+    a, b = (fact_guard.fact_span(ledger, f) if f.get("time") is not None else None for f in (left, right))
+    return a is not None and b is not None and a["day"] is not None and (a["day"], a["start"]) == (b["day"], b["start"])
+
+
+def _in_text(fact, told, event_in=None):
     """Whether the accepted text has the value of a fact the author has confirmed: the text stood at it when the author
-    said it (the last accepted fact before this one), or has come to it since. An event is in the text only when the
-    text gives the value in that chapter or later: standing at it from before is not the event. What a person knows
-    goes by story time, not by the order of the chapters (a later one may be a flashback), so there any accepted fact
-    counts."""
+    said it (the last accepted fact before this one), or has come to it since. What a person knows goes by story time,
+    not by the order of the chapters (a later one may be a flashback), so there any accepted fact counts. With event_in
+    (the ledger) the fact is one of the events listed there: it is in the text only when the text gives the value in that
+    chapter or later, or at the same story time; standing at it from before is not the event."""
     written = told.get((fact["entity"], fact["attribute"]), [])
     if fact_guard.is_knowledge(fact["attribute"]):
         pass
-    elif event:
-        written = [f for f in written if f["chapter"] >= fact["chapter"]]
+    elif event_in:
+        written = [f for f in written if f["chapter"] >= fact["chapter"] or _same_moment(event_in, f, fact)]
     else:
         before = [f for f in written if (f["chapter"], f["_order"]) < (fact["chapter"], fact["_order"])]
         written = before[-1:] + written[len(before):]
     return any(fact_guard.same(f["value"], fact["value"]) for f in written)
 
 
-def _row(fact, chapters=None, told=None, event=False):
+def _row(fact, chapters=None, told=None, event_in=None):
     """One line of a list. With chapters, knowledge without a time of its own carries the story time of its chapter
     (chapter_story_time). With told, an author_confirmed fact says whether the accepted text has it too (in_text)."""
     row = {"attribute": fact["attribute"], "value": fact["value"], "chapter": fact["chapter"], "layer": fact["layer"],
@@ -196,7 +203,7 @@ def _row(fact, chapters=None, told=None, event=False):
         if story_time is not None:
             row["chapter_story_time"] = story_time
     if told is not None and fact["layer"] == "author_confirmed":
-        row["in_text"] = _in_text(fact, told, event)
+        row["in_text"] = _in_text(fact, told, event_in)
     return row
 
 
@@ -438,6 +445,8 @@ def commit(ledger_path, claims_path, chapters_dir, expected_sha, author_said, de
     except PermissionError as exc:
         if str(exc.filename) != str(lock):
             raise
+        if not os.path.lexists(lock):
+            raise ValueError("账本所在的文件夹里不能新建文件，锁文件 %s 建不出来（账本没有动）：%s" % (lock.name, exc)) from exc
         raise ValueError("%s 打不开，多半是另一个用户回写时留下的；确认没有别的回写在跑，把它删掉再提交（账本没有动）：%s"
                          % (lock.name, exc)) from exc
     finally:
@@ -559,16 +568,18 @@ def _resolve_links(claims, ids, added, facts):
 
 def _covered_answers(ledger, chapter, added):
     """The answers of the author that the card will no longer list once this chapter is written back, because the
-    chapter gives the same attribute another value. What it shows may be meant to mislead or be a real change, which
-    nothing here can tell; text_had_it says whether the accepted text had the author's value before."""
+    chapter leaves the same attribute at another value. What it shows may be meant to mislead or be a real change, which
+    nothing here can tell; text_had_it says whether the text had the author's value: before, or on the way in this
+    chapter."""
     known = _baseline(ledger, before=chapter + 1)  # with what the author has decided for this chapter itself
     told, out = _told(known), []
     for (entity, attribute), answer in _latest(known).items():
         mine = [f for f in added if (f["entity"], f["attribute"]) == (entity, attribute)]
         if mine and answer["layer"] == "author_confirmed" and not fact_guard.is_knowledge(attribute) and \
-                not any(fact_guard.same(f["value"], answer["value"]) for f in mine):
+                not fact_guard.same(mine[-1]["value"], answer["value"]):
+            on_the_way = any(fact_guard.same(f["value"], answer["value"]) for f in mine)
             out.append({"fact": answer["id"], "author_said": answer["value"], "text_says": mine[-1]["value"],
-                        "claim": mine[-1]["from_claim"], "text_had_it": _in_text(answer, told)})
+                        "claim": mine[-1]["from_claim"], "text_had_it": on_the_way or _in_text(answer, told)})
     return out
 
 
@@ -770,7 +781,8 @@ def views(ledger):
     for key, entity in entities.items():
         rows = rows_of[key]
         if _is_thread(entity):
-            history = [_row(f, told=told) for f in sorted(facts, key=lambda f: (f["chapter"], f["_order"]))
+            history = [_row(f, told=told, event_in=ledger if f.get("change") or f.get("time") else None)  # as in timed
+                       for f in sorted(facts, key=lambda f: (f["chapter"], f["_order"]))
                        if f["entity"] == key and f["attribute"] == "status"]
             current = history[-1]["value"] if history else None
             threads.append({"entity": key, "name": entity["name"], "status": current, "planted": bool(rows),
@@ -788,7 +800,7 @@ def views(ledger):
         timeline.append({"chapter": int(number), "status": info["status"], "file": info.get("file"),
                          "story_time": info.get("story_time"), "note": info.get("note")})
     dated = any((fact_guard.fact_span(ledger, f) or {}).get("day") for f in facts if f.get("change") or f.get("time"))
-    timed = [dict(_row(f, told=told, event=True), entity=f["entity"], name=entities[f["entity"]]["name"],
+    timed = [dict(_row(f, told=told, event_in=ledger), entity=f["entity"], name=entities[f["entity"]]["name"],
                   time=f.get("time") or ledger["chapters"].get(str(f["chapter"]), {}).get("story_time"))
              for f in sorted(facts, key=lambda f: _span_key(ledger, f, dated)) if f.get("change") or f.get("time")]
     secrets = _secrets(entities, rows_of)

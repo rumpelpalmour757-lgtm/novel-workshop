@@ -1,4 +1,4 @@
-"""r5.66: faults a last reader found in the write-back (chapter_state.py) before it was published.
+"""r5.66: faults the last two readers found in the write-back (chapter_state.py) before it was published.
 
 An answer of the author that a chapter covers is named also when the text had it before. What cannot be put back after
 the ledger has been written (owner, group, mode) is a warning and not an error, and the lock file belongs to whom the
@@ -53,6 +53,21 @@ class WhatTheAuthorIsTold(Case):
                                        "text_had_it": True}]))
         self.saved(shown, HAND)
         self.assertNotIn("holder：周远", self.card(3, "--format", "text"))  # why it has to be said
+
+    def test_an_answer_the_chapter_has_on_the_way_and_then_leaves(self):
+        """What counts is the value the chapter ends on: that is the one the card lists."""
+        held = {"id": "C-02-07", "entity": "item:铜匣", "attribute": "holder", "value": "韩冯",
+                "basis": "witnessed_action", "quote": LOCKED_IN, "change": True}
+        shut = dict(held, id="C-02-08", value="柜子")
+        self.add(truth("A-01", "item:铜匣", "holder", "韩冯", 2, change=True))  # no chapter before has it
+        for claims, listed in (((held, shut), [("柜子", "C-02-08", True)]), ((shut,), [("柜子", "C-02-08", False)]),
+                               ((dict(shut, id="C-02-06"), held), [])):
+            with self.subTest(claims=[c["value"] for c in claims]):
+                self.claims2(*claims, HAND)
+                code, report = self.commit_all("--dry-run")
+                self.assertEqual(code, 0, report)
+                self.assertEqual([(a["text_says"], a["claim"], a["text_had_it"])
+                                  for a in report["author_answers_covered"]], listed)
 
     def test_a_state_that_begins_and_changes_in_one_chapter(self):
         def leg(number, value, **extra):
@@ -122,6 +137,37 @@ class WhatTheAuthorIsTold(Case):
         self.assertIn(mark, self.views())
         self.change(lambda d: d["facts"].append(dict(d["facts"][-2], id="F-02-20", value="周远")))  # the text says it after all
         self.assertNotIn(mark, self.views())
+
+    def test_an_event_the_text_has_at_the_same_story_time_is_not_marked(self):
+        """The author confirms for chapter 2 what chapter 1 has told with its time. At another time it is another event, and
+        so it is when nobody knows which day is meant: a clock time alone, in chapters that say their days."""
+        def event(fid, chapter, time, **more):
+            return dict(truth(fid, "item:铜匣", "holder", "周远", chapter), time=time, **more)
+        for days, text, author, marked in (("D1 D3", "D1 22:00", "D1 22:00", False), ("D1 D3", "D1 22:00", "D1 23:00", True),
+                                           ("D1 D3", "D1 22:00", "D3 22:00", True), ("D1 D3", "22:00", "22:00", True),
+                                           ("", "22:00", "22:00", False)):
+            with self.subTest(days=days, text=text, author=author):
+                first, second = days.split() or (None, None)
+                self.change(lambda d: (d.update(facts=[f for f in d["facts"] if f["id"] not in ("A-01", "F-01-30")]),
+                                       d["chapters"]["1"].update(story_time=first),
+                                       d["chapters"].update({"2": {"status": "plan", "story_time": second}})))
+                self.add(event("F-01-30", 1, text, layer="accepted", basis="witnessed_action", source="第01章"),
+                         event("A-01", 2, author))
+                shown = [row for row in self.views().splitlines() if "第 2 章 " in row and "铜匣（item:铜匣）holder：周远" in row]
+                self.assertEqual([("【作者确认，正文还没写到】" in row) for row in shown], [marked], shown)
+
+    def test_a_step_of_a_thread_is_marked_as_among_the_events(self):
+        """The text stands at 推进; a step the author has given for the next chapter is not in it, though the word is the
+        same. What the author only says again about where the thread stands is no step."""
+        def status(fid, value, chapter, **more):
+            return dict(truth(fid, "thread:黑伞", "status", value, chapter), **more)
+        self.add(status("F-01-41", "推进", 1, layer="accepted", basis="text_statement", source="第01章", change=True))
+        for more, marked in (({"change": True}, True), ({}, False)):
+            with self.subTest(**more):
+                self.change(lambda d: d.update(facts=[f for f in d["facts"] if f["id"] != "A-01"]))
+                self.add(status("A-01", "推进", 2, **more))
+                line = next(row for row in self.views().splitlines() if "第 1 章 推进；" in row)
+                self.assertEqual("第 2 章 【作者确认，正文还没写到】推进" in line, marked, line)
 
     def test_an_empty_note_is_no_difference(self):
         for note in ("", None):
@@ -201,7 +247,9 @@ class WhoseFileItIs(Case):
     def test_a_ledger_marked_read_only_is_left_alone_by_everybody(self):
         self.addCleanup(os.chmod, self.book.ledger, 0o644)
         os.chmod(self.book.ledger, 0o444)
-        self.assertRefused("ledger_read_only", self.commit(*DECIDED), self.book.ledger.read_bytes())  # root may write it
+        for may_write in (False, True):  # the system lets root write it
+            with mock.patch.object(_here.load(STATE).os, "access", return_value=may_write):
+                self.assertRefused("ledger_read_only", self.commit(*DECIDED), self.book.ledger.read_bytes())
         self.assertEqual(self.commit("--dry-run", *DECIDED)[0], 0)
 
     @unittest.skipUnless(os.name == "posix", "file owners")
@@ -243,6 +291,7 @@ class WhoseFileItIs(Case):
     @unittest.skipUnless(os.name == "posix", "file modes")
     def test_a_mode_that_cannot_be_set_is_a_warning_once_the_file_is_written(self):
         state, view, before = _here.load(STATE), self.book.root / "视图.md", self.book.ledger.read_bytes()
+        self.addCleanup(os.umask, os.umask(0o022))  # what mode a new file has here must not decide the outcome
         os.chmod(self.book.ledger, 0o664)
         with mock.patch.object(state.os, "fchmod", side_effect=PermissionError(1, "Operation not permitted")):
             for _ in range(2):  # a new view file, then an older one
@@ -260,6 +309,7 @@ class WhoseFileItIs(Case):
         for mode, lock_mode in ((0o644, 0o600), (0o664, 0o660), (0o666, 0o666), (0o600, 0o600)):
             for step in (("--dry-run", *DECIDED), ()):  # listed only, refused: the lock is made there too
                 os.chmod(self.book.ledger, mode)
+                lock.unlink(missing_ok=True)
                 self.commit(*step)
                 self.assertEqual(oct(lock.stat().st_mode & 0o777), oct(lock_mode), (oct(mode), step))
         state = _here.load(STATE)
@@ -269,7 +319,10 @@ class WhoseFileItIs(Case):
         self.assertEqual([(c.args[0].name, *c.args[1:3]) for c in hand.call_args_list],
                          [("ledger.json", now.st_uid, now.st_gid), (".ledger.json.lock", now.st_uid, now.st_gid)])
         if os.geteuid() == 0:  # as in a container: the author's files, the command run by root
-            os.chown(self.book.ledger, 1234, 1235)
+            try:
+                os.chown(self.book.ledger, 1234, 1235)
+            except OSError:
+                return  # a sandbox without other users
             self.book.claims_for(3, "第03章.md", base.CH3, [])
             self.assertEqual(self.commit_all()[1]["status"], "saved")
             for file in (self.book.ledger, lock):
@@ -282,12 +335,18 @@ class WhoseFileItIs(Case):
             if str(path).endswith(".lock"):
                 raise PermissionError(13, "Permission denied", str(path))
             return real(path, *args, **options)
-        with mock.patch.object(state.os, "open", shut):
-            code, report = self.commit(*DECIDED)
-        self.assertEqual((code, report["status"]), (2, "INPUT_ERROR"))
-        for words in (".ledger.json.lock 打不开", "删掉再提交", "账本没有动"):
-            self.assertIn(words, report["error"])
-        self.assertEqual(self.book.ledger.read_bytes(), before)
+        lock = self.book.ledger.with_name(".ledger.json.lock")
+        for there, said, not_said in ((True, (".ledger.json.lock 打不开", "删掉再提交"), "不能新建文件"),
+                                      (False, ("文件夹里不能新建文件", ".ledger.json.lock"), "删掉")):
+            with self.subTest(lock_is_there=there):
+                lock.write_bytes(b"") if there else lock.unlink()
+                with mock.patch.object(state.os, "open", shut):
+                    code, report = self.commit(*DECIDED)
+                self.assertEqual((code, report["status"]), (2, "INPUT_ERROR"))
+                for words in said + ("账本没有动",):
+                    self.assertIn(words, report["error"])
+                self.assertNotIn(not_said, report["error"])
+                self.assertEqual(self.book.ledger.read_bytes(), before)
 
         def unreadable(path, *args, **options):  # any other file keeps its own message
             raise PermissionError(13, "Permission denied", str(self.book.claims))

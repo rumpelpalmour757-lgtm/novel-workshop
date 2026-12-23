@@ -105,7 +105,8 @@ class VersionStrings(unittest.TestCase):
         self.assertLess(text.index("### r5.66 改了什么"), text.index("### r5.65 改了什么"))
         changed = text[text.index("### r5.66 改了什么"):text.index("### r5.65 改了什么")]
         for phrase in ("上锁的文件一个没有改", CHAPTER_GATE_SHA256, "tests/test_r566_locks.py", "releases/r5.66.md#新旧脚本混用",
-                       "最后修的几处还没有在 CI 上跑过，Windows、macOS 两支都未验证", "先把这一栏删掉（先另存一份）", "`chapter_state.py card`",
+                       "最后修的几处还没有在 CI 上跑过", "提交 `5e12bad` 在 CI 的 Linux、Windows、macOS 三支上都跑过，通过",
+                       "Windows、macOS 真机未验证", "先把这一栏删掉（先另存一份）", "`chapter_state.py card`",
                        "`chapter_state.py commit`", "`chapter_state.py views`", "`chapter_stats.py`", "`dialogue_lines.py`"):
             self.assertIn(phrase, changed)
         # The r5.65 sentences that said "not run yet" stay, each with a dated line after it.
@@ -140,10 +141,11 @@ class ReleaseNotes(unittest.TestCase):
         for heading in ("## 这一版做了什么", "## 状态卡、回写和视图", "## 字数和重复检查", "## 按章点风格卡", "## 交付物",
                         "## 上锁的文件没有改", "## 新旧脚本混用", "## 这一版没有修的", "## 哪些没有验证",
                         "## r5.65 已经发布的测试用例改了哪些", "## 文档补记", "## 没有做的对照", "## 这一版的测试说明",
-                        "### 预期 CI 跳过多少（写这份说明时未验证）"):
+                        "### CI 上跳过多少"):
             self.assertIn("\n" + heading + "\n", self.notes)
         for phrase in ("没有做 A/B 盲评", "测试通过不说明工坊写得更好", "不是独立评审",
-                       "写这份说明时（2026-12-23），最后修的几处还没有在 CI 上跑过，Windows、macOS 两支都未验证",
+                       "写这份说明时（2026-12-23），最后修的几处还没有在 CI 上跑过", "Windows、macOS 真机没有跑过，未验证",
+                       "提交 `5e12bad` 2026-12-23 在 CI 的 `ubuntu-latest`、`windows-latest`、`macos-latest` 三支上",
                        "发布工作流只发布 `main` 上 CI 三支都通过的提交"):
             self.assertIn(phrase, self.notes)
 
@@ -168,9 +170,9 @@ class ReleaseNotes(unittest.TestCase):
         for phrase in ("`fact_guard.py` 只按 `aliases` 找人", "留给作者过目", "脚本核不出 `--author-said`", "重复检查查不出来的：分段重复的短句"):
             self.assertIn(phrase, part)
         part = section(self.notes, "## 哪些没有验证")
-        for phrase in ("Windows、macOS 上，最后改的部分没有跑过", "没有拿真实的书稿、账本用过这些工具", "没有试过，未验证", "没有验证"):
+        for phrase in ("Windows、macOS 真机一次也没有跑过", "没有拿真实的书稿、账本用过这些工具", "没有试过，未验证", "没有验证"):
             self.assertIn(phrase, part)
-        self.assertGreaterEqual(self.notes.count("未验证"), 8)
+        self.assertGreaterEqual(self.notes.count("未验证"), 5)
 
     def test_the_changed_r565_tests_are_named(self):
         part = section(self.notes, "## r5.65 已经发布的测试用例改了哪些")
@@ -222,17 +224,17 @@ class WhatR565Published(unittest.TestCase):
                     start = at
 
 
-class WhatTheCIIsExpectedToSkip(unittest.TestCase):
-    def test_the_two_pages_give_the_same_numbers_and_call_them_an_expectation(self):
+class WhatTheCISkipped(unittest.TestCase):
+    def test_the_two_pages_give_the_same_numbers_read_from_the_logs(self):
         rows = []
-        for rel, heading in ((f"docs/releases/{VERSION}.md", "### 预期 CI 跳过多少（写这份说明时未验证）"),
+        for rel, heading in ((f"docs/releases/{VERSION}.md", "### CI 上跳过多少"),
                              ("tests/README.md", "## r5.66 新加的测试")):
             part = section(read(ROOT / rel), heading)
-            self.assertIn("不是从日志里读的", part)
+            self.assertIn("提交 `5e12bad` 2026-12-23 在 CI 上实际跳过的数，从日志里读的", part)
             self.assertIn("以日志为准", part)
             found = [re.findall(row, part) for row in (
-                r"\| 本机（Linux，实际跑的） \| 跳过 (\d+) 项 \| 跳过 (\d+) 项 \|", r"\| CI `ubuntu-latest`（预期，未验证） \| 跳过 (\d+) 项 \| 跳过 (\d+) 项 \|",
-                r"\| CI `windows-latest`（预期，未验证） \| 跳过 (\d+) 项 \| 跳过 (\d+) 项 \|", r"\| CI `macos-latest`（预期，未验证） \| 跳过 (\d+) 项 \| 跳过 (\d+) 项 \|")]
+                r"\| 本机（Linux，实际跑的） \| 跳过 (\d+) 项 \| 跳过 (\d+) 项 \|", r"\| CI `ubuntu-latest`（提交 `5e12bad`，实际跑的） \| 跳过 (\d+) 项 \| 跳过 (\d+) 项 \|",
+                r"\| CI `windows-latest`（提交 `5e12bad`，实际跑的） \| 跳过 (\d+) 项 \| 跳过 (\d+) 项 \|", r"\| CI `macos-latest`（提交 `5e12bad`，实际跑的） \| 跳过 (\d+) 项 \| 跳过 (\d+) 项 \|")]
             self.assertEqual([len(f) for f in found], [1, 1, 1, 1], rel)
             rows.append([tuple(map(int, f[0])) for f in found])
         self.assertEqual(rows[0], rows[1])
