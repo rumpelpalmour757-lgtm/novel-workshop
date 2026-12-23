@@ -606,13 +606,13 @@
         {
           id: "ch-check",
           label: "③.5 本地交接检查",
-          role: "可选只读脚本 · tools/check_chapter_handoff.py",
+          role: "可选只读脚本 · check_chapter_handoff.py",
           roleType: "本地脚本",
           input: "待送审的 V3 范本稿（Python 3.9+，只读本地文件、不调用模型）。",
           output: "三态退出码：0 passed（可交 V4）、1 review_required（回看重复段/疑似占位/惯用句并记录取舍）、2 blocked（解码失败、空字节、空稿或合并冲突标记，须先恢复文件）。",
           boundary: "纯聊天无脚本环境可按同样规则人工核读并记为「未运行」；本地检查只做结构防呆，不替代剧情与文笔判断。",
-          extraLabel: "本地交接检查命令",
-          extraCode: "python3 tools/check_chapter_handoff.py 第001章_V3范本.md"
+          extraLabel: "本地交接检查命令（在完整包解压目录运行）",
+          extraCode: "python3 skills/novel-workshop/scripts/check_chapter_handoff.py 第001章_V3范本.md"
         },
         {
           id: "ch-v4",
@@ -879,7 +879,8 @@
         "node scripts/oh-story/dashboard-server.mjs --root \"D:/小说/我的作品\" --open --allow-edit",
       handoffCmd:
         "# 单章 V3 交 V4 审校前的本地只读检查\n" +
-        "python tools/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
+        "# 在完整包解压目录运行，稿件换成你自己的路径\n" +
+        "python skills/novel-workshop/scripts/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
         "# 校验完整包 SHA-256（文件名改成你下载的那一份）\n" +
         "certutil -hashfile novel-workshop-commercial-r5.66.zip SHA256",
       notes:
@@ -906,7 +907,8 @@
         "node scripts/oh-story/dashboard-server.mjs --root \"$HOME/Documents/我的作品\" --open",
       handoffCmd:
         "# 单章 V3 交 V4 审校前的本地只读检查\n" +
-        "python3 tools/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
+        "# 在完整包解压目录运行，稿件换成你自己的路径\n" +
+        "python3 skills/novel-workshop/scripts/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
         "# 校验完整包 SHA-256（文件名改成你下载的那一份）\n" +
         "shasum -a 256 novel-workshop-commercial-r5.66.zip",
       notes:
@@ -931,7 +933,8 @@
         "node scripts/oh-story/dashboard-server.mjs --root \"$HOME/novels/my-book\" --open",
       handoffCmd:
         "# 单章 V3 交 V4 审校前的本地只读检查\n" +
-        "python3 tools/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
+        "# 在完整包解压目录运行，稿件换成你自己的路径\n" +
+        "python3 skills/novel-workshop/scripts/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
         "# 校验完整包 SHA-256（文件名改成你下载的那一份）\n" +
         "sha256sum novel-workshop-commercial-r5.66.zip",
       notes:

@@ -49,10 +49,10 @@
 
 ### 第 ③ 与第 ④ 步之间的本地检查
 
-有 Python 3.9 或更新版本时，从项目根目录运行下式。单独下载脚本也可以，把命令中的脚本路径换成保存位置。它只读稿件文件，运行时不调用模型。[下载本地检查脚本](../tools/check_chapter_handoff.py)
+有 Python 3.9 或更新版本时，在完整包解压目录或仓库根目录运行下式，稿件换成你自己的路径。单独下载脚本也可以，把命令中的脚本路径换成保存位置。它只读稿件文件，运行时不调用模型。[下载本地检查脚本](../tools/check_chapter_handoff.py)
 
 ```bash
-python3 tools/check_chapter_handoff.py 第001章_V3范本.md
+python3 skills/novel-workshop/scripts/check_chapter_handoff.py 第001章_V3范本.md
 ```
 
 | 结果 | 怎么处理 |
