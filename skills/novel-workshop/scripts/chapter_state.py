@@ -43,6 +43,7 @@ commit refuses, writing nothing, when:
 Exit codes: 0 done (or nothing to do), 1 refused, 2 invalid input.
 """
 import argparse
+import collections
 import contextlib
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -50,6 +51,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import stat
 import sys
 import tempfile
 
@@ -164,18 +166,24 @@ def _told(facts):
     return told
 
 
-def _in_text(fact, told):
+def _in_text(fact, told, event=False):
     """Whether the accepted text has the value of a fact the author has confirmed: the text stood at it when the author
-    said it (the last accepted fact before this one), or has come to it since. What a person knows goes by story time,
-    not by the order of the chapters (a later one may be a flashback), so there any accepted fact counts."""
+    said it (the last accepted fact before this one), or has come to it since. An event is in the text only when the
+    text gives the value in that chapter or later: standing at it from before is not the event. What a person knows
+    goes by story time, not by the order of the chapters (a later one may be a flashback), so there any accepted fact
+    counts."""
     written = told.get((fact["entity"], fact["attribute"]), [])
-    if not fact_guard.is_knowledge(fact["attribute"]):
+    if fact_guard.is_knowledge(fact["attribute"]):
+        pass
+    elif event:
+        written = [f for f in written if f["chapter"] >= fact["chapter"]]
+    else:
         before = [f for f in written if (f["chapter"], f["_order"]) < (fact["chapter"], fact["_order"])]
         written = before[-1:] + written[len(before):]
     return any(fact_guard.same(f["value"], fact["value"]) for f in written)
 
 
-def _row(fact, chapters=None, told=None):
+def _row(fact, chapters=None, told=None, event=False):
     """One line of a list. With chapters, knowledge without a time of its own carries the story time of its chapter
     (chapter_story_time). With told, an author_confirmed fact says whether the accepted text has it too (in_text)."""
     row = {"attribute": fact["attribute"], "value": fact["value"], "chapter": fact["chapter"], "layer": fact["layer"],
@@ -188,7 +196,7 @@ def _row(fact, chapters=None, told=None):
         if story_time is not None:
             row["chapter_story_time"] = story_time
     if told is not None and fact["layer"] == "author_confirmed":
-        row["in_text"] = _in_text(fact, told)
+        row["in_text"] = _in_text(fact, told, event)
     return row
 
 
@@ -420,11 +428,52 @@ def commit(ledger_path, claims_path, chapters_dir, expected_sha, author_said, de
     moment never both pass the hash check: the second one finds the ledger changed and writes nothing."""
     if not Path(ledger_path).is_file():
         raise ValueError("ledger not found: %s" % ledger_path)
+    ledger = Path(ledger_path).resolve()
+    lock = ledger.with_name("." + ledger.name + ".lock")
     try:
-        with _state._locked(Path(ledger_path).resolve()):
+        with _state._locked(ledger):
             return _commit(ledger_path, claims_path, chapters_dir, expected_sha, author_said, decided, dry_run)
     except _state.StateError as exc:
         raise ValueError("%s: %s" % (exc.code, exc)) from exc
+    except PermissionError as exc:
+        if str(exc.filename) != str(lock):
+            raise
+        raise ValueError("%s 打不开，多半是另一个用户回写时留下的；确认没有别的回写在跑，把它删掉再提交（账本没有动）：%s"
+                         % (lock.name, exc)) from exc
+    finally:
+        if os.name == "posix":  # best effort: a lock left to root would shut out everybody else who may write the ledger
+            with contextlib.suppress(OSError):
+                like = ledger.stat()
+                shared = (0o060 if like.st_mode & 0o020 else 0) | (0o006 if like.st_mode & 0o002 else 0)
+                _hand_over(lock, like.st_uid, like.st_gid, 0o600 | shared)
+
+
+def _hand_over(path, uid, gid, mode):
+    """Give a file back to whom it belongs: the group, then the mode, then the owner, the order in which every step is
+    still allowed (the mode of somebody else's file is not ours to set); None leaves owner or group as it is. Through a
+    descriptor and never through a link, because the folder may be somebody else's too. Returns [(what, error)] for
+    what could not be done."""
+    failed = []
+    descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+    try:
+        now = os.fstat(descriptor)
+        if not stat.S_ISREG(now.st_mode) or now.st_nlink != 1:
+            raise OSError("not a regular file with one name: %s" % path)
+        for what, done, step in (("组", gid in (None, now.st_gid), lambda: os.fchown(descriptor, -1, gid)),
+                                 ("权限", stat.S_IMODE(now.st_mode) == mode, lambda: os.fchmod(descriptor, mode)),
+                                 ("所有者", uid in (None, now.st_uid), lambda: os.fchown(descriptor, uid, -1))):
+            if not done:
+                try:
+                    step()
+                except OSError as exc:
+                    failed.append((what, exc))
+    finally:
+        os.close(descriptor)
+    return failed
+
+
+def _with_chapter_time(note):
+    return "%s；%s" % (note, CHAPTER_TIME) if note else CHAPTER_TIME
 
 
 def _gaps(claim, fact, came_from):
@@ -439,7 +488,7 @@ def _gaps(claim, fact, came_from):
         if key == "depends_on" and isinstance(mine, list) and isinstance(its, list) and len(mine) == len(its) and \
                 all(link in (at, came_from.get(str(at), at)) for link, at in zip(mine, its)):
             continue
-        if key == "note" and its == "%s；%s" % (mine, CHAPTER_TIME):
+        if key == "note" and its == _with_chapter_time(mine):
             continue
         gaps.append(key)
     return gaps
@@ -485,51 +534,54 @@ def _registered_already(chapter, entry, facts, claims, relative, digest):
 
 def _resolve_links(claims, ids, added, facts):
     """depends_on as ids of facts, which is what fact_guard.py impact follows. A link may name a fact that is in the
-    ledger, a claim of this file, or the claim a fact in the ledger came from."""
+    ledger, a claim of this file, or the claim a fact in the ledger came from (of several such facts, the one in force:
+    a chapter taken back and accepted again leaves the abandoned ones in the ledger)."""
     known, renamed, came_from = {f["id"] for f in facts}, {f["from_claim"]: f["id"] for f in added}, {}
     for fact in facts:
         if fact.get("from_claim"):
-            came_from.setdefault(fact["from_claim"], []).append(fact["id"])
+            came_from.setdefault(fact["from_claim"], []).append(fact)
     lost = []
     for cid, claim, fact in zip(ids, claims, added):
         links = []
         for link in claim.get("depends_on", []):
             origin = came_from.get(link, [])
+            origin = [f["id"] for f in origin if f.get("layer") in fact_guard.BASELINE_LAYERS] or [f["id"] for f in origin]
             target = link if link in known else renamed.get(link) or (origin[0] if len(origin) == 1 else None)
             if target is None:
-                lost.append({"claim": cid, "id": link})
+                lost.append({"claim": cid, "id": link, **({"facts": origin} if origin else {})})
             links.append(target)
         if links:
             fact["depends_on"] = links
     if lost:
-        raise Refused("unknown_links", "depends_on 里写的这几个编号，账本里和这份主张里都没有（或者对得上不止一条），以后查牵连时会"
-                      "漏掉；改成账本里那条事实的 id，或者这份主张里的 id", links=lost)
+        raise Refused("unknown_links", "depends_on 里写的这几个编号，账本里和这份主张里都没有（或者对得上不止一条，列在 facts 里），"
+                      "以后查牵连时会漏掉；改成账本里那条事实的 id，或者这份主张里的 id", links=lost)
 
 
 def _covered_answers(ledger, chapter, added):
-    """The answers of the author, not in the text yet, that the card will no longer list once this chapter is written
-    back: the chapter gives the same attribute another value (what it shows may well be meant to mislead)."""
+    """The answers of the author that the card will no longer list once this chapter is written back, because the
+    chapter gives the same attribute another value. What it shows may be meant to mislead or be a real change, which
+    nothing here can tell; text_had_it says whether the accepted text had the author's value before."""
     known = _baseline(ledger, before=chapter + 1)  # with what the author has decided for this chapter itself
     told, out = _told(known), []
     for (entity, attribute), answer in _latest(known).items():
         mine = [f for f in added if (f["entity"], f["attribute"]) == (entity, attribute)]
         if mine and answer["layer"] == "author_confirmed" and not fact_guard.is_knowledge(attribute) and \
-                not _in_text(answer, told) and not any(fact_guard.same(f["value"], answer["value"]) for f in mine):
+                not any(fact_guard.same(f["value"], answer["value"]) for f in mine):
             out.append({"fact": answer["id"], "author_said": answer["value"], "text_says": mine[-1]["value"],
-                        "claim": mine[-1]["from_claim"]})
+                        "claim": mine[-1]["from_claim"], "text_had_it": _in_text(answer, told)})
     return out
 
 
-def _give_back(path, old):
-    """The file just replaced gets the owner and the mode it had before (POSIX)."""
-    said, now = [], path.stat()
-    if (now.st_uid, now.st_gid) != (old.st_uid, old.st_gid):
-        try:
-            os.chown(path, old.st_uid, old.st_gid)
-        except OSError as exc:
-            said.append("%s 的所有者变成了运行这条命令的用户，没能改回去：%s" % (path.name, exc))
-    os.chmod(path, old.st_mode & 0o777)
-    return said
+def _give_back(path, uid, gid, mode):
+    """The file just written gets this owner, group and mode (POSIX). It is in place by now, so what cannot be done is a
+    warning and no error."""
+    try:
+        failed = _hand_over(path, uid, gid, mode)
+    except OSError as exc:
+        failed = [("所有者和权限", exc)]
+    if not failed:
+        return []
+    return ["%s 已经写好，只是%s没能设好，可能和原来的不一样：%s" % (path.name, "、".join(what for what, _ in failed), failed[0][1])]
 
 
 def _replace(path, payload):
@@ -538,13 +590,13 @@ def _replace(path, payload):
     path = path.resolve()
     old = path.stat() if path.exists() else None
     warnings = list(_plat.atomic_write_bytes(path, payload) or [])
-    if os.name == "posix":
-        if old is not None:
-            return warnings + _give_back(path, old)
-        mask = os.umask(0)
-        os.umask(mask)
-        os.chmod(path, 0o666 & ~mask)
-    return warnings
+    if os.name != "posix":
+        return warnings
+    if old is not None:
+        return warnings + _give_back(path, old.st_uid, old.st_gid, old.st_mode & 0o777)
+    mask = os.umask(0)
+    os.umask(mask)
+    return warnings + _give_back(path, None, None, 0o666 & ~mask)
 
 
 def _commit(ledger_path, claims_path, chapters_dir, expected_sha, author_said, decided=(), dry_run=False):
@@ -556,7 +608,7 @@ def _commit(ledger_path, claims_path, chapters_dir, expected_sha, author_said, d
     if actual != expected_sha.strip().lower():
         raise Refused("stale_ledger", "事实账在你读过以后变了；重新读（card 或 views 的 ledger_sha256），核对后再提交",
                       expected=expected_sha, actual=actual)
-    if not dry_run and not os.access(ledger_path, os.W_OK):
+    if not dry_run and not (os.access(ledger_path, os.W_OK) and ledger_path.stat().st_mode & 0o222):  # root may do all
         raise Refused("ledger_read_only", "账本文件是只读的，没有写；要写就先去掉只读", ledger=str(ledger_path))
     with _reading(ledger_path):
         raw = raw_json(ledger_path)
@@ -620,14 +672,22 @@ def _commit(ledger_path, claims_path, chapters_dir, expected_sha, author_said, d
     unknown = sorted(set(decided) - set(open_items))
     if unknown:
         raise ValueError("--decided names items this check did not list: " + ", ".join(unknown))
-    for claim in claims["claims"]:
+    ids = fact_guard.claim_ids(claims["claims"])
+    for cid, claim in zip(ids, claims["claims"]):
         links = claim.get("depends_on", [])
         if not isinstance(links, list) or not all(isinstance(link, str) for link in links):
-            raise ValueError("claim %s: depends_on must be a list of fact ids" % claim.get("id"))
+            raise ValueError("claim %s: depends_on must be a list of fact ids" % cid)
     taken = {f.get("id") for f in facts}
-    standing = _latest(_baseline(ledger, before=chapter))
+    # What lasts when a claim is written: the state the earlier chapters end on, what the author has decided for this
+    # chapter, and what the claims before it in this chapter have begun.
+    lasting = {key: [fact] for key, fact in _latest(_baseline(ledger, before=chapter)).items() if fact.get("persist")}
+    for fact in _baseline(ledger, before=chapter + 1):
+        if fact["chapter"] == chapter and fact.get("persist"):
+            lasting.setdefault((fact["entity"], fact["attribute"]), []).append(fact)
+    story_time = claims.get("story_time")
+    if story_time is None and its_own:
+        story_time = (entry or {}).get("story_time")
     ended, added, ignored, repeated = [], [], [], []
-    ids = fact_guard.claim_ids(claims["claims"])
     for cid, claim in zip(ids, claims["claims"]):
         lines = _lines_of(text, claim["quote"])
         source = "%s 第%s行：%s" % (relative, "、".join(map(str, lines)) or "?", _one_line(claim["quote"])[:24])
@@ -638,21 +698,23 @@ def _commit(ledger_path, claims_path, chapters_dir, expected_sha, author_said, d
         fact = {"id": _fact_id(cid, chapter, taken), "entity": claim["entity"], "attribute": claim["attribute"]}
         fact.update({k: claim[k] for k in COPIED_CLAIM_FIELDS if k in claim})
         fact.update({"chapter": chapter, "layer": "accepted", "source": source, "from_claim": cid})
-        if fact.get("time") is None and claims.get("story_time") is not None and \
-                fact_guard.is_knowledge(fact["attribute"]) and isinstance(fact.get("note", ""), str):
-            fact["note"] = "%s；%s" % (fact["note"], CHAPTER_TIME) if fact.get("note") else CHAPTER_TIME
-        prior = standing.get((fact["entity"], fact["attribute"]))
-        if prior and prior.get("persist") and "persist" not in fact:
-            if fact_guard.same(prior["value"], fact["value"]):
+        if fact.get("time") is None and story_time is not None and fact_guard.is_knowledge(fact["attribute"]) and \
+                (fact.get("note") is None or isinstance(fact["note"], str)):
+            fact["note"] = _with_chapter_time(fact.get("note"))
+        before_it = lasting.setdefault((fact["entity"], fact["attribute"]), [])
+        if before_it and "persist" not in fact:
+            if any(fact_guard.same(prior["value"], fact["value"]) for prior in before_it):
                 fact["persist"] = True
             elif not fact_guard.is_knowledge(fact["attribute"]):  # persist on knowledge stays in force once written
-                ended.append({"fact": prior["id"], "was": prior["value"], "now": fact["value"], "claim": cid})
+                ended.append({"fact": before_it[-1]["id"], "was": before_it[-1]["value"], "now": fact["value"], "claim": cid})
+        if fact.get("persist"):
+            before_it.append(fact)
         added.append(fact)
     _resolve_links(claims["claims"], ids, added, facts)
     new_entry = dict(entry or {})
     new_entry.update({"status": "accepted", "file": relative, "sha256": digest, "accepted_by_author": author_said.strip()})
-    if claims.get("story_time") is not None:
-        new_entry["story_time"] = claims["story_time"]
+    if story_time is not None:
+        new_entry["story_time"] = story_time
     elif not its_own:
         new_entry.pop("story_time", None)
     warnings = ["这份正文已经登记为第 %s 章（同一个文件名，或者内容一模一样）；第 %d 章的章号没写错，就不用管" % (key, chapter)
@@ -703,6 +765,7 @@ def views(ledger):
     latest = _in_force(facts)
     entities, told = ledger["entities"], _told(facts)
     rows_of = {key: _own_rows(latest, ledger["chapters"], told, key) for key in entities}
+    names = collections.Counter(entity["name"] for entity in entities.values())
     state, threads, knowledge = [], [], []
     for key, entity in entities.items():
         rows = rows_of[key]
@@ -718,14 +781,14 @@ def views(ledger):
             state.append({"entity": key, "name": entity["name"], "kind": entity.get("kind"), "state": own})
         for row in rows:
             if row["attribute"].startswith(fact_guard.KNOWN):
-                knowledge.append(dict(row, entity=key, name=entity["name"],
+                knowledge.append(dict(row, entity=key, name=entity["name"], name_shared=names[entity["name"]] > 1,
                                       person=row["attribute"][len(fact_guard.KNOWN):]))
     timeline = []
     for number, info in sorted(ledger["chapters"].items(), key=lambda kv: int(kv[0])):
         timeline.append({"chapter": int(number), "status": info["status"], "file": info.get("file"),
                          "story_time": info.get("story_time"), "note": info.get("note")})
     dated = any((fact_guard.fact_span(ledger, f) or {}).get("day") for f in facts if f.get("change") or f.get("time"))
-    timed = [dict(_row(f, told=told), entity=f["entity"], name=entities[f["entity"]]["name"],
+    timed = [dict(_row(f, told=told, event=True), entity=f["entity"], name=entities[f["entity"]]["name"],
                   time=f.get("time") or ledger["chapters"].get(str(f["chapter"]), {}).get("story_time"))
              for f in sorted(facts, key=lambda f: _span_key(ledger, f, dated)) if f.get("change") or f.get("time")]
     secrets = _secrets(entities, rows_of)
@@ -748,8 +811,9 @@ def views_text(report):
     if not report["knowledge"]:
         out.append("- 账上没有知情记录")
     for row in report["knowledge"]:
-        out.append("- %s%s 对“%s”：%s（第 %d 章%s）" % (_marks(row), row["person"], row["name"],
-                                                  _text_value(row["value"]), row["chapter"], _when(row)))
+        out.append("- %s%s 对“%s”%s：%s（第 %d 章%s）" % (
+            _marks(row), row["person"], row["name"], "（%s）" % row["entity"] if row["name_shared"] else "",
+            _text_value(row["value"]), row["chapter"], _when(row)))
     out += [""] + _secrets_text(report["secrets"])
     out += ["", "## 伏笔"]
     if not report["threads"]:

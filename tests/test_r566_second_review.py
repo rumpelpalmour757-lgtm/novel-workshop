@@ -5,8 +5,7 @@ every line that prints it; a value the text has since replaced is not "in the te
 author has closed is said, a thread no accepted chapter has planted stands apart.
 Write-back (chapter_state.py commit): a claim that says something else than the ledger is not "unchanged"; the story
 time of an earlier draft is not dropped without a word; note and links of a claim arrive, fields nobody reads are
-named; a quote that stands twice gives both lines; the owner of the ledger stays the owner; every reading error names
-its file.
+named; a quote that stands twice gives both lines; every reading error names its file.
 Checks: a word the book itself counts does not judge under --strict either, a scan step that died is no pass, a rule
 the author switched off is not counted; the text report prints what "ignore" has to repeat; a passage is skipped only
 where a repeated sentence stands.
@@ -19,7 +18,6 @@ import os
 from pathlib import Path
 import sys
 import tempfile
-import types
 import unittest
 from unittest import mock
 
@@ -198,19 +196,18 @@ class WhatCommitDoesWithClaims(first.BookCase):
                               "basis": "witnessed_action", "quote": "周远把铜匣锁进柜子"}, HAND)
                 code, report = self.commit_all("--dry-run")
                 self.assertEqual((code, report["author_answers_covered"]),
-                                 (0, [{"fact": "A-01", "author_said": "林岚", "text_says": "周远", "claim": "C-02-08"}]))
+                                 (0, [{"fact": "A-01", "author_said": "林岚", "text_says": "周远", "claim": "C-02-08",
+                                       "text_had_it": False}]))
         self.assertEqual(self.commit_all()[1]["status"], "saved")
         text = self.card(3, "--format", "text")
         self.assertIn("- holder：周远（第 2 章", text)
         self.assertIn("- 作者真相 真相.holder：林岚（正文还没揭示", text)
         self.assertNotIn("作者真相 holder", text)
 
-    def test_an_answer_the_text_already_has_is_not_covered(self):
-        self.add(truth("A-01", "item:铜匣", "holder", "周远"), truth("A-02", "person:周远", "location", "柜子边"))
-        report = self.saved({"id": "C-02-08", "entity": "item:铜匣", "attribute": "holder", "value": "柜子", "change": True,
-                             "basis": "witnessed_action", "quote": "周远把铜匣锁进柜子"},  # the text had said 周远
-                            {"id": "C-02-09", "entity": "person:周远", "attribute": "location", "value": "柜子边",
-                             "basis": "text_statement", "quote": "周远把铜匣锁进柜子"})  # the text now says it too
+    def test_an_answer_the_text_now_gives_is_not_covered(self):
+        self.add(truth("A-02", "person:周远", "location", "柜子边"))
+        report = self.saved({"id": "C-02-09", "entity": "person:周远", "attribute": "location", "value": "柜子边",
+                             "basis": "text_statement", "quote": "周远把铜匣锁进柜子"})
         self.assertEqual(report["author_answers_covered"], [])
 
     def test_a_chapter_that_shows_another_value_first_and_then_the_answer_covers_nothing(self):
@@ -284,20 +281,6 @@ class WhatCommitLeavesOfTheFile(first.BookCase):
         for number in ("9.90", "1e3", "0.1", "123456789012345678901234567890", "-0.0"):
             self.assertEqual(with_value(number)[0], 0, number)
             self.book.ledger.write_bytes(original)
-
-    @unittest.skipUnless(os.name == "posix", "file owners")
-    def test_the_owner_is_put_back_or_said(self):
-        state, ledger = _here.load(STATE), self.book.ledger
-        now = ledger.stat()
-        old = types.SimpleNamespace(st_uid=now.st_uid + 1, st_gid=now.st_gid, st_mode=0o100640)
-        for error, said in ((None, 0), (PermissionError("not allowed"), 1)):
-            with mock.patch.object(state.os, "chown", side_effect=error) as chown:
-                self.assertEqual(len(state._give_back(ledger, old)), said, error)
-            chown.assert_called_once_with(ledger, now.st_uid + 1, now.st_gid)
-            self.assertEqual(ledger.stat().st_mode & 0o777, 0o640)
-        with mock.patch.object(state, "_give_back", return_value=["said"]) as back:
-            self.assertEqual(self.commit(*DECIDED)[1]["warnings"], ["said"])
-        self.assertEqual(back.call_args.args[1].st_uid, now.st_uid)
 
     def test_a_ledger_the_system_calls_read_only_is_left_alone(self):
         state = _here.load(STATE)

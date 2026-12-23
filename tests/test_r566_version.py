@@ -105,7 +105,7 @@ class VersionStrings(unittest.TestCase):
         self.assertLess(text.index("### r5.66 改了什么"), text.index("### r5.65 改了什么"))
         changed = text[text.index("### r5.66 改了什么"):text.index("### r5.65 改了什么")]
         for phrase in ("上锁的文件一个没有改", CHAPTER_GATE_SHA256, "tests/test_r566_locks.py", "releases/r5.66.md#新旧脚本混用",
-                       "还没有在 CI 上跑过，Windows、macOS 两支都未验证", "先把这一栏删掉（先另存一份）", "`chapter_state.py card`",
+                       "最后修的几处还没有在 CI 上跑过，Windows、macOS 两支都未验证", "先把这一栏删掉（先另存一份）", "`chapter_state.py card`",
                        "`chapter_state.py commit`", "`chapter_state.py views`", "`chapter_stats.py`", "`dialogue_lines.py`"):
             self.assertIn(phrase, changed)
         # The r5.65 sentences that said "not run yet" stay, each with a dated line after it.
@@ -143,7 +143,8 @@ class ReleaseNotes(unittest.TestCase):
                         "### 预期 CI 跳过多少（写这份说明时未验证）"):
             self.assertIn("\n" + heading + "\n", self.notes)
         for phrase in ("没有做 A/B 盲评", "测试通过不说明工坊写得更好", "不是独立评审",
-                       "写这份说明时（2026-12-23）这一版的改动还没有在 CI 上跑过，Windows、macOS 两支都未验证"):
+                       "写这份说明时（2026-12-23），最后修的几处还没有在 CI 上跑过，Windows、macOS 两支都未验证",
+                       "发布工作流只发布 `main` 上 CI 三支都通过的提交"):
             self.assertIn(phrase, self.notes)
 
     def test_nothing_is_said_to_be_the_authors_that_the_author_did_not_say(self):
@@ -237,8 +238,8 @@ class WhatTheCIIsExpectedToSkip(unittest.TestCase):
         self.assertEqual(rows[0], rows[1])
         local, ubuntu, windows, macos = rows[0]
         self.assertEqual(ubuntu, local)
-        # r5.65 on the runners: Windows 17 more than Linux, macOS 28 more; r5.66 adds three that need POSIX modes or owners.
-        self.assertEqual(windows, (local[0] + 20, local[1] + 20))
+        # r5.65 on the runners: Windows 17 more than Linux, macOS 28 more; r5.66 adds five that need POSIX modes or owners.
+        self.assertEqual(windows, (local[0] + 22, local[1] + 22))
         self.assertEqual(macos, (local[0] + 28, local[1] + 28))
         self.assertEqual(local[0] - local[1], 5)  # six run only against a package, one only on the repository
 
