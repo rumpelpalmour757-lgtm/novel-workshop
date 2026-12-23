@@ -880,7 +880,7 @@
       handoffCmd:
         "# 单章 V3 交 V4 审校前的本地只读检查\n" +
         "python tools/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
-        "# 校验 r5.66 完整包 SHA-256\n" +
+        "# 校验完整包 SHA-256（文件名改成你下载的那一份）\n" +
         "certutil -hashfile novel-workshop-commercial-r5.66.zip SHA256",
       notes:
         "Windows 提示：r5.61 起 project_state.py、learning_loop.py 通过 _platform_io.py、workflow_guard.py 自带 msvcrt 分支，写了原生 Windows 的加锁；CI 在 GitHub 托管的 windows-latest 运行器上跑测试，Windows 桌面真机未验证。工作台与 install.py 在 Windows 上的实机边界见下方限制表。"
@@ -907,7 +907,7 @@
       handoffCmd:
         "# 单章 V3 交 V4 审校前的本地只读检查\n" +
         "python3 tools/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
-        "# 校验 r5.66 完整包 SHA-256\n" +
+        "# 校验完整包 SHA-256（文件名改成你下载的那一份）\n" +
         "shasum -a 256 novel-workshop-commercial-r5.66.zip",
       notes:
         "macOS 提示：可改稿模式下按 ⌘S 保存，未保存修改会先存浏览器本地草稿，每次保存前会在作品根目录自动做备份。注意：r5.65 起 CI 配了 GitHub 托管的 macos-latest 运行器，写这一句时（2026-12-06）它还没有跑过，未验证；托管运行器不是 macOS 实机，脚本、工作台与 install.py 都没有在 macOS 实机与不分大小写文件系统上跑过，未验证。install.py 不装进路径上带链接的目录，macOS 的 /tmp、/var 是链接，装到那里会被拒绝（照代码读的，未验证）。（r5.66 补，2026-12-23：r5.65 的提交 2026-12-06 在 GitHub 托管的 Linux、Windows、macOS 三种运行器上都跑完了，结果通过；macOS 实机照旧未验证。）"
@@ -932,7 +932,7 @@
       handoffCmd:
         "# 单章 V3 交 V4 审校前的本地只读检查\n" +
         "python3 tools/check_chapter_handoff.py 第001章_V3范本.md\n\n" +
-        "# 校验 r5.66 完整包 SHA-256\n" +
+        "# 校验完整包 SHA-256（文件名改成你下载的那一份）\n" +
         "sha256sum novel-workshop-commercial-r5.66.zip",
       notes:
         "Linux 提示：整套回归测试（r5.62 起放回仓库 tests/）在 Linux 上跑过；CI 在 GitHub 托管的 ubuntu-latest 运行器上跑。POSIX 文件锁脚本（project_state.py、learning_loop.py、chapter_gate.py status）在 Linux 上可正常运行。"

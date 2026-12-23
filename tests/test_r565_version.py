@@ -1,6 +1,6 @@
 """r5.65: the pages say what was and was not run.
 
-The checks of the places that name the current version (README badge and links, the showcase page, the version badge,
+The checks of the places that name the current version (README badge, the showcase page, the version badge,
 the "适用版本" lines, docs/versions.md, the package README, the demo page) moved to tests/test_r566_version.py with
 the version. The r5.65 notes the release workflow publishes exist, are not a draft, carry no unfilled number, and say what the version did not fix
 and did not verify, what happens when r5.64 scripts are run on r5.65 records, and which published r5.64 test cases

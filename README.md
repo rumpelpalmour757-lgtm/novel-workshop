@@ -25,9 +25,13 @@
 
 <p align="center">
   <a href="https://rumpelpalmour757-lgtm.github.io/novel-workshop/"><img src="docs/images/home/cta-showcase.svg" width="151" height="38" alt="打开交互展示台（GitHub Pages）"></a>
-  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.66/portable-novel-workshop.md"><img src="docs/images/home/portable.svg" width="148" height="38" alt="下载便携版 Markdown"></a>
-  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/download/r5.66/novel-workshop-commercial-r5.66.zip"><img src="docs/images/home/package.svg" width="150" height="38" alt="下载完整包 ZIP"></a>
+  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/latest/download/portable-novel-workshop.md"><img src="docs/images/home/portable.svg" width="148" height="38" alt="下载便携版 Markdown"></a>
+  <a href="https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases/latest"><img src="docs/images/home/package.svg" width="150" height="38" alt="下载完整包 ZIP（打开最新发布页）"></a>
   <a href="demo/README.md"><img src="docs/images/home/examples.svg" width="138" height="38" alt="查看写作样例"></a>
+</p>
+
+<p align="center">
+  <sub>两个下载按钮给的是最新已发布的版本。完整包 ZIP 在打开的发布页最下面的 Assets（附件）里，文件名以 novel-workshop-commercial- 开头。仓库里的说明和文件可能比已发布的版本新，各版区别见<a href="docs/versions.md">版本记录</a>。</sub>
 </p>
 
 ![从开书到完本的循环图：开书三步定方向，单章五步完成 V1 初稿、V2 补现场、V3 磨对白、V4 只读审校与作者定稿入账，卷末核实与全书交付](docs/images/longform-team-workflow.svg)
