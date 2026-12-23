@@ -1,14 +1,15 @@
 """Seeded property checks for the regression suite. Standard library only (no Hypothesis), like the rest of tests/.
 
 A property is checked on many generated inputs. Each input comes from its own random.Random(seed); the seeds of a
-test are fixed (derived from the test's id), so every run on every machine checks the same inputs and a failure is
-reproducible. When a check fails, the message names the seed and the input; to re-run only that input:
+test are fixed (derived from the names of its class and method), so every run on every machine checks the same inputs,
+the file run alone as well as the whole suite, and a failure is reproducible. When a check fails, the message names the
+seed and the input; to re-run only that input:
 
     NW_PROP_SEED=<seed> NW_PROP_CASES=1 python -I -B tests/run_tests.py --jobs 1
 
 NW_PROP_CASES raises or lowers how many inputs each property gets (default: the number the test asks for);
-NW_PROP_SEED replaces the first seed, to look at other inputs than the fixed ones. Neither is read under python -I
-(isolated mode ignores the environment), so the suite as CI runs it always checks the fixed inputs.
+NW_PROP_SEED replaces the first seed, to look at other inputs than the fixed ones. Both are read under python -I too
+(isolated mode ignores only the PYTHON* variables), so leave them unset for the fixed inputs; CI sets neither.
 """
 import os
 import random
@@ -21,7 +22,8 @@ _CASES = os.environ.get("NW_PROP_CASES", "").strip()
 def seeds(test, cases):
     """The seeds a test checks: cases of them, fixed for the test, or starting at NW_PROP_SEED."""
     count = int(_CASES) if _CASES else cases
-    first = int(_SEED) if _SEED else zlib.crc32(test.id().encode("utf-8")) * 1000
+    name = "%s.%s" % (type(test).__name__, test.id().rsplit(".", 1)[-1])  # not the module: it is __main__ when run alone
+    first = int(_SEED) if _SEED else zlib.crc32(name.encode("utf-8")) * 1000
     return [first + k for k in range(count)]
 
 
@@ -29,8 +31,9 @@ def check(test, generate, prop, cases=100):
     """Check prop(generate(rng)) for each seed of the test. prop raises AssertionError (or any error) on a
     counterexample; the error is re-raised with the seed and the generated input, so it can be reproduced."""
     for seed in seeds(test, cases):
-        value = generate(random.Random(seed))
+        value = "(the input could not be generated)"
         try:
+            value = generate(random.Random(seed))
             prop(value)
         except Exception as exc:  # noqa: BLE001 - re-raised with the seed, never swallowed
             shown = repr(value)

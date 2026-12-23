@@ -1382,6 +1382,8 @@ def main():
     ROOT = args.package_root.resolve()
     os.environ["NW_PACKAGE_ROOT"] = str(ROOT)
     if args.worker is not None:
+        for stream in (sys.stdout, sys.stderr):  # the parent reads both pipes as UTF-8 whatever the system's code page
+            stream.reconfigure(encoding="utf-8", errors="replace")
         index, _, name = args.worker.partition(":")
         result = unittest.TextTestRunner(verbosity=2 if args.verbose else 1).run(build_suite((int(index), name)))
         args.worker_result.write_bytes(json.dumps({

@@ -1,9 +1,8 @@
-"""r5.65: the version strings agree, and the pages say what was and was not run.
+"""r5.65: the pages say what was and was not run.
 
-The places r5.64 changed for its version (README badge and links, the showcase page docs/index.html and docs/app.js,
-the version badge, the "适用版本" line of docs/tools.md and docs/usage.md, docs/versions.md, the package README, the
-demo page) now say r5.65; the checks of those places moved here from tests/test_r564_version.py. The r5.65 notes the
-release workflow publishes exist, are not a draft, carry no unfilled number, and say what the version did not fix
+The checks of the places that name the current version (README badge and links, the showcase page, the version badge,
+the "适用版本" lines, docs/versions.md, the package README, the demo page) moved to tests/test_r566_version.py with
+the version. The r5.65 notes the release workflow publishes exist, are not a draft, carry no unfilled number, and say what the version did not fix
 and did not verify, what happens when r5.64 scripts are run on r5.65 records, and which published r5.64 test cases
 were changed. The published r5.64 notes keep every byte they were published with; what was learned afterwards (the
 release itself, read from the release page on 2026-12-06) is in a dated addition below them. The r5.63 notes, with
@@ -31,9 +30,6 @@ R564_NOTES_SHA256 = "0879e176e0fa663f88cff14f56c6d6bb5ab0e3e60480bd3254c3bb71dc5
 # docs/releases/r5.63.md as it stood when r5.64 was published: the r5.63 text and the addition r5.64 made, whole.
 R563_NOTES_BYTES = 44088
 R563_NOTES_SHA256 = "af8c078e91e60ac3a9f1abfe2e71263cb940e76940081cb813eae600cbe27b4b"
-# What the release workflow published for r5.64 on 2026-12-06 (read from the release page that day).
-R564_ROW = ("| **r5.64** | ZIP，2,232,033 字节，388 个条目；聊天核心版单文件 409,041 字节，完整版单文件 1,394,442 字节"
-            "（2026-12-06 由发布工作流发布） |")
 CHAPTER_GATE_SHA256 = "f4f0cf51d2d48af3f2ca704f7d0f9d3565f24c5d7953c40dca246c753949b0dd"
 
 
@@ -45,82 +41,6 @@ def section(text, heading):
     start = text.index(heading)
     end = text.find("\n## ", start + 1)
     return text[start:] if end < 0 else text[start:end]
-
-
-class VersionStrings(unittest.TestCase):
-    def test_readme_badge_and_downloads(self):
-        text = read(ROOT / "README.md")
-        self.assertIn(f'alt="版本 {VERSION}"', text)
-        self.assertIn(f"releases/download/{VERSION}/novel-workshop-commercial-{VERSION}.zip", text)
-        self.assertIn(f"releases/download/{VERSION}/portable-novel-workshop.md", text)
-        self.assertNotIn(f"releases/download/{PREVIOUS}/", text)
-
-    def test_badge_svg(self):
-        text = read(ROOT / "docs" / "images" / "home" / "badge-version.svg")
-        self.assertIn(f">{VERSION}<", text)
-        self.assertIn(f"版本 {VERSION}", text)
-        self.assertNotIn(PREVIOUS, text)
-
-    def test_showcase_page(self):
-        html = read(ROOT / "docs" / "index.html")
-        app = read(ROOT / "docs" / "app.js")
-        self.assertIn(f'RELEASE_VERSION = "{VERSION}"', app)
-        self.assertIn(f"novel-workshop-commercial-{VERSION}.zip", app)
-        self.assertNotRegex(app, r"novel-workshop-commercial-r5\.6[01234]\.zip")
-        self.assertIn(f"<title>小说写作工坊 {VERSION}", html)
-        self.assertIn(f"releases/download/{VERSION}/portable-novel-workshop-full.md", html)
-        self.assertNotIn(f"releases/download/{PREVIOUS}/", html)
-        self.assertNotIn(f"releases/tag/{PREVIOUS}", html)
-        self.assertIn(f'<div class="stat-val">{VERSION}</div>', html)
-        # the date beside the version in the first stat box is the one in the version id
-        self.assertEqual(re.findall(r"当前公开版（([0-9-]+)）", html), [VERSION_ID[:10]])
-
-    def test_the_showcase_page_no_longer_says_the_ci_leaves_macos_out(self):
-        # True up to r5.64. From r5.65 the CI has a macOS runner; what stays unverified is said with its date.
-        app = read(ROOT / "docs" / "app.js")
-        self.assertNotIn("CI 不跑 macOS", app)
-        self.assertIn("macos-latest 运行器，写这一句时（2026-12-06）它还没有跑过，未验证", app)
-        self.assertIn("托管运行器不是 macOS 实机", app)
-        html = read(ROOT / "docs" / "index.html")
-        self.assertIn("macOS 未验证（r5.65 配了 macOS 运行器，2026-12-06 还没跑过）", html)
-
-    def test_applicable_version_lines(self):
-        for rel in ("docs/tools.md", "docs/usage.md"):
-            with self.subTest(page=rel):
-                self.assertIn(f"适用版本 `{VERSION_ID}`", read(ROOT / rel))
-
-    def test_versions_page(self):
-        text = read(ROOT / "docs" / "versions.md")
-        self.assertIn(f"版本号：`{VERSION_ID}`", text)
-        self.assertIn(f"| **{VERSION}**（当前版） |", text)
-        self.assertEqual(text.count("（当前版）"), 1)
-        self.assertIn(f"新来的直接用 {VERSION}，想用 r5.64 或更早的", text)  # third review round: it still said r5.64
-        # r5.64 moved down to a history row and has the figures of what was published
-        self.assertIn(R564_ROW, text)
-        self.assertIn("| **r5.63** | ZIP，2,227,889 字节", text)
-        self.assertIn("| **r5.62** | ZIP，2,223,888 字节", text)
-        self.assertIn("| **r5.61** | ZIP，2,168,413 字节", text)
-        self.assertLess(text.index(f"| **{VERSION}**（当前版） |"), text.index(R564_ROW))
-        self.assertIn("### r5.65 改了什么", text)
-        self.assertLess(text.index("### r5.65 改了什么"), text.index("### r5.64 改了什么"))
-        changed = text[text.index("### r5.65 改了什么"):text.index("### r5.64 改了什么")]
-        self.assertIn("上锁的文件一个没有改", changed)
-        self.assertIn(CHAPTER_GATE_SHA256, changed)
-        self.assertIn("tests/test_r565_locks.py", changed)
-        self.assertIn("作者 2026-12-06 定了这一版做下面前五件事", changed)
-        self.assertIn("还没有在 CI 上跑过，Windows、macOS 两支都未验证", changed)
-        self.assertIn("只是 GitHub 托管的运行器；macOS 真机、Windows 真机未验证", changed)
-        self.assertIn("releases/r5.65.md#新旧脚本混用", changed)
-
-    def test_the_package_readme(self):
-        text = read(ROOT / "tools" / "package" / "README.md")
-        self.assertIn(f"`{VERSION}`", text)
-        self.assertIn(f"`{VERSION_ID}`", text)
-
-    def test_the_demo_page_says_it_was_not_rerun(self):
-        text = read(ROOT / "demo" / "README.md")
-        self.assertIn("r5.61、r5.62、r5.63、r5.64、r5.65 没有拿新版重跑这些演示", text)
-        self.assertIn("在 r5.65 下是否照样成立未验证", text)
 
 
 class ReleaseNotes(unittest.TestCase):

@@ -165,7 +165,18 @@ LAYERS = ("accepted", "author_confirmed", "candidate", "abandoned", "summary", "
 
 class SecretsFollowTheLedger(unittest.TestCase):
     """For any ledger of these attributes and layers, every row of the secrets is the latest baseline fact of its
-    attribute, in the layer it says, and in_text is true exactly when an accepted fact has the same value."""
+    attribute, in the layer it says, and in_text says whether the accepted text has the value (text_has)."""
+
+    def text_has(self, base, fact):
+        """The rule of the page: the accepted text stood at the value when the author said it, or has come to it since;
+        what a person knows goes by story time, so there any accepted fact counts."""
+        def order(g):
+            return g["chapter"], g["_order"]
+        written = [g for g in base if g["layer"] == "accepted" and (g["entity"], g["attribute"]) == (fact["entity"], fact["attribute"])]
+        if not fact["attribute"].startswith("known_by.") or fact["attribute"] in ("known_by.读者", "known_by.reader"):
+            stood = max(map(order, (g for g in written if order(g) < order(fact))), default=(0, 0))
+            written = [g for g in written if order(g) >= stood]
+        return any(g["value"] == fact["value"] and type(g["value"]) is type(fact["value"]) for g in written)
 
     def test_every_row_stands_on_the_ledger(self):
         state = _here.load(STATE)
@@ -209,10 +220,10 @@ class SecretsFollowTheLedger(unittest.TestCase):
                     f = by_id[row["fact"]]
                     self.assertEqual(f["layer"], "author_confirmed")
                     self.assertFalse(f["attribute"].startswith(("known_by.", "record.", "belief.", "claim.")))
-                    given = any(g["layer"] == "accepted" and g["entity"] == f["entity"] and g["attribute"] == f["attribute"]
-                                and g["value"] == f["value"] and type(g["value"]) is type(f["value"]) for g in base)
-                    self.assertEqual(row["in_text"], given)
-                    self.seen[given] += 1
+                    self.seen[row["in_text"]] += 1
+                for row in rows:
+                    f = by_id[row["fact"]]
+                    self.assertEqual(row.get("in_text"), self.text_has(base, f) if f["layer"] == "author_confirmed" else None)
                 self.assertTrue(all(r["attribute"] in ("known_by.读者", "known_by.reader") for r in item["reader_knows"]))
                 self.assertTrue(all(r["person"] not in ("读者", "reader") for r in item["characters_know"]))
             # and nothing is missed: every latest baseline fact of these kinds is somewhere in the secrets
