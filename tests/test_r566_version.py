@@ -24,7 +24,7 @@ VERSION = "r5.66"
 VERSION_ID = "2026-12-23-r5.66"
 PREVIOUS = "r5.65"
 RELEASES = "https://github.com/rumpelpalmour757-lgtm/novel-workshop/releases"
-# Files the last release (r5.65) has under a name without a version, read from its page on 2026-12-23. A file that only
+# Files the last release (r5.66) has under a name without a version, read from its page on 2026-12-23. A file that only
 # the next release will have is a 404 behind a button until then, so its name is added here after that release.
 IN_THE_LAST_RELEASE = {"portable-novel-workshop.md", "portable-novel-workshop-full.md",
                        "portable-style-cards-directions.md"}
@@ -35,7 +35,9 @@ R565_NOTES_SHA256 = "52368d444a4c11ef62665287b83f6f3be0949935f39ae92f40099b6411e
 # The two older notes as they stood when r5.65 was published, each with the addition the next version made.
 OLDER_NOTES = {"r5.64": (51041, "80f9d738cb562deb2bff315da77aaf8a25a02b019d3e838a215950758b06309c"),
                "r5.63": (44088, "af8c078e91e60ac3a9f1abfe2e71263cb940e76940081cb813eae600cbe27b4b")}
-# What the release workflow published for r5.65 and r5.64 (read from the release pages).
+# What the release workflow published for r5.66, r5.65 and r5.64 (read from the release pages).
+R566_ROW = ("| **r5.66**（当前版） | ZIP，2,268,683 字节，391 个条目；聊天核心版单文件 409,591 字节，完整版单文件 1,410,886 字节"
+            "（2026-12-23 由发布工作流发布） |")
 R565_ROW = ("| **r5.65** | ZIP，2,234,827 字节，388 个条目；聊天核心版单文件 409,041 字节，完整版单文件 1,394,442 字节"
             "（2026-12-06 由发布工作流发布） |")
 R564_ROW = ("| **r5.64** | ZIP，2,232,033 字节，388 个条目；聊天核心版单文件 409,041 字节，完整版单文件 1,394,442 字节"
@@ -104,6 +106,13 @@ class VersionStrings(unittest.TestCase):
             ("", "查看全部发布版本"),
         ])
         self.assertNotIn("/releases", app)
+        # A command that names a script names one the release package has: tools/ is not in it.
+        for page in (app, read(ROOT / "docs" / "longform-team-workflow.md")):
+            commands = re.findall(r"python3? ([\w./-]+\.py)", page)
+            self.assertIn("skills/novel-workshop/scripts/check_chapter_handoff.py", commands)
+            for script in commands:
+                self.assertRegex(script, r"^(install\.py|skills/.+)$")
+                self.assertTrue((ROOT / script).is_file(), script)
         self.assertIn(f'<div class="stat-val">{VERSION}</div>', html)
         # the date beside the version in the first stat box is the one in the version id
         self.assertEqual(re.findall(r"本页介绍的版本（([0-9-]+)）", html), [VERSION_ID[:10]])
@@ -130,11 +139,11 @@ class VersionStrings(unittest.TestCase):
     def test_versions_page(self):
         text = read(ROOT / "docs" / "versions.md")
         self.assertIn(f"版本号：`{VERSION_ID}`", text)
-        self.assertIn(f"| **{VERSION}**（当前版） |", text)
+        self.assertIn(R566_ROW, text)
         self.assertEqual(text.count("（当前版）"), 1)
         self.assertIn(f"新来的直接用 {VERSION}，想用 r5.65 或更早的", text)
         # r5.65 moved down to a history row and has the figures of what was published
-        self.assertLess(text.index(f"| **{VERSION}**（当前版） |"), text.index(R565_ROW))
+        self.assertLess(text.index(R566_ROW), text.index(R565_ROW))
         self.assertLess(text.index(R565_ROW), text.index(R564_ROW))
         for older in ("| **r5.63** | ZIP，2,227,889 字节", "| **r5.62** | ZIP，2,223,888 字节", "| **r5.61** | ZIP，2,168,413 字节"):
             self.assertIn(older, text)
