@@ -170,7 +170,7 @@ class WholeBook(Harness):
             self.assertGreater(len(method), 150, step)
             reads = re.search(r"读这些材料.*?：\n((?:  .+\n)+)", card).group(1)
             for line in map(str.strip, reads.splitlines()):
-                self.assertTrue(Path(line).exists(), "%s %s: %s" % (step, at, line))
+                self.assertTrue(Path(line.split("　（")[0]).exists(), "%s %s: %s" % (step, at, line))
             self.assertIn("done", card)
             self.run_loop("done", self.root, *self.answer(step, at))
         else:

@@ -664,9 +664,10 @@ def print_card(book):
     print(goal)
     print("\n—— 方法 ——\n%s\n—— 方法完 ——\n" % method(step))
     print("读这些材料（现在重新读，不凭印象）：")
+    printed = shown(book, step, at)
     for path in reads:
-        print("  %s" % path)
-    for path in shown(book, step, at):
+        print("  %s%s" % (path, "　（全文印在下面，不用再打开）" if path in printed else ""))
+    for path in printed:
         print("\n—— 材料：%s ——\n%s" % (path.name, read_text(path).strip()))
     if step in CEIL:
         print("\n字数：%d 到 %d 字（不算空白）。" % (round(state["words"] * FLOOR), round(state["words"] * CEIL[step])))
@@ -930,7 +931,9 @@ def cmd_done(args):
     book = Book(args.book)
     step, at = where(book)
     submit(book, (args.note or "").strip(), args.use)
-    print("✓ 收下：%s%s\n" % ("第 %d %s " % (at, "卷" if step in ("卷纲", "卷末") else "章") if at else "", step))
+    kept = {"V1": "V1", "V2": "V2", "V3": "V3"}.get(step)
+    size = "，%d 字，目标 %d 字" % (length(read_text(book.part(at, kept))), book.state["words"]) if kept else ""
+    print("✓ 收下：%s%s%s\n" % ("第 %d %s " % (at, "卷" if step in ("卷纲", "卷末") else "章") if at else "", step, size))
     return print_card(book)
 
 
