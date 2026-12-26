@@ -56,8 +56,9 @@ REFS = {"方向": "1-kaishu.md", "大纲": "1-kaishu.md", "卷纲": "1-kaishu.md
         "卷末": "8-juanmo.md", "完本": "8-juanmo.md"}
 LAZY = re.compile(r"^[\s（(\[【*…]*(?:此处|这里|以下|中间|其余|后文|后面|前文|前面|余下)[^。！？“”]{0,12}"
                   r"(?:省略|从略|略去|不变|不再重复|同上|同前|同\s*V\d)[^。！？“”]{0,12}[\s）)\]】*。…]*$")
-META = re.compile(r"^\s*(?:```|好的[，,。！!].{0,12}(?:以下|下面|这是)|(?:以下|下面)是.{0,16}(?:正文|初稿|稿|版本|修改|章)"
-                  r"|(?:本章|全章)?(?:字数|修改说明|改动说明|说明)[：:]|作为(?:一个|一名)?\s*AI|希望.{0,10}(?:满意|喜欢))")
+BRACKETED = re.compile(r"^\s*(?:[（(\[【*]|…)|…\s*$")
+META = re.compile(r"^\s*(?:```|好的[，,。！!].{0,12}(?:以下|下面|这是)|(?:以下|下面)是.{0,16}(?:正文|初稿|修改稿|修改版|定稿|第.{1,4}章)"
+                  r"|(?:本章|全章)?(?:字数|修改说明|改动说明)[：:]|作为(?:一个|一名)?\s*AI)")
 
 
 START = """# 先读我
@@ -65,7 +66,7 @@ START = """# 先读我
 用户说接着写，就照下面做，中间不要停下来问。
 
 1. 读 `{skill}/SKILL.md`。
-2. 运行 `python3 {skill}/scripts/loop.py next {book}`，照任务卡往下做。
+2. 运行 `python3 {skill}/scripts/loop.py next "{book}"`（Windows 上是 `python`），照任务卡往下做。
 {note}
 跑不了 Python 的：照 `{skill}/references/no-python.md` 手工接着写。进度在 `{book}/循环状态.json`，成立的事实在 `{book}/事实账.json`，定稿在 `{book}/正文/`。
 """
@@ -226,16 +227,41 @@ def need_list(value, key, name):
 
 
 def fact_files(book, upto=None):
-    yield 0, book.root / "过程" / "初始事实.json"
+    if book.state["finals"] or book.state["step"] in CHAPTER_STEPS:
+        yield 0, book.root / "过程" / "初始事实.json"
     for n in book.done_chapters():
         if upto is None or n <= upto:
             yield n, book.part(n, "事实")
 
 
+def check_shapes(value, name):
+    """一份事实文件的格子对不对；引文另查。"""
+    for index, item in enumerate(need_list(value, "facts", name), 1):
+        at = "%s facts 第 %d 条" % (name, index)
+        for key in ("entity", "attribute", "value"):
+            need_text(item, key, at)
+        known = item.get("known_by", [])
+        if not isinstance(known, list) or any(not isinstance(who, str) for who in known):
+            raise Refuse("%s 的 known_by 要是名字的列表。" % at)
+        if item.get("replaces") is not None and not isinstance(item["replaces"], str):
+            raise Refuse("%s 的 replaces 要写被它换掉的那个旧值。" % at)
+    for index, item in enumerate(need_list(value, "threads", name), 1):
+        at = "%s threads 第 %d 条" % (name, index)
+        need_text(item, "name", at)
+        need_text(item, "what", at)
+        if item.get("action") not in ("开", "推进", "收"):
+            raise Refuse("%s 的 action 只能是：开、推进、收" % at)
+    if value.get("stop") is not None:
+        need_text(value, "stop", name)
+
+
 def ledger(book, upto=None, replace=None):
     """从每章的事实文件重算。replace=(章, 内容) 用来试算还没收下的一份。返回 (现值, 历史, 伏笔, 停点)。"""
-    sources = [(n, read_json(path)) for n, path in fact_files(book, upto)
-               if path.is_file() and not (replace and n == replace[0])]
+    sources = []
+    for n, path in fact_files(book, upto):
+        if not (replace and n == replace[0]):
+            sources.append((n, read_json(path)))
+            check_shapes(sources[-1][1], path.name)
     if replace:
         sources.append(replace)
     current, history, threads, stops = {}, [], {}, {}
@@ -307,24 +333,26 @@ def check_quote(quote, text, where):
         raise Refuse("%s 引的这句在原文里找不到，要逐字照抄：“%s”" % (where, quote[:60]))
 
 
-def check_prose(book, n, path, note, previous=None, ceiling=None):
+def check_prose(book, n, path, note, previous=None, ceiling=None, short_ok=False):
     """正文通用核对。返回要人复看的软提示。"""
     text = read_text(path)
     findings = handoff.check(path)
     hard = [f for f in findings if f["level"] == "hard"]
     if hard:
         raise Refuse("%s 过不了：%s" % (path.name, "；".join(f["message"] for f in hard)))
-    problems = []
+    problems, unsure = [], []
     lines = text.split("\n")
     filled = [number for number, line in enumerate(lines, 1) if line.strip()]
     edges = set(filled[:2] + filled[-3:])        # 开场白和交代只会出现在头尾；中间的“说明：”可能是小说里的文书
     for number, line in enumerate(lines, 1):
-        if LAZY.match(line):
+        if LAZY.match(line) and not BRACKETED.search(line):
+            unsure.append("第 %d 行：是正文，还是省略了一段？%s" % (number, line.strip()[:40]))
+        elif LAZY.match(line):
             problems.append("第 %d 行像是省略了正文：%s。每一版都要交完整的一章。" % (number, line.strip()[:40]))
         elif number in edges and META.match(line):
             problems.append("第 %d 行不是正文：%s。文件里只留小说正文。" % (number, line.strip()[:40]))
     size, target = length(text), book.state["words"]
-    if size < target * FLOOR:
+    if size < target * FLOOR and not short_ok:
         problems.append("只有 %d 字，目标 %d 字，至少要 %d 字。回去把写得最省的那一场展开，不要加废话。"
                         % (size, target, round(target * FLOOR)))
     if problems:
@@ -336,7 +364,7 @@ def check_prose(book, n, path, note, previous=None, ceiling=None):
         if size < length(before) * SHRINK and not note:
             raise Refuse("比上一版短了 %d%%（%d 字变 %d 字）。先确认没有丢戏、丢线索；有意删的，用 --note 写明删了什么。"
                          % (round(100 - 100 * size / length(before)), length(before), size))
-    soft = ["第 %s 行：%s %s" % (f.get("line", "?"), f["message"], f.get("excerpt", "")) for f in findings]
+    soft = unsure + ["第 %s 行：%s %s" % (f.get("line", "?"), f["message"], f.get("excerpt", "")) for f in findings]
     if ceiling and size > target * ceiling:
         soft.append("有 %d 字，目标 %d 字，这一步过了 %d 字就算超长。删掉重复的交代和没用上的摆设；这一章真需要这么长的，"
                     "不用抠字数，在 --note 里说明为什么" % (size, target, round(target * ceiling)))
@@ -402,26 +430,13 @@ def check_review(book, n, path, target, keys=CHECKS):
 
 def check_facts(book, n, path, text):
     value, name = read_json(path), path.name
-    facts, threads = need_list(value, "facts", name), need_list(value, "threads", name)
-    for index, item in enumerate(facts, 1):
-        where = "%s facts 第 %d 条" % (name, index)
-        for key in ("entity", "attribute", "value"):
-            need_text(item, key, where)
-        known = item.get("known_by", [])
-        if not isinstance(known, list) or any(not isinstance(who, str) for who in known):
-            raise Refuse("%s 的 known_by 要是名字的列表。" % where)
-        if item.get("replaces") is not None and not isinstance(item["replaces"], str):
-            raise Refuse("%s 的 replaces 要写被它换掉的那个旧值。" % where)
-        if text is not None:
-            check_quote(need_text(item, "quote", where), text, where)
-    for index, item in enumerate(threads, 1):
-        where = "%s threads 第 %d 条" % (name, index)
-        need_text(item, "name", where)
-        need_text(item, "what", where)
-        if item.get("action") not in ("开", "推进", "收"):
-            raise Refuse("%s 的 action 只能是：开、推进、收" % where)
-        if text is not None:
-            check_quote(need_text(item, "quote", where), text, where)
+    check_shapes(value, name)
+    facts, threads = value.get("facts", []), value.get("threads", [])
+    if text is not None:
+        for kind, items in (("facts", facts), ("threads", threads)):
+            for index, item in enumerate(items, 1):
+                at = "%s %s 第 %d 条" % (name, kind, index)
+                check_quote(need_text(item, "quote", at), text, at)
     if text is not None:
         need_text(value, "stop", name)
     if not facts and not value.get("note"):
@@ -445,14 +460,18 @@ def check_facts(book, n, path, text):
 
 def carried(book, before=None):
     """历次核对里每一条最后的结论：{名字: 条目}，条目里带着出自哪一份。"""
+    files = [(book.volume_range(int(path.name[1:3]))[1], path) for path in (book.root / "过程").glob("第*卷_卷末核对.json")]
+    files += [(int(path.stem[-4:-1]) + 0.5, path) for path in (book.root / "过程" / "存底").glob("完本核对_到第*章.json")]
+    files += [(float("inf"), book.root / "过程" / "完本核对.json")]
     out = {}
-    for path in sorted((book.root / "过程").glob("第*卷_卷末核对.json")) + [book.root / "过程" / "完本核对.json"]:
-        if path == before:
-            break
-        if path.is_file():
-            value = read_json(path)
+    for _, path in sorted(files, key=lambda pair: pair[0]):
+        if path != before and path.is_file():
+            value, mine = read_json(path), {}
             for item in need_list(value, "promises", path.name) + need_list(value, "threads", path.name):
-                out[str(item.get("name", "")).strip()] = dict(item, source=path.stem)
+                name = str(item.get("name", "")).strip()
+                if mine.get(name, {}).get("status") != "需处理":     # 同一份里两处都写了的，留没解决的那条
+                    mine[name] = dict(item, source=path.stem)
+            out.update(mine)
     return out
 
 
@@ -635,8 +654,8 @@ def print_card(book):
         print_attention(book)
         print("作者说接着写，就运行：%s" % command(book, "set BOOK --until %d" % min(state["chapters"], state["until"] + 5)))
         return 0
-    if step == "章纲" or (step == "卷纲" and at > 1):
-        chapter = at if step == "章纲" else book.volume_range(at)[0]
+    if step in CHAPTER_STEPS or (step == "卷纲" and at > 1):     # 每次重算：前面的章可能刚被作者改过
+        chapter = at if step in CHAPTER_STEPS else book.volume_range(at)[0]
         write_text(book.part(chapter, "事实摘要"), summary(book, chapter))
     title, goal = CARD[step]
     label = "" if not at else ("第 %d 卷 · " % at if step in ("卷纲", "卷末") else "第 %d 章 · " % at)
@@ -722,12 +741,14 @@ def submit(book, note, use):
     elif step == "定稿":
         submit_final(book, at, note, use)
     elif step == "复核":
+        check_prose(book, at, final(at), "只看硬的几条", short_ok=bool(note))
         issues = check_review(book, at, part(at, "复核"), final(at), RECHECKS)
         kept = {squash(d["quote"]) for d in read_json(part(at, "处理")).get("decisions", []) if d.get("action") == "留"}
         hard = [i for i in issues if i["level"] == "硬伤" and squash(i["quote"]) not in kept]
         book.state["pending"] = digest(final(at))
         if hard:
             book.state["round"] += 1
+            keep_copy(book, final(at), "第%03d章_返工前" % at)
             book.log(step, at=at, note=note, hard=len(hard))
             if book.state["round"] > MAX_ROUNDS:
                 book.state["blocked"] = "第 %d 章返工 %d 轮，还有 %d 处硬伤：%s" % (
@@ -737,7 +758,9 @@ def submit(book, note, use):
             return
     elif step == "入账":
         if digest(final(at)) != book.state.get("pending"):
-            check_prose(book, at, final(at), "入账前改过定稿", None)
+            if length(read_text(final(at))) < book.state["words"] * FLOOR and not note:
+                raise Refuse("定稿被改短了，不到目标字数的七成。是作者删的，不要补回去，用 --note 写“作者删的”再交；是你自己动的，补回来。")
+            check_prose(book, at, final(at), "入账前改过定稿", short_ok=bool(note))
             to_recheck(book, at)
             book.log("定稿又改过", at=at)
             book.save()
@@ -745,10 +768,14 @@ def submit(book, note, use):
         check_facts(book, at, part(at, "事实"), read_text(final(at)))
         accept_final(book, at)
     elif step == "重核":
+        if digest(part(at, "事实")) == book.state["finals"][str(at)].get("facts") and not note:
+            raise Refuse("事实文件和改稿以前一字不差。先对着改后的全章核一遍；真的一条都不用动的，用 --note 写明作者改了什么、为什么不影响事实。")
         check_facts(book, at, part(at, "事实"), read_text(final(at)))
         accept_final(book, at)
         book.log(step, at=at, note=note)
         write_ledger(book)
+        if book.state["step"] == "写完":
+            export(book)
         book.save()
         return
     elif step == "卷末":
@@ -767,6 +794,11 @@ def submit(book, note, use):
     if step in ("初始事实", "入账"):
         write_ledger(book)
     book.save()
+
+
+def keep_copy(book, path, name):
+    text = read_text(path)
+    write_text(book.root / "过程" / "存底" / ("%s_%s.md" % (name, hashlib.sha256(text.encode("utf-8")).hexdigest()[:8])), text)
 
 
 def to_recheck(book, at):
@@ -794,41 +826,53 @@ def submit_final(book, at, note, use):
         raise Refuse("问题单里这几条还没处理（quote 要逐字一样）：\n" + "\n".join("- %s" % q[:60] for q in missing))
     for issue in issues:
         item = chosen[squash(issue["quote"])]
-        if item["action"] == "留" and len((item.get("reason") or "").strip()) < 6:
+        if item["action"] == "留" and len(str(item.get("reason") or "").strip()) < 6:
             raise Refuse("“%s”选了留，reason 要写清为什么。" % issue["quote"][:40])
     changed = [i for i in issues if chosen[squash(i["quote"])]["action"] == "改"]
     if use:
         if changed:
             raise Refuse("有 %d 处写了要改，不能整版照搬。把改好的整章写进定稿。" % len(changed))
+        if book.final(at).is_file() and squash(read_text(book.final(at))) != squash(read_text(book.part(at, use))):
+            keep_copy(book, book.final(at), "第%03d章_被换下的定稿" % at)
         write_text(book.final(at), read_text(book.part(at, use)))
     text = read_text(book.final(at))
-    for issue in changed:
-        added = chosen[squash(issue["quote"])].get("added")
+    before = sorted((book.root / "过程" / "存底").glob("第%03d章_返工前_*.md" % at), key=lambda f: f.stat().st_mtime_ns)
+    fresh = {squash(i["quote"]) for i in changed}
+    for item in (d for d in decisions if d["action"] == "改"):       # 前几轮说改了的也再对一遍，免得又退回去
+        added = item.get("added")
         if isinstance(added, str) and added.strip():
             check_quote(added, text, "处理.json 里 added")
-            if squash(added) in squash(read_text(book.part(at, "V3"))) and not book.state["round"]:
-                raise Refuse("added 要写新补进去的那句，这句 V3 里本来就有：“%s”" % added[:40])
-        elif squash(issue["quote"]) in squash(text):
+            old = before[-1] if book.state["round"] and before else book.part(at, "V3")
+            if squash(item["quote"]) in fresh and squash(added) in squash(read_text(old)):
+                raise Refuse("added 要写新补进去的那句，这句改之前本来就有：“%s”" % added[:40])
+        elif squash(item["quote"]) in squash(text):
             raise Refuse("说了要改，原句还在定稿里：“%s”。改掉它；要是在旁边补一句解决的，在这一条加 \"added\": \"补进去的那句\"。"
-                         % issue["quote"][:60])
+                         % item["quote"][:60])
     soft = check_prose(book, at, book.final(at), note, None)
     soft_gate(soft, note, "第 %d 章定稿" % at)
-    levels = {squash(i["quote"]): i["level"] for i in issues}
-    for key, item in chosen.items():
-        item["level"] = levels.get(key, "建议")
+    worst = {}
+    for issue in need_list(read_json(book.part(at, "V4")), "issues", "V4核实单.json") + issues + decisions:
+        key = squash(issue["quote"])
+        if worst.get(key) != "硬伤":
+            worst[key] = issue.get("level") or worst.get(key, "建议")
+    for item in decisions:
+        item["level"] = worst[squash(item["quote"])]
     record = read_json(book.part(at, "处理"))
     record["decisions"] = decisions
     write_json(book.part(at, "处理"), record)
-    same = squash(text) == squash(read_text(book.part(at, "V3")))
+    if book.state["round"]:
+        same = digest(book.final(at)) == book.state.get("pending")       # 上次复核看过的就是这一版
+    else:
+        same = squash(text) == squash(read_text(book.part(at, "V3")))
     book.state.update(need_recheck=not same, pending=digest(book.final(at)))
 
 
 def accept_final(book, n):
     path = book.final(n)
     sha = digest(path)
-    write_text(book.root / "过程" / "存底" / ("第%03d章_%s.md" % (n, sha[:8])), read_text(path))
+    keep_copy(book, path, "第%03d章" % n)
     old = book.state["finals"].get(str(n), {})
-    book.state["finals"][str(n)] = {"sha256": sha, "status": "自动定稿" if not old else "改过，待作者认可", "at": now()}
+    book.state["finals"][str(n)] = {"sha256": sha, "facts": digest(book.part(n, "事实")), "status": "自动定稿" if not old else "改过，待作者认可", "at": now()}
 
 
 def export(book):
@@ -839,7 +883,11 @@ def export(book):
             text = "## 第%d章\n\n%s" % (n, text)
         parts.append(re.sub(r"^# (?!#)", "## ", text))
     path = book.root / "全书_自动稿.md"
+    if path.is_file() and digest(path) != book.state.get("export"):
+        keep_copy(book, path, "全书_自动稿_有人改过")
+        print("注意：%s 上次合好以后被人改过，那一份收进了 过程/存底/。要改稿请改 正文/ 里的定稿。" % path.name)
     write_text(path, "\n\n\n".join(parts) + "\n")
+    book.state["export"] = digest(path)
     return path
 
 
@@ -859,6 +907,11 @@ def cmd_init(args):
     idea = args.idea or (read_text(Path(args.idea_file)) if args.idea_file else "")
     if not idea.strip():
         raise Bad("要有构想：--idea 一句话，或 --idea-file 文件。")
+    premise = root / "设定" / "构想.md"
+    if premise.is_file() and squash(read_text(premise)) != squash(idea):
+        raise Bad("已经有一份不一样的构想：%s。换个空的书目录，或者就用这一份。" % premise)
+    if any((root / "正文").glob("*_定稿.md")):
+        raise Bad("%s 里已经有定稿，新书会盖掉它们。换个空的书目录；旧稿想当写法参考的，放进 样本/。" % (root / "正文"))
     for name in ("设定", "过程", "正文", "样本"):
         (root / name).mkdir(parents=True, exist_ok=True)
     write_text(root / "设定" / "构想.md", idea.strip() + "\n")
@@ -911,18 +964,10 @@ def cmd_facts(args):
 def cmd_set(args):
     book = Book(args.book)
     state = book.state
-    last = max(book.done_chapters() or [0])
     if args.per_volume and state["step"] not in ("方向", "大纲"):
         raise Bad("卷纲已经排了，不能再改每卷章数。")
     if args.chapters:
-        if args.chapters < max(last, state["at"] if state["step"] in CHAPTER_STEPS else 0):
-            raise Bad("已经写到更后面了，总章数不能改成 %d。" % args.chapters)
-        in_last_volume = state["step"] in CHAPTER_STEPS and book.volume(state["at"]) == book.volume(state["chapters"])
-        if state["step"] in ("卷末", "完本", "写完") or in_last_volume:
-            extend(book, args.chapters)
-        everything = state["until"] == state["chapters"]
-        state["chapters"] = args.chapters
-        state["until"] = args.chapters if everything else min(state["until"], args.chapters)
+        resize(book, args.chapters)
     if args.per_volume:
         state["per_volume"] = args.per_volume
     if args.words:
@@ -934,28 +979,35 @@ def cmd_set(args):
     return print_card(book)
 
 
-def extend(book, chapters):
-    """最后一卷已经排好卷纲以后加章：没写满的卷要补卷纲，写完的书从下一章接着写。"""
+def resize(book, chapters):
+    """改总章数。卷纲已经排好的那一卷要加章，先补卷纲；写完的书从下一章接着写；减到已经写完的地方，就去做全书核对。"""
     state, old = book.state, book.state["chapters"]
-    if chapters <= old:
-        if state["step"] in CHAPTER_STEPS or chapters == old:
-            return
-        raise Bad("全书已经写到第 %d 章，总章数只能加，不能减。" % old)
-    if old % state["per_volume"]:
-        path = book.outline(book.volume(old))
-        need = min(chapters, book.volume(old) * state["per_volume"])
-        text = read_text(path)
-        missing = [n for n in range(old + 1, need + 1) if not re.search(r"第\s*0*%d\s*章" % n, text)]
+    step, at, last = state["step"], state["at"], max(book.done_chapters() or [0])
+    begun = max(last, at if step in CHAPTER_STEPS and step != "章纲" else 0, 1)
+    if chapters < begun:
+        raise Bad("已经写到第 %d 章，总章数不能改成 %d。" % (begun, chapters))
+    volume = book.volume(old)
+    planned = step not in ("方向", "大纲") and not (step == "卷纲" and at <= volume)
+    if chapters > old and planned and book.outline(volume).is_file():
+        path, need = book.outline(volume), min(chapters, volume * state["per_volume"])
+        missing = [n for n in range(old + 1, need + 1) if not re.search(r"第\s*0*%d\s*章" % n, read_text(path))]
         if missing:
             raise Bad("先在 %s 里补上这几章的卷纲，再加章：%s" % (path, "、".join("第%d章" % n for n in missing)))
-    if state["step"] in ("卷末", "完本", "写完"):
+    if chapters > old and step in ("完本", "写完"):
         whole = book.root / "过程" / "完本核对.json"
-        if whole.is_file():                       # 还要往下写，这一份作废，收进存底
-            (book.root / "过程" / "存底").mkdir(parents=True, exist_ok=True)
-            os.replace(whole, book.root / "过程" / "存底" / ("完本核对_到第%03d章.json" % old))
-        state.update(step="章纲", at=old + 1) if old % state["per_volume"] else state.update(step="卷纲", at=book.volume(old) + 1)
-        if not old % state["per_volume"] and not book.closing(book.volume(old)).is_file():
-            state.update(step="卷末", at=book.volume(old))
+        if whole.is_file():                       # 还要往下写，这一份收进存底，里面欠着的照样要还
+            keep = book.root / "过程" / "存底"
+            keep.mkdir(parents=True, exist_ok=True)
+            os.replace(whole, keep / ("完本核对_到第%03d章.json" % old))
+        if old % state["per_volume"]:
+            state.update(step="章纲", at=old + 1)
+        else:
+            state.update(step="卷纲" if book.closing(volume).is_file() else "卷末", at=volume + book.closing(volume).is_file())
+    elif chapters == last and chapters < old and step in ("章纲", "卷纲", "卷末"):
+        state.update(step="完本", at=0)
+    everything = state["until"] == old
+    state["chapters"] = chapters
+    state["until"] = chapters if everything else min(state["until"], chapters)
 
 
 def cmd_resolve(args):
@@ -993,7 +1045,9 @@ def cmd_adopt(args):
 
 
 def cmd_export(args):
-    print("合好了：%s" % export(Book(args.book)))
+    book = Book(args.book)
+    print("合好了：%s" % export(book))
+    book.save()
     return 0
 
 
@@ -1001,10 +1055,14 @@ def cmd_pack(args):
     book = Book(args.book)
     target = book.root.parent / (book.root.name + "_进度包.zip")
     skill = HERE.parent
-    step, _ = where(book)
+    try:
+        step, _ = where(book)
+    except Refuse as error:       # 缺了一章也照样打包，这时候最需要备份
+        step = None
+        print("注意：%s" % error)
     guide = START.format(book=book.root.name, skill=skill.name, note=(
-        "这一轮的章数已经写完，先运行 `set {0} --until 新的章数`，再往下写。\n".format(book.root.name) if step == "本轮完" else ""))
-    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        "这一轮的章数已经写完，先运行 `set \"{0}\" --until 新的章数`，再往下写。\n".format(book.root.name) if step == "本轮完" else ""))
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as archive:
         archive.writestr("先读我.md", guide)
         for path in sorted(skill.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
@@ -1053,6 +1111,10 @@ def main(argv=None):
     sub.add_argument("--said", required=True)
     add("export", cmd_export)
     add("pack", cmd_pack)
+    argv = list(sys.argv[1:] if argv is None else argv)
+    for index in range(len(argv) - 1, 0, -1):     # --note "-删了两处"：理由以横线开头，也算理由
+        if argv[index - 1] in ("--note", "--said") and argv[index].startswith("-"):
+            argv[index - 1:index + 1] = ["%s=%s" % (argv[index - 1], argv[index])]
     args = parser.parse_args(argv)
     try:
         return args.run(args)
@@ -1062,6 +1124,9 @@ def main(argv=None):
     except Refuse as error:
         print("✗ 这一步还没过：\n%s" % error)
         return 1
+    except (KeyError, TypeError, AttributeError) as error:
+        print("✗ 有一份 JSON 里的格子不对（%s：%s）。照方法页的样子核一遍刚写的文件。" % (type(error).__name__, error), file=sys.stderr)
+        return 2
     except (Bad, OSError) as error:
         print("✗ %s" % error, file=sys.stderr)
         return 2

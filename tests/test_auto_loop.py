@@ -122,7 +122,7 @@ class Harness(unittest.TestCase):
                       "threads": [{"name": "谁踩断了柴", "status": "需处理", "note": "还没揭"}]})
         return []
 
-    def run_until(self, stop=None, limit=80):
+    def run_until(self, stop=None, limit=200):
         """Answer cards until `stop` (step, at) is the current one, or until the loop stops by itself."""
         seen = []
         for _ in range(limit):
@@ -464,7 +464,8 @@ class Author(Harness):
         code, card = self.run_loop("next", self.root)
         self.assertEqual((code, self.where()), (0, ("重核", 1)))
         self.assertIn("不要把正文改回去", card)
-        self.assertIn("找不到", self.refuse())
+        self.assertIn("一字不差", self.refuse())
+        self.assertIn("找不到", self.refuse("--note", "没看"))
         value = self.facts(1)
         value["facts"][0].update(value="9号", quote="阿槐把9号木牌翻过来")
         self.put("过程/第001章_事实.json", value)
@@ -494,6 +495,198 @@ class Author(Harness):
         before = (self.root / loop.STATE).read_bytes()
         code, _ = self.run_loop("init", self.root, "--title", "x", "--idea", "y", "--chapters", 1)
         self.assertEqual((code, (self.root / loop.STATE).read_bytes()), (2, before))
+
+
+class ReviewFindings(Harness):
+    """What an independent read of the first version found, each kept as a test."""
+
+    def test_more_chapters_during_a_volume_check_skip_nothing(self):
+        for chapters in (12, 7, 4):
+            with self.subTest(chapters=chapters):
+                self.root = self.root.with_name("书%d" % chapters)
+                self.init(chapters=5 if chapters != 12 else 10, per_volume=2)
+                self.run_until(("卷末", 1))
+                self.assertEqual(self.run_loop("set", self.root, "--chapters", chapters)[0], 0)
+                self.assertEqual(self.where(), ("卷末", 1))
+                self.run_until()
+                self.assertEqual(loop.Book(self.root).done_chapters(), list(range(1, chapters + 1)))
+
+    def test_a_book_cut_to_what_is_written_can_finish(self):
+        for stop in (("卷纲", 2), ("卷末", 1), ("章纲", 2)):
+            with self.subTest(stop=stop):
+                self.root = self.root.with_name("书%s" % stop[0])
+                self.init(chapters=6, per_volume=2)
+                self.run_until(stop)
+                last = max(loop.Book(self.root).done_chapters())
+                self.assertEqual(self.run_loop("set", self.root, "--chapters", last)[0], 0)
+                self.assertEqual(self.where(), ("完本", 0))
+                self.run_until()
+                self.assertEqual(self.where()[0], "写完")
+
+    def test_chapters_added_before_the_first_one_need_their_outline(self):
+        self.init(chapters=3, per_volume=10)
+        self.run_until(("初始事实", 0))
+        code, text = self.run_loop("set", self.root, "--chapters", 5)
+        self.assertEqual(code, 2)
+        self.assertIn("第4章、第5章", text)
+
+    def test_what_a_finished_book_still_owed_stays_owed_when_it_goes_on(self):
+        self.init(chapters=2, per_volume=2)
+        self.run_until(("完本", 0))
+        self.answer("完本", 0)
+        path = self.root / "过程/完本核对.json"
+        value = json.loads(path.read_text(encoding="utf-8"))
+        value["promises"].append({"name": "掌柜的来历", "status": "需处理", "note": "没写"})
+        self.put("过程/完本核对.json", value)
+        self.assertEqual(self.run_loop("done", self.root)[0], 0)
+        self.assertEqual(self.run_loop("set", self.root, "--chapters", 3)[0], 0)
+        self.assertIn("掌柜的来历", self.run_loop("status", self.root)[1])
+        self.run_loop("done", self.root, *self.answer(*self.where()))
+        self.assertEqual(self.where(), ("卷末", 1))
+
+    def test_an_edit_after_the_end_reaches_the_whole_book_and_an_edited_whole_book_is_kept(self):
+        self.init(chapters=1)
+        self.run_until()
+        path, whole = self.root / "正文/第001章_定稿.md", self.root / "全书_自动稿.md"
+        path.write_bytes((path.read_text(encoding="utf-8") + "\n天亮了，她才走。\n").encode("utf-8"))
+        self.assertEqual(self.run_loop("done", self.root, "--note", "作者加了一句收尾")[0], 0)
+        self.assertIn("天亮了，她才走", whole.read_text(encoding="utf-8"))
+        whole.write_bytes("作者在这里改了".encode("utf-8"))
+        self.run_loop("export", self.root)
+        kept = [p.read_text(encoding="utf-8") for p in (self.root / "过程/存底").glob("全书*")]
+        self.assertEqual(kept, ["作者在这里改了"])
+
+    def test_starting_a_book_does_not_cover_the_authors_files(self):
+        self.put("设定/构想.md", "作者自己的构想")
+        args = ["init", self.root, "--title", "x", "--idea", "别的", "--chapters", 1]
+        self.assertEqual(self.run_loop(*args)[0], 2)
+        self.assertEqual((self.root / "设定/构想.md").read_text(encoding="utf-8"), "作者自己的构想")
+        self.root = self.root.with_name("旧稿")
+        self.put("正文/第001章_定稿.md", "旧稿")
+        args[1] = self.root
+        self.assertEqual(self.run_loop(*args)[0], 2)
+
+    def test_the_summary_follows_an_author_edit_and_comes_back_when_deleted(self):
+        self.init()
+        self.run_until(("V1", 2))
+        path = self.root / "正文/第001章_定稿.md"
+        path.write_bytes(path.read_text(encoding="utf-8").replace("1号木牌", "9号木牌").encode("utf-8"))
+        value = self.facts(1)
+        value["facts"][0].update(value="9号", quote="阿槐把9号木牌翻过来")
+        self.put("过程/第001章_事实.json", value)
+        code, card = self.run_loop("done", self.root)
+        self.assertEqual(code, 0)
+        self.assertIn("翻到：9号", card)
+        (self.root / "过程/第002章_事实摘要.md").unlink()
+        self.assertIn("翻到：9号", self.run_loop("next", self.root)[1])
+
+    def rework(self):
+        """V4 finds one hard issue, it is fixed, and the check then finds a second one."""
+        self.init()
+        self.run_until(("V4", 1))
+        first = {"level": "硬伤", "quote": "阿槐把1号木牌翻过来", "source": "章纲", "source_quote": "等天亮还是现在走", "problem": "早了"}
+        self.put("过程/第001章_V4核实单.json", {"reviewer": "独立代理", "checks": CHECKS, "issues": [first]})
+        self.run_loop("done", self.root)
+        self.fixed = prose(1, "V3").replace("阿槐把1号木牌翻过来", "她等到天亮才翻")
+        self.put("正文/第001章_定稿.md", self.fixed)
+        self.first = {"quote": first["quote"], "action": "改", "reason": "先等到天亮"}
+        self.put("过程/第001章_处理.json", {"decisions": [self.first]})
+        self.assertEqual(self.run_loop("done", self.root)[0], 0)
+        self.put("过程/第001章_复核.json", {"reviewer": "独立代理", "checks": RECHECKS,
+                                        "issues": [dict(first, quote="她等到天亮才翻", problem="天还没亮")]})
+        self.assertEqual(self.run_loop("done", self.root)[0], 0)
+        self.assertEqual(self.where(), ("定稿", 1))
+
+    def test_a_rework_cannot_go_back_to_v3_or_pass_an_old_sentence_as_new(self):
+        self.rework()
+        second = {"quote": "她等到天亮才翻", "action": "改", "reason": "退回去"}
+        self.put("过程/第001章_处理.json", {"decisions": [self.first, second]})
+        self.put("正文/第001章_定稿.md", prose(1, "V3"))
+        self.assertIn("原句还在", self.refuse())
+        self.put("正文/第001章_定稿.md", self.fixed)
+        self.put("过程/第001章_处理.json", {"decisions": [self.first, dict(second, added="有人踩断了一根柴")]})
+        self.assertIn("本来就有", self.refuse())
+
+    def test_a_kept_hard_issue_stays_on_the_authors_list_through_a_rework(self):
+        self.rework()
+        second = {"quote": "她等到天亮才翻", "action": "留", "reason": "天亮是她骗人的话", "level": "建议"}
+        self.put("过程/第001章_处理.json", {"decisions": [self.first, second]})
+        self.assertEqual(self.run_loop("done", self.root)[0], 0)
+        self.assertEqual(self.where(), ("入账", 1))
+        value = self.facts(1)
+        value["facts"][0]["quote"] = "她等到天亮才翻"
+        self.put("过程/第001章_事实.json", value)
+        self.assertEqual(self.run_loop("done", self.root)[0], 0)
+        self.assertIn("骗人的话", self.run_loop("status", self.root)[1])
+
+    def test_a_final_gutted_during_the_check_is_refused(self):
+        self.rework()
+        second = {"quote": "她等到天亮才翻", "action": "改", "reason": "改成天黑"}
+        self.put("过程/第001章_处理.json", {"decisions": [self.first, second]})
+        self.put("正文/第001章_定稿.md", self.fixed.replace("她等到天亮才翻", "她摸黑翻了"))
+        self.assertEqual(self.run_loop("done", self.root)[0], 0)
+        self.assertEqual(self.where(), ("复核", 1))
+        self.answer("复核", 1)
+        self.put("正文/第001章_定稿.md", "她摸黑翻了。\n\n（此处省略）\n")
+        self.assertIn("省略", self.refuse())
+
+    def test_a_missing_fact_file_is_named(self):
+        self.init()
+        self.run_until(("章纲", 2))
+        (self.root / "过程/第001章_事实.json").unlink()
+        code, text = self.run_loop("next", self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("第001章_事实.json", text)
+
+    def test_the_authors_cut_is_not_padded_back(self):
+        self.init()
+        self.run_until(("入账", 1))
+        self.put("正文/第001章_定稿.md", prose(1, "V3", 1))
+        self.put("过程/第001章_事实.json", self.facts(1))
+        self.assertIn("不要补回去", self.refuse())
+        code, text = self.run_loop("done", self.root, "--note", "作者删的")
+        self.assertIn("复核", text)
+        self.answer("复核", 1)
+        self.assertEqual(self.run_loop("done", self.root, "--note", "作者删的")[0], 0)
+        self.assertEqual(self.where(), ("入账", 1))
+
+    def test_ordinary_sentences_are_not_taken_for_left_out_text(self):
+        self.init()
+        self.run_until(("V1", 1))
+        self.put("过程/第001章_V1初稿.md", prose(1, "V1") + "\n后面的队形不变。\n\n下面是一枚公章。\n")
+        self.assertIn("是正文，还是省略", self.refuse())
+        self.assertEqual(self.run_loop("done", self.root, "--note", "队形那句是正文")[0], 0)
+
+    def test_wrong_shapes_get_a_message_not_a_traceback(self):
+        self.init()
+        self.run_until(("初始事实", 0))
+        for value in ({"facts": [{"entity": "阿槐", "attribute": "境界", "value": "二品"}], "stop": ["渡口"]},
+                      {"facts": [{"entity": "阿槐", "attribute": "年纪", "value": 18}]},
+                      {"facts": [{"name": "阿槐"}]}, {"facts": "没有"}):
+            self.put("过程/初始事实.json", value)
+            self.refuse()
+            self.assertEqual(self.run_loop("status", self.root)[0], 0)
+        self.run_until(("V4", 1))
+        self.put("过程/第001章_V4核实单.json", {"reviewer": "独立代理", "checks": CHECKS, "issues": [
+            {"level": "建议", "quote": "阿槐把1号木牌翻过来", "problem": "别扭"}]})
+        self.run_loop("done", self.root)
+        self.put("过程/第001章_处理.json", {"decisions": [{"quote": "阿槐把1号木牌翻过来", "action": "留", "reason": ["好"]}]})
+        self.refuse("--use", "V3")
+
+    def test_pack_works_with_a_missing_chapter_old_dates_and_a_name_with_a_space(self):
+        self.init()
+        self.run_until(("章纲", 2))
+        os.utime(self.root / "设定/构想.md", (0, 0))
+        (self.root / "正文/第001章_定稿.md").unlink()
+        self.assertEqual(self.run_loop("pack", self.root)[0], 0)
+        with zipfile.ZipFile(self.root.parent / (self.root.name + "_进度包.zip")) as archive:
+            self.assertIn('next "渡口 一书"', archive.read("先读我.md").decode("utf-8"))
+
+    def test_a_reason_may_start_with_a_dash(self):
+        self.init()
+        self.run_until(("V3", 1))
+        self.answer("V3", 1)
+        self.assertEqual(self.run_loop("done", self.root, "--note", "-删了两处")[0], 0)
 
 
 class Package(unittest.TestCase):
