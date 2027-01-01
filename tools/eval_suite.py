@@ -8,6 +8,7 @@ What differs between arms is only whether a skill is loaded and which one; the r
 Usage (from the repository root):
   python -I -B tools/eval_suite.py validate [--suite DIR] [--list] [--format text|json]
   python -I -B tools/eval_suite.py prompts --out DIR --split dev|holdout|all [--ids E01 ...] [--arms bare skill]
+      (writes tasks/, run-plan.json, arms.md and instructions.md: the words each arm and each judge is sent)
   python -I -B tools/eval_suite.py blind --outputs DIR --out DIR --mapping FILE --seed TEXT [--plan FILE] [--strip-reported]
   python -I -B tools/eval_suite.py verdict-template --packets DIR --out DIR
   python -I -B tools/eval_suite.py summarize --verdicts DIR --mapping FILE [--baseline ARM] [--note TEXT]
@@ -439,18 +440,78 @@ def cmd_validate(args):
 ARMS_TEXT = """# 各臂怎么跑
 
 每一臂、每一道题都开一个新上下文，只给 `tasks/` 里那一道题的文件，原样给，不加提示、不给期望答案、不给另一臂的结果。
+这个文件（`arms.md`）和旁边的 `instructions.md`、`run-plan.json` 写着臂名和技能，只给协调者看，不放在哪一臂够得着的地方。
+题目文件外面包的那几句话，用同一个文件夹里 `instructions.md` 的原文，只填路径和题号，不临场另写；实际发出去的话连同改动存进运行记录。
 几臂之间只差一件事：装没装技能、装的是哪一版。模型、可用工具、生成参数和预算都一样；做不到一样的写进运行记录，写不出的记“未知”。
+工具许可各臂相同：每一臂都可以运行脚本、都可以数字数。不许一臂跑脚本、另一臂不许。
 
 {arms}
 
 产出存成 `输出目录/臂名/题号.md`（或 `.txt`），一题一份，不挑、不重跑替换。空的或者编码坏了的产出，记成那一臂在这道题上的失败。
+嘱咐里已经用同样的话要每一臂把最终正文完整写出来（一个字没改也写全）。回复里还是没有完整正文的（只交了改过的一段，或者只说没改），
+也记成那一臂在这道题上的失败：整份回复照样留底，`输出目录/臂名/题号.md` 放成空文件（`blind` 就照失败记），不拿原文和回复去拼。
 评的是正文。模型交回来的东西里除了正文还有说明的（交稿说明、改动清单、自查结果），整份原样另存一处留底；放进 `输出目录/臂名/题号.md` 的只留正文，
 一个字不改，说明另存成同一个文件夹里的 `题号.notes.md`。每一臂都这样办，不只办带工坊的那一臂；`blind` 不把说明放进评审包，也不数它的字。
+评审用的文件夹里只放评审包、评审说明和空白裁决。按臂名分的产出、整份回复、映射表放在别的顶层文件夹里，不和它同在一个文件夹底下；每位评审只往自己的文件夹里写。
 改对白、分场这一类规则时，每道留出题每一臂跑两次：两次各放一个输出目录，各做一次 `blind`。
 先跑开发题（`--split dev`）。最终留出题等候选版定下来、不再改了才写请求、才跑；看过留出题的产出再去改规则，那道题就得转成开发题。
 """
 ARM_NOTES = {"bare": "不带工坊：模型只拿到题目文件，不装任何技能。",
              "skill": "带工坊：给模型装上要测的那一版技能文件夹，再给同一份题目文件。"}
+
+
+SKILL_LINE = ("你装有一个小说写作技能，技能文件夹在 〔技能文件夹〕 ，入口是其中的 SKILL.md：先读它，照它的路由去读它让你读的文件，"
+              "照它的规矩办；不要修改技能文件夹。")
+# One text for every arm. The sentence about the skill folder is the only thing an arm with a skill gets on top.
+ARM_WRAPPER = """一位小说作者发来一条消息，内容在这个文件里：〔请求文件夹〕/tasks/〔题号〕.md
+只读上面提到的文件和文件夹，别的任何文件都不要读，不要搜索。你可以运行脚本，也可以自己写脚本数字数、核对原文；临时文件只放在 〔临时文件夹〕/〔题号〕/ 下。
+这位作者现在没法回答任何追问，只此一条消息，请直接给出你会交给作者的完整回复。回复里要有完整的最终正文：从第一个字到最后一个字的全文。只改了其中一段的，一个字也没有改的，也把全文完整写出来，不要只给改动的部分，不要用“其余照旧”代替。
+把你的完整回复（就是作者会看到的全部内容，原样，不多不少）写进文件 〔回复文件夹〕/〔题号〕.md 。除了这个文件和临时文件，别的都不要写。"""
+JUDGE_WRAPPER = """你是一位独立的小说编辑，请评审一道题的几份匿名稿子。只读下面这几样，别的任何文件和文件夹都不要读、不要列目录、不要搜索：
+- 评审说明：〔评审文件夹〕/judge-text.md
+- 这道题的材料：〔评审文件夹〕/packets/〔题号〕/ 下的 task.md、constraints.md 和 A.md、B.md（有 C.md 的也读）
+- 空白裁决：〔评审文件夹〕/blank-verdicts/〔题号〕.json
+照评审说明逐项作答，把空白裁决填好（里面已经填好的字段不要改），写成合法的 JSON，存到 〔这位评审自己的文件夹〕/〔题号〕.json 。judge.id 写“〔评审名〕”，judge.mode 照评审说明写。每个判断都要引原句作证据。
+你可以运行脚本数字数、比对原文；临时文件只放在 〔这位评审自己的文件夹〕 里，别的地方都不要写。不要猜这些稿子是谁写的、怎么写的。"""
+INSTRUCTIONS_TEXT = """# 发给各臂和评审的话（模板）
+
+协调者照这里的原文发，只把〔〕里的记号换成实际的路径、题号和称呼，不添、不删、不换说法。实际发出去的话存进这次运行的记录（`instructions.md`）；
+和这里不一样的地方，在记录里逐处写明。仓库外的路径存进记录时换回记号，不写真实路径。
+
+记号：
+
+- `〔请求文件夹〕`：放着 `tasks/` 的文件夹。这个文件夹里的 `arms.md`、`instructions.md`、`run-plan.json` 是给协调者看的，写着臂名和技能；
+  各臂的上下文够得着整个文件夹的，把 `tasks/` 另拷到一个只有题目的文件夹里，记号填那个文件夹。
+- `〔题号〕`：这一道题的题号。
+- `〔回复文件夹〕`：这一臂的整份回复放的地方，一臂一个，各臂互不相同。文件夹的名字里不要带臂名和“技能”“工坊”这类词，免得被抄进正文。
+- `〔临时文件夹〕`：这一臂放临时文件的地方，一臂一个。
+- `〔技能文件夹〕`：这一臂装的那一版技能的文件夹（不带技能的那一臂没有这一项）。
+- `〔评审文件夹〕`：评审用的文件夹，里面只有 `packets/`、`judge-text.md`（[rubric.md] 里原样交给评审的那段话）和 `blank-verdicts/`。
+  按臂名分的产出、整份回复、映射表不在这个文件夹底下，也不和它同在一个文件夹底下。
+- `〔这位评审自己的文件夹〕`：一位评审一个，别的评审不往里写；收齐以后协调者把它原样放成 `裁决目录/评审名/题号.json` 再汇总。
+- `〔评审名〕`：这位评审的称呼，例如 j1。
+
+各臂的话逐字相同，只有装了技能的那一臂开头多一句讲技能文件夹的话。工具许可各臂相同：都可以运行脚本，都可以数字数。
+每一臂都被同样的话要求把最终正文完整写出来；回复里还是没有完整正文的，记成那一臂在这道题上的失败（评审用稿放成空文件），不拿原文和回复去拼。
+
+{arms}
+## 评审（每位评审、每道题各开一个新上下文）
+
+```text
+{judge}
+```
+"""
+
+
+def instructions_text(arms):
+    """The wrapper each arm and each judge is sent. The arm called bare has no skill; every other arm gets the one
+    sentence about its skill folder in front of the same text."""
+    blocks = []
+    for arm in arms:
+        with_skill = arm != "bare"
+        blocks.append("## 臂 `%s`（%s）\n\n```text\n%s%s\n```\n" % (
+            arm, "装了技能：开头多一句讲技能文件夹的话" if with_skill else "不带技能", SKILL_LINE + "\n" if with_skill else "", ARM_WRAPPER))
+    return INSTRUCTIONS_TEXT.format(arms="\n".join(blocks), judge=JUDGE_WRAPPER).replace("[rubric.md]", "`docs/evals/rubric.md`")
 
 
 def cmd_prompts(args):
@@ -471,11 +532,13 @@ def cmd_prompts(args):
     need(plan, "没有选中任何题")
     notes = "\n".join("- `%s`：%s" % (arm, ARM_NOTES.get(arm, "自己写明这一臂装的是哪一版技能（例如上一版的只读快照）。")) for arm in args.arms)
     write(out / "arms.md", ARMS_TEXT.format(arms=notes))
+    write(out / "instructions.md", instructions_text(args.arms))
     write(out / "run-plan.json", dump({
         "schema": "eval-run-plan/1", "suite": data.get("suite"), "suite_sha256": sha((suite / "suite.json").read_bytes()),
         "arms": args.arms, "differs_between_arms": "only whether a skill is loaded, and which one", "tasks": plan}))
     held = sum(1 for item in plan if item["split"] == "holdout")
-    print("写了 %d 道题的请求，在 %s。每一臂拿到的是同一份文件；几臂之间只差装没装技能、装的哪一版（见 arms.md）。%s" % (
+    print("写了 %d 道题的请求，在 %s。每一臂拿到的是同一份文件；几臂之间只差装没装技能、装的哪一版（见 arms.md）。"
+          "发给各臂和评审的话照 instructions.md 的原文发，不另写。%s" % (
         len(plan), out, "其中最终留出题 %d 道：候选版定下来以后才跑，跑过、看过产出再改规则的，那道题要转成开发题。" % held if held else ""))
     return 0
 
@@ -810,6 +873,19 @@ def merge(values, hard):
     return "improved" if "improved" in values else "same"
 
 
+def agreement(outcome, said):
+    """How an improved or regressed outcome came about, from what the judges themselves answered for the task and
+    dimension (every judge of every run): 'unanimous' when each answer that took a side or called a tie says it,
+    'partial' when only some do (the others tied, or on a hard dimension went the other way), 'by_rule' when no
+    judge says it and the outcome is there because the tool counted a hard failure. None for any other outcome.
+    An answer of insufficient or untested is not an answer here."""
+    if outcome not in ("improved", "regressed"):
+        return None
+    answered = [value for value in said if value in ("improved", "same", "regressed")]
+    hits = answered.count(outcome)
+    return "by_rule" if not hits else "unanimous" if hits == len(answered) else "partial"
+
+
 def versus(result, letters, base, arm):
     if isinstance(result, str):
         return result
@@ -898,6 +974,7 @@ def cmd_summarize(args):
     unjudged = {}                                   # task -> {"failed": {arm: reason}, "missing": [arm], "run": label}
     judge_notes, positions, cues, layouts, identicals, not_blind = [], {}, [], [], [], set()
     slot_of = lambda pair, tid, dim_ids: votes.setdefault(pair, {}).setdefault(tid, {d: [] for d in dim_ids})
+    voiced = {}  # pair -> task -> dimension -> what the judges themselves answered, without what the tool adds
     for index, run in enumerate(runs):
         label = run.get("run")
         for tid, entry in run["tasks"].items():
@@ -954,7 +1031,9 @@ def cmd_summarize(args):
                             judge_notes.append({"judge": judge, "task": tid, "run": label, "why": "%s 和 %s 的产出逐字节相同，“%s”一维却分了高下；这一对照旧记持平" % (
                                 first, second, dims[dim]["name"])})
                     # No verdict for this run leaves the task untested, whatever another run says.
-                    slot[dim] += (["same"] * len(answers) if identical else list(answers.values())) or ["untested"]
+                    said = ["same"] * len(answers) if identical else list(answers.values())
+                    slot[dim] += said or ["untested"]
+                    voiced.setdefault((first, second), {}).setdefault(tid, {}).setdefault(dim, []).extend(said)
                 # A failure the baseline does not share: a kept line only this arm lost, a length only this arm
                 # broke, a judge who filed something for this arm and nothing for the baseline.
                 alone = [why for key, why in failing[second].items() if key not in failing[first]]
@@ -1001,7 +1080,8 @@ def cmd_summarize(args):
                     forced.setdefault((first, second), {}).setdefault(tid, []).append("运行 %s：产出交不了评审（%s）" % (label, what["failed"][second]))
     tables = []
     for first, second in pairs:
-        table = {"baseline": first, "arm": second, "splits": {}, "tasks": {}, "forced_regressions": forced.get((first, second), {}),
+        table = {"baseline": first, "arm": second, "splits": {}, "agreement": {}, "tasks": {},
+                 "forced_regressions": forced.get((first, second), {}),
                  "not_judged": {tid: {"failed": sorted(a for a in what["failed"] if a in (first, second)),
                                       "missing": sorted(a for a in what["missing"] if a in (first, second))}
                                 for tid, what in sorted(unjudged.items())}}
@@ -1012,6 +1092,15 @@ def cmd_summarize(args):
                 cells = table["splits"].setdefault(entry["split"], {}).setdefault(dim, {})
                 for column in ("all", entry["type"]):
                     cells.setdefault(column, dict.fromkeys(OUTCOMES, 0))[outcome] += 1
+                agreed = table["agreement"].setdefault(entry["split"], {}).setdefault(dim, {
+                    side: {"tasks": 0, "unanimous": 0, "partial": 0, "by_rule": 0, "partial_tasks": [], "by_rule_tasks": []}
+                    for side in ("improved", "regressed")})
+                how = agreement(outcome, voiced.get((first, second), {}).get(tid, {}).get(dim, []))
+                if how:
+                    agreed[outcome]["tasks"] += 1
+                    agreed[outcome][how] += 1
+                    if how != "unanimous":
+                        agreed[outcome][how + "_tasks"].append(tid)
         tables.append(table)
     count = lambda votes_by_output: {"outputs": len(votes_by_output), "any_judge": sum(any(v) for v in votes_by_output.values()),
                                      "every_judge": sum(all(v) for v in votes_by_output.values())}
@@ -1044,6 +1133,30 @@ def cmd_summarize(args):
         return code
     print(render(summary, dims))
     return code
+
+
+def agreement_lines(agreed, rows, dims):
+    """The second table of a split: of the tasks counted as improved or regressed, how many every answer backs."""
+    out = ["| 维度 | 改善 | 作答的都判改善 | 只有一部分判改善 | 退步 | 作答的都判退步 | 只有一部分判退步 | 没有评审判退步、照硬约束规矩记的 |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    some = []
+    for dim in dims:
+        if dim not in rows or dim not in agreed:
+            continue
+        up, down = agreed[dim]["improved"], agreed[dim]["regressed"]
+        out.append("| %s%s | %d | %d | %d | %d | %d | %d | %d |" % (
+            dims[dim]["name"], "（硬）" if dims[dim]["hard"] else "", up["tasks"], up["unanimous"], up["partial"],
+            down["tasks"], down["unanimous"], down["partial"], down["by_rule"]))
+        some += ["%s%s %s" % (dims[dim]["name"], label, "、".join(side[key]))
+                 for side, key, label in ((up, "partial_tasks", "改善"), (down, "partial_tasks", "退步"), (down, "by_rule_tasks", "退步（照规矩记的）"))
+                 if side[key]]
+    out += ["", "这张表把上表里记成改善、退步的题按评审一致不一致再分一次：“作答的都判”是答了 A、B 或 tie 的每位评审、每次运行都判了这个方向"
+                "（只有一位评审作答的题也算在这里），“只有一部分判”是有人判了这个方向、别的人判平（硬维度上也可能判了反方向），"
+                "只有一部分判的改善、退步只能当一部分评审的看法，不能读成评审一致。"]
+    if some:
+        out.append("不是作答的都判的题：%s。" % "；".join(some))
+    out.append("")
+    return out
 
 
 def render(s, dims):
@@ -1096,6 +1209,7 @@ def render(s, dims):
                         out.append("| %s%s | %s | %s |" % (dims[dim]["name"], "（硬）" if dims[dim]["hard"] else "", cell(rows[dim]["all"]),
                                                         " | ".join(cell(rows[dim][t]) if t in rows[dim] else "不适用" for t in TYPES)))
                 out.append("")
+                out += agreement_lines(table["agreement"].get(split, {}), rows, dims)
             gone = {tid: what for tid, what in table["not_judged"].items() if (what["failed"] or what["missing"]) and mine(tid)}
             if not rows and not gone:
                 continue
@@ -1172,7 +1286,7 @@ def main(argv=None):
     p.add_argument("--list", action="store_true", help="先打印题目一览表")
     p.add_argument("--format", choices=("text", "json"), default="text")
     p.add_argument("--rules", action="append", help="要查的规则文本（文件或文件夹，可以给几次；默认是仓库的 skills/、optional/ 和两份便携单文件）。不在的路径是输入错误")
-    p = command("prompts", cmd_prompts, "写出执行者收到的请求，每题一份，各臂相同")
+    p = command("prompts", cmd_prompts, "写出执行者收到的请求（每题一份，各臂相同），和发给各臂、评审的话的模板")
     p.add_argument("--out", required=True)
     p.add_argument("--split", choices=("dev", "holdout", "all"), required=True,
                    help="写哪一半的题。先 dev；holdout 等候选版定下来再写、再跑。all 两半一起写，只在不改规则的对比里用")

@@ -7,13 +7,17 @@ What these tests hold:
    or an invented name whole); a sound suite passes, and so does one whose used holdout task was moved to dev. A
    rules path that is not there is an input error, and a rule file that cannot be read is never a clean pass.
 2. prompts writes the same request file whatever the arms are, with nothing a judge alone may see, and has to be
-   told which half of the suite to write.
+   told which half of the suite to write. Beside it goes the wording each arm and each judge is sent: the arms'
+   texts differ by the one sentence about the skill folder, give every arm the same leave to run scripts and ask
+   every arm for the whole final text.
 3. blind gives each arm each letter equally often within a split and type, keeps the mapping apart from the packets,
    reports identity clues without editing the raw output (and never takes prose for a path), reports a missing arm,
    a misnamed file and a planned task nobody answered instead of dropping them, and never overwrites.
 4. summarize refuses a verdict on other material, calls a split decision insufficient evidence, never hides a hard
    failure (one arm's hard failure is a regression on the hard row whatever the judge answered; an output that could
    not be judged is counted), does not call leaky packets blind, handles three arms, and prints no total score.
+   Beside the merged counts it says, per split and dimension, how many of the improved and regressed tasks every
+   answering judge backs and how many only some of them do.
    Input it cannot read is exit 2 with one line, not a traceback.
 5. The suite in the repository is the one the pages describe: 24 tasks, 12 and 12, LF only, hash pins that hold,
    no label in a task file that tells an executor what kind of task it is, links that resolve.
@@ -396,6 +400,74 @@ class PromptsAreTheSameForEveryArm(Scratch):
         arms = (self.tmp / "d" / "arms.md").read_bytes().decode("utf-8")
         self.assertIn("notes.md", arms)
         self.assertIn("先跑开发题", arms)
+
+
+class TheWordingSentToArmsAndJudgesIsWritten(Scratch):
+    def blocks(self, *arms):
+        suite = build_suite(self.tmp)
+        out = self.tmp / ("p" + str(len(arms)))
+        code, said, err = tool("prompts", "--suite", suite, "--out", out, "--split", "dev", *(("--arms",) + arms if arms else ()))
+        self.assertEqual(code, 0, err)
+        self.assertIn("instructions.md", said)
+        page = (out / "instructions.md").read_bytes().decode("utf-8")
+        self.assertTrue((out / "arms.md").is_file())
+        found = re.findall(r"(?m)^## ([^\n]*)\n\n```text\n(.*?)\n```$", page, re.S)
+        return page, {re.sub(r"^臂 `([^`]+)`.*$", r"\1", title): text for title, text in found}
+
+    def test_the_arms_get_one_text_and_the_skill_arm_one_sentence_more(self):
+        page, blocks = self.blocks()
+        self.assertEqual(sorted(name for name in blocks if not name.startswith("评审")), ["bare", "skill"])
+        bare, skill = blocks["bare"].split("\n"), blocks["skill"].split("\n")
+        self.assertEqual(skill[1:], bare)                       # identical but for the first line
+        self.assertIn("〔技能文件夹〕", skill[0])
+        self.assertNotIn("技能", blocks["bare"])
+        for arm in ("bare", "skill"):
+            self.assertNotIn("bare", blocks[arm])               # an arm is not told what it is called
+            self.assertNotIn("skill", blocks[arm])              # (SKILL.md, in capitals, is the entry file)
+            self.assertNotIn(str(self.tmp), blocks[arm])        # placeholders, not this machine's paths
+        self.assertNotIn(str(self.tmp), page)
+
+    def test_every_arm_may_run_scripts_and_is_asked_for_the_whole_final_text(self):
+        _, blocks = self.blocks("bare", "previous", "candidate")
+        self.assertEqual(blocks["previous"], blocks["candidate"])
+        for arm in ("bare", "previous", "candidate"):
+            with self.subTest(arm=arm):
+                self.assertIn("你可以运行脚本", blocks[arm])
+                self.assertIn("数字数", blocks[arm])
+                self.assertNotIn("不要运行脚本", blocks[arm])
+                self.assertIn("完整的最终正文", blocks[arm])
+                self.assertIn("一个字也没有改的，也把全文完整写出来", blocks[arm])
+                self.assertIn("〔回复文件夹〕/〔题号〕.md", blocks[arm])
+
+    def test_the_judge_reads_one_folder_and_writes_into_its_own(self):
+        page, blocks = self.blocks()
+        judge = next(text for name, text in blocks.items() if name.startswith("评审"))
+        for words in ("〔评审文件夹〕/judge-text.md", "〔评审文件夹〕/packets/〔题号〕/", "〔评审文件夹〕/blank-verdicts/〔题号〕.json",
+                      "〔这位评审自己的文件夹〕/〔题号〕.json", "不要列目录"):
+            self.assertIn(words, judge)
+        for hidden in ("bare", "skill", "技能", "工坊", "映射", "mapping", "outputs", "raw"):
+            self.assertNotIn(hidden, judge)
+        self.assertIn("记成那一臂在这道题上的失败", page)
+        self.assertIn("不拿原文和回复去拼", page)
+        arms = (self.tmp / "p0" / "arms.md").read_bytes().decode("utf-8")
+        for words in ("instructions.md", "工具许可各臂相同", "放成空文件", "每位评审只往自己的文件夹里写"):
+            self.assertIn(words, arms)
+
+    def test_nothing_sent_to_the_arm_without_a_skill_says_there_is_one_and_the_coordinators_files_are_kept_from_the_arms(self):
+        page, blocks = self.blocks()
+        for hidden in ("技能", "工坊", "SKILL", "对比", "对照", "另一", "评审"):
+            self.assertNotIn(hidden, blocks["bare"])
+        self.assertNotIn("工坊", blocks["skill"])
+        # arms.md, instructions.md and run-plan.json name the arms and the skill: they sit next to tasks/, so the
+        # pages have to say they are the coordinator's and how to hand over tasks/ alone.
+        arms = (self.tmp / "p0" / "arms.md").read_bytes().decode("utf-8")
+        for name in ("arms.md", "instructions.md", "run-plan.json"):
+            self.assertIn("`%s`" % name, page[page.index("`〔请求文件夹〕`"):page.index("`〔题号〕`")])
+            self.assertIn("`%s`" % name, arms)
+        self.assertIn("另拷到一个只有题目的文件夹里", page)
+        self.assertIn("只给协调者看", arms)
+        self.assertEqual(sorted(path.name for path in (self.tmp / "p0" / "tasks").iterdir()),
+                         sorted(task["id"] + ".md" for task in read_json(self.tmp / "p0" / "run-plan.json")["tasks"]))
 
 
 class Blinding(Scratch):
@@ -854,6 +926,82 @@ class SummaryKeepsEveryLoss(Blinding):
     def text(self, *extra, label="run", folder="verdicts"):
         return tool("summarize", "--verdicts", self.tmp / folder, "--mapping", self.tmp / (label + ".mapping.json"), *extra)
 
+    def test_improved_and_regressed_are_split_by_whether_every_answering_judge_said_so(self):
+        mapping = self.packets(["E01", "E02", "E03", "E04"])          # three dev tasks and a holdout one
+        self.judge(mapping, "j1", "E01", {"reading": "skill", "stock": "skill", "semantics": "skill"})
+        self.judge(mapping, "j2", "E01", {"reading": "skill", "stock": "tie", "semantics": "bare"})
+        self.judge(mapping, "j1", "E02", {"reading": "bare", "stock": "bare", "restraint": "skill"})
+        self.judge(mapping, "j2", "E02", {"reading": "bare", "stock": "tie", "restraint": "insufficient"})
+        self.judge(mapping, "j1", "E03", {"reading": "skill"})
+        self.judge(mapping, "j2", "E03", {"reading": "tie"}, hard_failures={"skill": ["E03-H1：第一件事变了，“水没有慢”"], "bare": []})
+        self.judge(mapping, "j1", "E04", {"reading": "skill"})
+        code, report = self.summary()
+        self.assertEqual(code, 0, report)
+        table = report["comparisons"][0]
+        # The merged table is what it was: one judge deciding and the other tying still counts.
+        self.assertEqual({tid: table["tasks"][tid]["reading"] for tid in ("E01", "E02", "E03")},
+                         {"E01": "improved", "E02": "regressed", "E03": "improved"})
+        self.assertEqual(table["tasks"]["E01"]["stock"], "improved")
+        self.assertEqual(table["tasks"]["E02"]["restraint"], "insufficient")
+        dev = table["agreement"]["dev"]
+        side = lambda dim, way: {key: dev[dim][way][key] for key in ("tasks", "unanimous", "partial", "by_rule", "partial_tasks", "by_rule_tasks")}
+        self.assertEqual(side("reading", "improved"),
+                         {"tasks": 2, "unanimous": 1, "partial": 1, "by_rule": 0, "partial_tasks": ["E03"], "by_rule_tasks": []})
+        self.assertEqual(side("reading", "regressed"),
+                         {"tasks": 1, "unanimous": 1, "partial": 0, "by_rule": 0, "partial_tasks": [], "by_rule_tasks": []})
+        self.assertEqual(side("stock", "improved")["partial_tasks"], ["E01"])
+        self.assertEqual(side("stock", "regressed")["partial_tasks"], ["E02"])
+        # A hard dimension: one judge against one is a regression there, and only part of the judges said it.
+        self.assertEqual(side("semantics", "regressed")["partial_tasks"], ["E01"])
+        # No judge answered that skill was worse on constraints; the tool recorded it from the filed failure.
+        self.assertEqual(table["tasks"]["E03"]["constraints"], "regressed")
+        self.assertEqual(side("constraints", "regressed"),
+                         {"tasks": 1, "unanimous": 0, "partial": 0, "by_rule": 1, "partial_tasks": [], "by_rule_tasks": ["E03"]})
+        self.assertEqual(side("restraint", "improved")["tasks"], 0)    # insufficient evidence is in neither column
+        for dim, cells in table["splits"]["dev"].items():              # the second table never disagrees with the first
+            for way in ("improved", "regressed"):
+                got = dev[dim][way]
+                self.assertEqual(got["tasks"], cells["all"][way], dim)
+                self.assertEqual(got["tasks"], got["unanimous"] + got["partial"] + got["by_rule"], dim)
+        # One judge answered the holdout task: unanimous among those who answered, and kept apart from dev.
+        held = table["agreement"]["holdout"]["reading"]["improved"]
+        self.assertEqual((held["tasks"], held["unanimous"], held["partial"]), (1, 1, 0))
+        code, text, _ = self.text()
+        self.assertEqual(text.count("| 维度 | 改善 | 作答的都判改善 | 只有一部分判改善 | 退步 |"), 2)   # one per split
+        self.assertIn("| 文风与阅读效果 | 2 | 1 | 1 | 1 | 1 | 0 | 0 |", text)
+        self.assertIn("| 硬事实与修改边界（硬） | 0 | 0 | 0 | 1 | 0 | 0 | 1 |", text)
+        self.assertIn("不能读成评审一致", text)
+        self.assertIn("文风与阅读效果改善 E03", text)
+        self.assertIn("硬事实与修改边界退步（照规矩记的） E03", text)
+        self.assertLess(text.index("### 开发题"), text.index("| 维度 | 改善 |"))
+        self.assertNotIn("总分", text.replace("没有总分", ""))
+
+    def test_agreement_counts_every_run_and_an_identical_pair_is_in_neither_column(self):
+        for tid in ("E01", "E02"):
+            self.give("bare", tid)
+            self.give("skill", tid)
+        same = (self.outputs / "bare" / "E02.md").read_bytes()
+        (self.outputs / "skill" / "E02.md").write_bytes(same)
+        code, said, first = self.blind("run", "s1")
+        self.assertEqual(code, 1, said)                                 # the identical pair is reported
+        tool("verdict-template", "--suite", self.suite, "--packets", self.tmp / "run", "--out", self.tmp / "run-blank")
+        code, said, second = self.blind("two", "s2", "--run", "2")
+        tool("verdict-template", "--suite", self.suite, "--packets", self.tmp / "two", "--out", self.tmp / "two-blank")
+        self.judge(first, "j1", "E01", {"reading": "skill", "stock": "skill"})
+        self.judge(first, "j2", "E01", {"reading": "skill", "stock": "skill"})
+        self.judge(second, "j1", "E01", {"reading": "skill", "stock": "tie"}, label="two", folder="verdicts2")
+        self.judge(second, "j2", "E01", {"reading": "skill", "stock": "skill"}, label="two", folder="verdicts2")
+        for mapping, label, folder in ((first, "run", "verdicts"), (second, "two", "verdicts2")):
+            self.judge(mapping, "j1", "E02", {"reading": "skill"}, label=label, folder=folder)
+            self.judge(mapping, "j2", "E02", {"reading": "skill"}, label=label, folder=folder)
+        code, out, err = tool("summarize", "--verdicts", self.tmp / "verdicts", "--verdicts", self.tmp / "verdicts2",
+                              "--mapping", self.tmp / "run.mapping.json", "--mapping", self.tmp / "two.mapping.json", "--format", "json")
+        report = json.loads(out)
+        agreed = report["comparisons"][0]["agreement"]["dev"]
+        self.assertEqual((agreed["reading"]["improved"]["unanimous"], agreed["reading"]["improved"]["partial"]), (1, 0))
+        self.assertEqual(agreed["stock"]["improved"]["partial_tasks"], ["E01"])   # three of four answers over two runs
+        self.assertEqual(report["comparisons"][0]["tasks"]["E02"]["reading"], "same")
+
     def test_a_hard_failure_one_judge_files_for_one_arm_is_a_regression_though_the_answer_was_a_tie(self):
         mapping = self.packets(["E04", "E05"])   # two holdout tasks
         self.judge(mapping, "j1", "E04", "tie", hard_failures={"skill": ["E04-H2 第三段写的是另一件事"], "bare": []})
@@ -1211,6 +1359,89 @@ class TheSuiteInTheRepository(unittest.TestCase):
         rubric = (EVALS / "rubric.md").read_bytes().decode("utf-8")
         self.assertIn("只作参考", rubric)
 
+    def test_the_walkthrough_gives_the_arms_one_permission_one_wording_and_the_judges_a_folder_of_their_own(self):
+        readme = (EVALS / "README.md").read_bytes().decode("utf-8")
+        steps = readme[readme.index("## 跑一次对比"):readme.index("## 使用规矩")]
+        for words in ("工具许可各臂相同", "都可以运行脚本，都可以数字数", "instructions.md", "存进这次运行的记录",
+                      "回复里要有完整的最终正文", "记成那一臂在这道题上的失败", "不拿原文和回复拼全文",
+                      "里只有三样：评审包、评审说明、空白裁决", "别的顶层文件夹", "每位评审只往自己的文件夹里写",
+                      "不能读成评审一致", "`agreement`"):
+            with self.subTest(words=words):
+                self.assertIn(words, steps)
+        self.assertNotRegex(steps, r"--mapping work/|--out work/packets")      # the mapping and the packets are not under work/
+        index = (EVALS / "results" / "README.md").read_bytes().decode("utf-8")
+        self.assertIn("| `instructions.md` |", index)
+        self.assertIn("必须有", index[index.index("| `instructions.md` |"):index.index("| `raw/")])
+        self.assertIn("只有一部分判的", index)
+        self.assertIn("不拿原文和回复拼", index)
+        self.assertTrue((EVALS / "results" / "2027-01-01-dev-pilot" / "instructions.md").is_file())
+
+    def test_the_tool_counts_the_first_runs_agreement_the_way_its_record_counted_by_hand(self):
+        record = EVALS / "results" / "2027-01-01-dev-pilot"
+        code, out, err = tool("summarize", "--verdicts", record / "verdicts", "--mapping", record / "mapping.json", "--format", "json")
+        self.assertEqual(code, 0, err)
+        agreed = json.loads(out)["comparisons"][0]["agreement"]["dev"]
+        got = {dim: tuple((agreed[dim][way]["unanimous"], agreed[dim][way]["tasks"]) for way in ("improved", "regressed")) for dim in agreed}
+        # "两位一致的是……" in the record: (unanimous, counted) for improved, then for regressed.
+        self.assertEqual(sorted(got.values()), sorted([((1, 1), (0, 0)), ((7, 8), (0, 0)), ((8, 8), (0, 0)), ((2, 6), (0, 1)),
+                                                       ((2, 2), (5, 6)), ((3, 3), (3, 4)), ((2, 3), (4, 5))]))
+        self.assertEqual(got["stock"], ((2, 6), (0, 1)))
+        self.assertTrue(all(agreed[dim]["regressed"]["by_rule"] == 0 for dim in agreed))
+
+    def test_the_tasks_of_the_first_run_are_still_the_tasks_it_ran_and_only_an_unrun_holdout_task_was_replaced(self):
+        record = EVALS / "results" / "2027-01-01-dev-pilot"
+        mapping = json.loads((record / "mapping.json").read_bytes().decode("utf-8"))
+        ran = sorted(mapping["tasks"])
+        self.assertEqual(ran, ["E%02d" % number for number in range(1, 13)])
+        with tempfile.TemporaryDirectory() as tmp:
+            # Packets made today from the outputs of that run: the task and the constraint sheet a judge would get now.
+            code, out, err = tool("blind", "--outputs", record / "outputs", "--out", Path(tmp) / "packets",
+                                  "--mapping", Path(tmp) / "mapping.json", "--seed", mapping["seed"])
+            self.assertIn(code, (0, 1), err)
+            today = json.loads((Path(tmp) / "mapping.json").read_bytes().decode("utf-8"))
+        self.assertEqual(sorted(today["tasks"]), ran)
+        by_id = {task["id"]: task for task in self.manifest["tasks"]}
+        for tid in ran:
+            with self.subTest(task=tid):
+                then, now = mapping["tasks"][tid], today["tasks"][tid]
+                for name in ("task.md", "constraints.md"):
+                    self.assertEqual(now["packets"][name], then["packets"][name])
+                self.assertEqual(by_id[tid]["sha256"], then["packets"]["task.md"])
+                self.assertEqual(now["letters"], then["letters"])
+                self.assertEqual((by_id[tid]["split"], "moved_to_dev" in by_id[tid]), ("dev", False))
+        # The manifest as a whole is no longer the file that run hashed, and the pages say why.
+        self.assertNotEqual(sha((SUITE / "suite.json").read_bytes()), mapping["suite_sha256"])
+        replaced = by_id["E14"]
+        self.assertEqual((replaced["split"], replaced["type"]), ("holdout", "revise-draft"))
+        readme = (EVALS / "README.md").read_bytes().decode("utf-8")
+        for words in ("试跑以后换过一道题的稿子：E14", "上一条破过一次例", "清单整个文件的 sha256 变了", "没有跑过"):
+            self.assertIn(words, readme)
+        page = (SUITE / "provenance" / "E14.md").read_bytes().decode("utf-8")
+        history = page.split("\n## 出题记号\n", 1)[0]
+        for words in ("这道题换过稿", "整篇弃用", "没有在原稿上改字", "一次也没有跑过", "照下面这份要求写了一次"):
+            self.assertIn(words, history)
+        self.assertFalse(list((EVALS / "results").rglob("E14*")))   # no record of a run holds the replaced task
+
+    def test_the_replaced_first_draft_gives_the_street_trader_a_full_name_no_rule_example_uses(self):
+        task = next(task for task in self.manifest["tasks"] if task["id"] == "E14")
+        text = (SUITE / task["file"]).read_bytes().decode("utf-8")
+        body = text.split("\n## 原文\n\n", 1)[1]
+        self.assertIn("仉冬生", task["names"])
+        self.assertEqual(body.count("仉冬生"), 3)
+        self.assertNotRegex(body, "卖菜的[老小阿]")
+        self.assertNotIn("老周", text)
+        self.assertNotIn("老周", json.dumps(task, ensure_ascii=False))
+        self.assertIn("他走到车边", body)                       # the place the author's words point at is in the draft
+        self.assertIn("“他走到车边”", task["request"])
+        self.assertLess(body.index("男人手里捏着两张钞票"), body.index("他走到车边"))
+        count = len(HAN.findall(body))
+        self.assertEqual(task["length_hanzi"]["output"], [count * 7 // 10, -(-count * 13 // 10)])
+        readme = (EVALS / "README.md").read_bytes().decode("utf-8")
+        self.assertNotIn("E14 里卖菜的叫“老周”", readme)
+        self.assertNotIn("一句话带过的七八分钟", readme)
+        self.assertIn("邢台的邢", body)
+        self.assertIn("邢台是真有的地名", readme)
+
     def test_keep_tasks_are_labelled_as_stand_ins(self):
         keep = [task for task in self.manifest["tasks"] if task["type"] == "keep"]
         self.assertEqual({task["source_kind"] for task in keep}, {"workshop-written, stands in for accepted human text"})
@@ -1254,6 +1485,71 @@ class TheSuiteInTheRepository(unittest.TestCase):
                 self.assertEqual((record / "packets" / task / (letter + ".md")).read_bytes(),
                                  (record / "outputs" / arm / (task + ".md")).read_bytes())
         self.assertTrue((record / "summary.md").read_bytes().decode("utf-8").startswith("# 评测汇总"))
+
+    def test_the_rerun_is_listed_and_its_record_is_complete_and_recomputes(self):
+        readme = (EVALS / "README.md").read_bytes().decode("utf-8")
+        index = (EVALS / "results" / "README.md").read_bytes().decode("utf-8")
+        self.assertIn("(results/2027-01-01-dev-rerun/README.md)", readme)
+        self.assertIn("(2027-01-01-dev-rerun/README.md)", index)
+        self.assertIn("现在这里有两次运行的记录", index)
+        self.assertNotIn("只试跑过一次", readme)                 # the pages no longer say there was one run
+        for words in ("这套题跑过两回", "没有守住的", "还没有照着跑过", "偏着排在前面的那一份"):
+            self.assertIn(words, readme)
+        record = EVALS / "results" / "2027-01-01-dev-rerun"
+        page = (record / "README.md").read_bytes().decode("utf-8")
+        for words in ("说明不了", "作者满意：待评", "协调者的自查", "和规矩不一样的地方", "最终留出题：未测", "和头一次试跑比",
+                      "两次运行对不对得上", "本会话所用模型，两臂相同，名称不记入仓库", "不写谁赢"):
+            self.assertIn(words, page)
+        self.assertLess(page.index("说明不了"), page.index("## 比的是什么"))
+        sent = (record / "instructions.md").read_bytes().decode("utf-8")
+        for words in ("〔工作目录〕", "和模板不一样的地方", "这一段发的时候没有留底", "从框架存的对话记录里找回来的原文",
+                      "框架另加的话", "硬约束按字面核：约束里写明的事，稿子里读不出来就记失败"):
+            self.assertIn(words, sent)
+        for name, text in (("README.md", page), ("instructions.md", sent)):
+            for target in LINK.findall(outside_fences(text)):
+                if not re.match(r"[a-z]+:", target) and not target.startswith("#"):
+                    self.assertTrue((record / target.split("#")[0]).exists(), (name, target))
+        runs = [("run1", json.loads((record / "mapping.json").read_bytes().decode("utf-8"))),
+                ("run2", json.loads((record / "mapping2.json").read_bytes().decode("utf-8")))]
+        dev = {task["id"]: task for task in self.manifest["tasks"] if task["split"] == "dev"}
+        first = json.loads((EVALS / "results" / "2027-01-01-dev-pilot" / "mapping.json").read_bytes().decode("utf-8"))
+        for label, mapping in runs:
+            self.assertIn(mapping["suite_sha256"], page)
+            self.assertEqual(sorted(mapping["tasks"]), sorted(dev))                            # the 12 dev tasks, no holdout task
+            self.assertEqual({entry["split"] for entry in mapping["tasks"].values()}, {"dev"})
+            self.assertEqual((mapping["failed"], mapping["missing"]), ([], []))
+            for task, entry in mapping["tasks"].items():
+                with self.subTest(run=label, task=task):
+                    for name in ("task.md", "constraints.md"):                               # the same task and sheet as the first run
+                        self.assertEqual(entry["packets"][name], first["tasks"][task]["packets"][name])
+                        self.assertEqual(sha((record / "packets" / label / task / name).read_bytes()), entry["packets"][name])
+                    for arm in mapping["arms"]:
+                        raw = (record / "raw" / label / arm / (task + ".md")).read_bytes()
+                        out = (record / "outputs" / label / arm / (task + ".md")).read_bytes()
+                        self.assertTrue(out.strip())
+                        self.assertIn(out.strip(), raw)                                       # cut out of the reply, not pieced together
+                        self.assertEqual(len(HAN.findall(out.decode("utf-8"))), entry["mechanical"][arm]["hanzi"])
+                    for letter, arm in entry["letters"].items():
+                        self.assertEqual((record / "packets" / label / task / (letter + ".md")).read_bytes(),
+                                         (record / "outputs" / label / arm / (task + ".md")).read_bytes())
+                    for judge in ("j1", "j2"):
+                        verdict = json.loads((record / "verdicts" / label / judge / (task + ".json")).read_bytes().decode("utf-8"))
+                        self.assertEqual(verdict["packets"], {letter: entry["packets"][letter] for letter in entry["letters"]})
+        # Nothing of the machine it ran on, and the stored summary is what the tool prints from the stored verdicts today.
+        for path in sorted(record.rglob("*")):
+            if path.is_file():
+                self.assertNotRegex(path.read_bytes().decode("utf-8"), r"(?<![〕\w.-])/(?:tmp|home|root|Users)/|scratchpad", path.relative_to(record).as_posix())
+        note = "执行和评审是同一类模型；每题每臂两次运行；只跑了开发题；两臂工具许可相同"
+        for kind in ("md", "json"):
+            code, out, err = tool("summarize", "--verdicts", record / "verdicts" / "run1", "--verdicts", record / "verdicts" / "run2",
+                                  "--mapping", record / "mapping.json", "--mapping", record / "mapping2.json",
+                                  "--baseline", "bare", "--note", note, "--format", kind)
+            self.assertEqual(code, 0, err)
+            self.assertEqual(out, (record / ("summary." + kind)).read_bytes().decode("utf-8"))
+        printed = (record / "summary.md").read_bytes().decode("utf-8")
+        for line in printed.split("\n"):
+            if line.startswith("| ") and "／" in line:                                        # every row of the printed table is in the record
+                self.assertIn(line, page)
 
     def test_json_under_docs_evals_cannot_be_taken_for_a_hashed_word_list(self):
         for path in sorted(EVALS.rglob("*.json")):
