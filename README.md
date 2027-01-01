@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/versions.md"><img alt="版本 r5.66" src="docs/images/home/badge-version.svg" width="91" height="26"></a>
+  <a href="docs/versions.md"><img alt="版本 r5.67" src="docs/images/home/badge-version.svg" width="91" height="26"></a>
   <a href="docs/style-cards.md"><img alt="风格卡 83 张" src="docs/images/home/badge-cards.svg" width="101" height="26"></a>
   <a href="docs/tools.md"><img alt="脚本需要 Python 3.9+" src="docs/images/home/badge-python.svg" width="129" height="26"></a>
   <a href="LICENSE"><img alt="许可 MIT" src="docs/images/home/badge-license.svg" width="79" height="26"></a>
