@@ -177,7 +177,9 @@ class WhoSpeaksWithoutANameList(unittest.TestCase):
         self.assertNotIn("dialogue_lines.py（", out)
 
     def test_the_stored_sample_whose_lines_all_name_their_speaker(self):
-        code, out, err = scan(ROOT / "demo" / "02-deai-hints" / "before.md", "--format", "text")
+        # The sample is read from the repository beside this test: the built package does not carry this demo.
+        sample = Path(__file__).resolve().parents[1] / "demo" / "02-deai-hints" / "before.md"
+        code, out, err = scan(sample, "--format", "text")
         self.assertEqual(code, 0, out + err)
         self.assertNotIn("没写明说话人", out)
 
