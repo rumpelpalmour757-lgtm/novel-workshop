@@ -57,6 +57,13 @@ unattributed when it cannot name the subject or when the tag describes speech th
 also leaves a line unattributed when the sentence the colon closes brings in something written, posted or listed (a
 letter, a message, a notice, a list: 写, 告示, 信里, 列了, 如下 …), or when the line itself is a list (一、…, or
 words in quotes joined by 、): there the quoted words may be nobody's speech, and a line left open costs less.
+
+Without --names (and with no speakers in the voice file) the command line does not know who is in the chapter, so a
+line left open then says nothing about the text. It looks for names in the plainest speaking tags next to a line
+(“……”老郝说。 老郝说：“……”), sorts by the names it finds and says so in the report; when it finds none it says that
+nothing was sorted and shows the command to run. A name given with --names that never occurs in the text is named in
+the report. Both are told in the JSON under `name_list`, a key that is only there when there is something to tell:
+with --names and every name found, the report is what it always was.
 """
 import argparse
 import bisect
@@ -128,6 +135,39 @@ CLAUSE = "，,：:"
 # 老周身后的一个人, 宋青旁边的张三: the name only says where the other person stands, it is not the subject (r5.54 review)
 OWNED = re.compile(r"(?:身后|身边|身旁|身前|旁边|边上|背后|后面|后头|前面|对面|跟前|手下|左右|那边|这边)?的")
 SPACE = " \t\u3000"
+# Finding names when none were given: only the plainest speaking tag counts, two or three Han characters and a
+# speaking verb with nothing else in the clause (“……”老郝说。 老郝说：“……”). A character from AUTO_STOP in the
+# candidate means it is a pronoun, an adverb, a gesture or a source of hearsay (他低声, 又, 点头, 广播里, 俗话), not a
+# name. Names that contain one of these characters are missed; a missed name costs less than a made-up one.
+AUTO_STOP = frozenset(
+    "他她它我你您咱谁们人家方个位名些这那哪某每各另其自己"
+    "的地得着了过又也都还才就只便却再很太更最不没未别即刻忙紧续于是而此么样时后先正在刚已曾将要会能可"
+    "一二两三几半边起直复常然忽突竟果依仍"
+    "声笑哭叹气头手眼口嘴唇牙脸眉身脚步肩"
+    "低高轻重冷苦微淡缓慢快急慌惊喜怒厉柔悄暗默沉顿停愣怔忍想思疑豫吟息吸"
+    "点摇抬转回看望瞪盯走站坐跑进出开关拿放举伸摆挥耸咬接跟随对向朝把被给让叫请听"
+    "说问道讲喊嚷吼骂答应话语言句里上下中内外旁前远近处认真故意")
+# Words that stand where a name would when the tag has no subject (“……”无奈道。), and sources of hearsay.
+AUTO_NOT_NAMES = frozenset((
+    "广播", "电视", "新闻", "喇叭", "电话", "俗话", "老话", "常言", "古语", "传闻", "报纸",
+    "随便", "平静", "干脆", "老实", "无奈", "诚恳", "坦白", "明白", "客气", "温和", "严肃", "简单", "仔细", "大方", "爽快",
+    "痛快", "勉强", "含糊", "结巴", "支吾", "吞吐", "商量", "试探", "打趣", "调侃", "抱怨", "埋怨", "嘲讽", "讽刺", "安慰",
+    "催促", "感慨", "惊呼", "尖叫", "咆哮", "呢喃", "呵斥", "命令", "哀求", "恳求", "央求", "附和", "赞同", "同意", "反驳",
+    "辩解", "抗议", "承认", "否认", "宣布", "强调", "建议", "提议", "表示", "指出", "认为", "觉得", "小心", "耐心", "好奇",
+    "兴奋", "激动", "紧张", "尴尬", "得意", "委屈", "生硬", "干巴巴", "结结巴巴",
+    # words of the narration that stand before 说 or 道 without anyone speaking (按理说，比如说：)
+    "按理", "照理", "论理", "比如", "比方", "譬如", "例如", "诸如", "所以", "因为", "虽然", "如果", "假如", "除非", "至于",
+    "坦率", "坦诚", "严格", "准确", "确切", "具体", "笼统", "顺势", "顺带", "顺便", "附带", "总体", "总的来", "反过来",
+    "换句话", "俗语", "谚语", "古话", "书里", "书上", "传说", "据传", "电台", "报上", "报纸上", "网上", "信里", "信上"))
+# 电台报道, 书上写道: with 道 these are a report or something written, not a tag after a name
+AUTO_NOT_BEFORE = {"道": "报写"}
+AUTO_VERBS = "|".join(re.escape(w) for w in SPEECH)
+AUTO_TAG_AFTER = re.compile(r"[ \t\u3000]*([一-鿿]{2,3}?)(%s)(?:着|了)?(?:一句|一声)?[ \t\u3000]*(?=[，。！？；：,.!?;:“「『\r\n]|$)"
+                            % AUTO_VERBS)
+AUTO_TAG_BEFORE = re.compile(r"(?:^|[。！？!?…；;，,：:”」』\r\n])[ \t\u3000]*([一-鿿]{2,3}?)(%s)[ \t\u3000]*[：:，,]?[ \t\u3000]*$"
+                             % AUTO_VERBS)
+AUTO_TAGS_MIN = 2  # speaking tags with the name; one is enough when the name stands AUTO_SEEN_MIN times in the text
+AUTO_SEEN_MIN = 3
 
 
 def tail_sentence(text, width=40):
@@ -217,6 +257,49 @@ def load_voices(data):
         raise ValueError("cases must be a list of {word, chapter, was, now, decided, speaker, scope, note}: one line the "
                          "author decided, with the chapter, the line before and after, and who decided when")
     return speakers, narration_only
+
+
+def detect_names(text, paragraph_mode="blank"):
+    """Names read from the plainest speaking tags next to a line, in the order they first stand in the text. Used only
+    when no name was given. Conservative: see AUTO_STOP."""
+    tags, plain = {}, set()  # plain: names seen in a tag with a verb other than a bare 道
+
+    def note(match):
+        if not match:
+            return
+        word, verb = match.group(1), match.group(2)
+        if (word in PRONOUNS or word in PEOPLE or word in AUTO_NOT_NAMES or word[0] == word[1]
+                or any(ch in AUTO_STOP for ch in word) or any(w in word for w in SPEECH)
+                or len(verb) == 1 and word[-1] in NOT_SPEECH_BEFORE.get(verb, "") + AUTO_NOT_BEFORE.get(verb, "")):
+            return
+        tags[word] = tags.get(word, 0) + 1
+        if verb != "道":
+            plain.add(word)
+
+    for _, paragraph in paragraphs_of(text, paragraph_mode):
+        quotes = [m for m in QUOTE.finditer(paragraph) if next(g for g in m.groups() if g is not None).strip()]
+        for k, m in enumerate(quotes):
+            note(AUTO_TAG_BEFORE.search(paragraph[quotes[k - 1].end() if k else 0:m.start()]))
+            note(AUTO_TAG_AFTER.match(paragraph, m.end()))
+    # 老郝哼道, 丁穗奇道: three characters before a bare 道 are a name, or a name of two and how he says it (哼道, 奇道,
+    # 怒道). They count as a name only when the text also has them without 道 right after, and does not use the first
+    # two on their own more often; otherwise the tags go to the first two when the text uses those on their own.
+    for word in [w for w in tags if len(w) == 3 and w not in plain]:
+        whole, short = text.count(word), text.count(word[:2]) - text.count(word)
+        if whole > text.count(word + "道") and short <= whole:
+            continue
+        count = tags.pop(word)
+        if (short and (word[:2] in tags or short >= AUTO_SEEN_MIN) and word[0] != word[1]
+                and word[:2] not in PEOPLE and word[:2] not in AUTO_NOT_NAMES):
+            tags[word[:2]] = tags.get(word[:2], 0) + count
+    found = [w for w, n in tags.items() if n >= AUTO_TAGS_MIN or text.count(w) >= AUTO_SEEN_MIN]
+    # 老郝又说 read as a name of three characters: the shorter name it starts with is the name
+    found = [w for w in found if not any(w != other and w.startswith(other) for other in found)]
+    # 他支吾说, 阿青支吾道: a word that stands between a pronoun or another of the names and a speaking verb is how that
+    # person speaks, not a name of its own. Only there: 她问他老郝去哪了 and 阿青老郝两个人 leave 老郝 a name.
+    owners = "|".join(re.escape(w) for w in sorted(PRONOUNS + tuple(found), key=len, reverse=True))
+    found = [w for w in found if not re.search("(?:%s)%s(?:%s)" % (owners, re.escape(w), AUTO_VERBS), text)]
+    return sorted(found, key=text.find)
 
 
 def paragraphs_of(text, paragraph_mode):
@@ -472,8 +555,10 @@ class Who:
         return None, [name] if name else [], None  # “走。”老周转身出门。 may be his line; not on its own evidence
 
 
-def inspect(text, paragraph_mode="blank", names=(), voices=None, long_lines=False):
-    """long_lines (r5.54, --long-lines): also flag lines of LONG_MIN Han characters or more; off unless asked for."""
+def inspect(text, paragraph_mode="blank", names=(), voices=None, long_lines=False, auto_names=False):
+    """long_lines (r5.54, --long-lines): also flag lines of LONG_MIN Han characters or more; off unless asked for.
+    auto_names: with no names and no speakers in the voice file, read the names from the speaking tags (detect_names)
+    and say so under name_list; the command line asks for it, a caller of this function gets it only when it asks."""
     if paragraph_mode not in {"blank", "line"}:
         raise ValueError("paragraph_mode must be blank or line")
     if voices is not None:
@@ -481,8 +566,12 @@ def inspect(text, paragraph_mode="blank", names=(), voices=None, long_lines=Fals
         cases = voices.get("cases", [])
     else:
         speakers, narration_only, cases = {}, [], []
+    given = list(dict.fromkeys(names))
+    detect = bool(auto_names) and not given and not speakers
+    detected = detect_names(text, paragraph_mode) if detect else []
     aliases = {name: sorted(set([name] + speakers.get(name, {}).get("aliases", [])), key=len, reverse=True)
-               for name in list(dict.fromkeys(list(names) + list(speakers)))}
+               for name in list(dict.fromkeys(given + detected + list(speakers)))}
+    not_found = [name for name in given if not any(word in text for word in aliases[name])]
     who = Who(aliases)
     starts = [0] + [m.end() for m in re.finditer("\n", text)]
 
@@ -569,7 +658,7 @@ def inspect(text, paragraph_mode="blank", names=(), voices=None, long_lines=Fals
             last_sentence = tail_sentence(paragraph)  # 他们管这叫“回潮”。: the quoted word is part of the narration
         tagged = False
     by_speaker = {name: [x for x in lines if x["speaker"] == name] for name in aliases}
-    return {
+    report = {
         "speakers": {name: items for name, items in by_speaker.items() if items},
         "unattributed": [x for x in lines if x["speaker"] is None],
         "attribution_review": attribution_review(lines),
@@ -579,6 +668,12 @@ def inspect(text, paragraph_mode="blank", names=(), voices=None, long_lines=Fals
         "limits": LIMITS,
         "long_lines_listed": bool(long_lines),
     }
+    if detect or not_found:
+        # Only when there is something to tell: with names given and all of them in the text, the report has the keys
+        # it always had.
+        report["name_list"] = {"source": "auto" if detected else "none" if detect else "given",
+                               "auto_detected": detected, "not_found": not_found}
+    return report
 
 
 def attribution_review(lines):
@@ -659,29 +754,58 @@ def exchanges_report(report):
 def text_report(report, exchanges=False):
     out = ["台词分栏：%s（sha256 %s…），台词 %d 处" % (report.get("file", ""), report.get("sha256", "")[:12],
                                                  report["dialogue_lines"])]
+    name_list = report.get("name_list") or {}
+    source, missing = name_list.get("source"), name_list.get("not_found") or []
+    # Nothing to sort by: no name given and none found, or none of the given names stands in the text. A line left
+    # open then says nothing about the text, and the report must not read as if it did.
+    unsorted = source == "none" or bool(missing) and not report["speakers"]
+    command = "python3 dialogue_lines.py %s --names 甲,乙" % (report.get("file") or "CHAPTER")
+    if source == "auto":
+        out.append("没给 --names：下面的人名是从“某某说／问”这类说话标签里自动认的：%s。可能漏人，也可能认错；"
+                   "给了 --names 就只按给的名单分栏，例如：%s" % ("、".join(name_list["auto_detected"]), command))
+    elif source == "none":
+        out.append("没给 --names，也没能从说话标签里认出人名：这次没有按人分栏，下面列的台词不表示原文没写是谁说的。"
+                   "给出人名再跑一遍，例如：%s" % command)
+    for name in missing:
+        out.append("--names 里的“%s”在正文里一次也没出现：看看是不是写法不一样（全名、小名、称呼），或者这一章没有这个人。"
+                   % name)
     for name, items in report["speakers"].items():
         voice = report["voices"].get(name)
         out += ["", "== %s，%d 处%s" % (name, len(items), "（%s）" % voice if voice else "")]
         out += ["  第 %d 行  %s%s" % (x["line"], x["text"], "（按前面%s的动作认的）" % name if x["basis"] == "beat" else "")
                 for x in items]
     if report["unattributed"]:
-        out += ["", "== 叙述里没写明是谁说的，%d 处（按上下文自己认）" % len(report["unattributed"])]
+        if unsorted:
+            heading = "== 没有按人分栏，%d 处（没有可用的人名，不表示原文没写是谁说的）"
+        elif source == "auto":
+            heading = "== 没分到人的，%d 处（人名是自动认的，可能漏了人；按上下文自己认）"
+        else:
+            heading = "== 叙述里没写明是谁说的，%d 处（按上下文自己认）"
+        out += ["", heading % len(report["unattributed"])]
         out += ["  第 %d 行  %s%s" % (x["line"], x["text"], "（可能是：%s）" % "、".join(x["candidates"])
                                     if x["candidates"] else "") for x in report["unattributed"]]
     review = report.get("attribution_review") or {}
     places = []
+    # With names the script found itself, a line left open may be one whose speaker it missed: it was not sorted, and
+    # that is all the report may say.
+    open_run, open_line = ("没分到人", "没分到人") if source == "auto" else ("没写明是谁说的", "没写是谁")
     for run in review.get("runs", []):
         named = run["last_named_before"]
-        places.append((run["first_line"], "  第 %d—%d 行：连着 %d 句没写明是谁说的%s" % (
-            run["first_line"], run["last_line"], run["count"],
+        places.append((run["first_line"], "  第 %d—%d 行：连着 %d 句%s%s" % (
+            run["first_line"], run["last_line"], run["count"], open_run,
             "（前面最后写明的是第 %d 行%s）" % (named["line"], named["speaker"]) if named else "")))
     for item in review.get("after_narration", []):
-        places.append((item["line"], "  第 %d 行：隔了一段叙述（约 %d 个汉字）再开口，没写是谁%s" % (
-            item["line"], item["narration_han"], "（可能是：%s）" % "、".join(item["candidates"]) if item["candidates"] else "")))
+        places.append((item["line"], "  第 %d 行：隔了一段叙述（约 %d 个汉字）再开口，%s%s" % (
+            item["line"], item["narration_han"], open_line, "（可能是：%s）" % "、".join(item["candidates"]) if item["candidates"] else "")))
     for item in review.get("by_action_before", []):
         places.append((item["line"], "  第 %d 行：按前面%s的动作认的（读者也会这样认）" % (item["line"], item["speaker"])))
     if places:
         out += ["", "== 谁在说：要回头读的地方（只是位置，不是判定）"]
+        if unsorted:
+            out.append("  这次没有可用的人名：下面的“没写明是谁说的”只表示脚本没有人名可认，给了 --names 再看这一节。")
+        elif source == "auto":
+            out.append("  人名是自动认的（%s）：没认出来的人说的话也会列在下面，“没分到人”不表示原文没写是谁说的；"
+                       "名单不全或认错了，给 --names 再看这一节。" % "、".join(name_list["auto_detected"]))
         out += [text for _, text in sorted(places, key=lambda x: x[0])]
         out.append("  怎样看：两个人一来一回、读者跟得上的，可以不动；新人插话、换了人、隔了叙述再开口、前一句其实是另一个人接的地方，"
                    "补“某某说／问”就够，不必加动作；按前面动作认错了的，补上真正说话的人；原稿没有依据定是谁说的，不猜，问作者"
@@ -717,7 +841,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("chapter", type=Path)
     parser.add_argument("--paragraph-mode", choices=("blank", "line"), default="blank")
-    parser.add_argument("--names", default="", help="speakers to sort by, separated by commas (，、 also work)")
+    parser.add_argument("--names", default="",
+                        help="speakers to sort by, separated by commas (，、 also work); without it (and with no "
+                             "speakers in --voices) the names are read from the speaking tags and the report says so")
     parser.add_argument("--voices", type=Path, help="the book's voice file (speakers, aliases, avoid, narration_only)")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--exchanges", action="store_true",
@@ -730,7 +856,8 @@ def main():
         data = args.chapter.read_bytes()
         names = [n.strip() for n in re.split(r"[,，、]", args.names) if n.strip()]
         voices = json.loads(args.voices.read_text(encoding="utf-8")) if args.voices else None
-        report = inspect(data.decode("utf-8-sig"), args.paragraph_mode, names, voices, args.long_lines)
+        report = inspect(data.decode("utf-8-sig"), args.paragraph_mode, names, voices, args.long_lines,
+                         auto_names=True)
         report.update({"file": str(args.chapter), "sha256": hashlib.sha256(data).hexdigest()})
         print(text_report(report, args.exchanges) if args.format == "text" else json.dumps(report, ensure_ascii=False, indent=2))
         return 0
