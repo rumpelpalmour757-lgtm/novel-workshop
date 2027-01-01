@@ -1,0 +1,1212 @@
+#!/usr/bin/env python3
+"""Bookkeeping for the fixed evaluation suite under docs/evals/.
+
+This tool never runs a model, writes fiction or judges anything. It checks the suite, writes the requests an executor
+receives, turns the outputs of two or three arms into anonymous packets, and adds up the verdicts judges hand back.
+What differs between arms is only whether a skill is loaded and which one; the request file is the same for all.
+
+Usage (from the repository root):
+  python -I -B tools/eval_suite.py validate [--suite DIR] [--list] [--format text|json]
+  python -I -B tools/eval_suite.py prompts --out DIR --split dev|holdout|all [--ids E01 ...] [--arms bare skill]
+  python -I -B tools/eval_suite.py blind --outputs DIR --out DIR --mapping FILE --seed TEXT [--plan FILE] [--strip-reported]
+  python -I -B tools/eval_suite.py verdict-template --packets DIR --out DIR
+  python -I -B tools/eval_suite.py summarize --verdicts DIR --mapping FILE [--baseline ARM] [--note TEXT]
+
+Exit codes: 0 fine, 1 something to look at (findings, leaks, outputs that could not be judged, missing or refused
+verdicts), 2 usage or input error (a file that cannot be read as what it should be is an input error, not a finding).
+The protocol this serves is skills/novel-workshop/references/skill-evaluation.md; the words for results are the ones
+darwin_eval.py uses (A | B | tie | insufficient | untested, then improved | same | regressed after the reveal).
+"""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
+REPO = Path(__file__).resolve().parents[1]
+DEFAULT_SUITE = REPO / "docs" / "evals" / "suite-v1"
+SCHEMA = "eval-suite/1"
+HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")  # the same ranges chapter_stats.py counts
+CJK_RUN = re.compile(r"[㐀-䶿一-鿿豈-﫿，。！？；：、“”‘’（）《》…—·「」『』A-Za-z0-9]{14,}")
+LEAK_RUN, LEAK_MIN_HAN = 14, 10
+PROBE_MIN_HAN = 4  # a request or a kept line shorter than this is too ordinary to look for on its own
+SQUEEZE = re.compile(r"[\s*_~`]+")  # whitespace and markdown emphasis, dropped on both sides before matching
+TYPES = {  # type: (how many, heading of the second section, source range, source_kind)
+    "revise-heavy": (5, "原文", [600, 900], "workshop-written, stock AI phrasing on purpose"),
+    "revise-draft": (7, "原文", [600, 900], "workshop-written first draft from a brief, brief and raw output not kept"),
+    "keep": (4, "原文", [500, 800], "workshop-written, stands in for accepted human text"),
+    "draft": (6, "写作要求", None, "workshop-written brief"),
+    "dialogue": (2, "原文", [500, 800], "workshop-written, on-the-nose dialogue on purpose"),
+}
+DRAFT_OUTPUT = [900, 1200]
+GENRES = ("都市高武", "玄幻升级", "现代言情", "古言/武侠", "悬疑刑侦", "科幻", "年代/乡土现实", "职场/市井")
+SPLITS = {"dev": "开发题", "holdout": "最终留出题"}
+KINDS = {"fact": "事实", "line": "原句", "scope": "范围", "brief": "要求", "ending": "结尾"}
+TOP_KEYS = {"schema", "suite", "created", "dimensions", "tasks"}
+TASK_KEYS = {"id", "type", "genre", "split", "file", "sha256", "request", "source_kind", "names", "length_hanzi",
+             "hard_constraints", "dimensions"}
+OPTIONAL_KEYS = {"moved_to_dev", "ask_damaged"}
+HARD_DIMENSION = "constraints"  # the dimension the listed hard constraints are answered under
+DIM_KEYS = {"id", "name", "hard", "applies_to", "question"}
+LETTERS = "ABC"
+MODES = {"self_check": "自查（不是盲评）", "independent_agent": "独立评审（模型）", "human": "人读"}
+WORDS = {"improved": "改善", "same": "持平", "regressed": "退步", "insufficient": "证据不足", "untested": "未测"}
+OUTCOMES = tuple(WORDS)
+IDENTITY = ("小说写作工坊", "novel-workshop", "SKILL.md", "CONSTITUTION", "交付门", "工坊宪法")
+# What a skill arm writes around its prose. Ordinary words too, so these are reported and never stripped: the
+# coordinator reads the place and, if it is a note and not prose, moves the note out of every arm's judged file.
+DELIVERY = ("交稿说明", "交付说明", "改稿说明", "修改说明", "技法卡", "改稿卡", "文风卡", "工坊", "技能")
+STRONG, WEAK = "技能或工坊的名字", "交付说明里常见的词（只报，不去）"
+# A CJK character is a word character, so no \b here: "依据r5.66版" has to match, and only ASCII may not precede.
+VERSION_LIKE = re.compile(r"(?<![A-Za-z0-9])r\d+\.\d+[A-Za-z0-9.\-]*")
+# ASCII segments only, so "他/她/它" is not a path; a match must also hold a letter, so "2027/01/05" is not one either.
+PATH_LIKE = re.compile(r"(?<![A-Za-z0-9_.\-/\\])(?:[A-Za-z]:[\\/]|~/|\.{1,2}/|/)(?:[A-Za-z0-9_.\-]+[\\/])+[A-Za-z0-9_.\-]*"
+                       r"|(?<![A-Za-z0-9_.\-/\\])[A-Za-z0-9_\-]+(?:/[A-Za-z0-9_.\-]+)+\.(?:md|txt|json|py)(?![A-Za-z0-9_])")
+
+
+class InputError(ValueError):
+    """The command cannot go on with what it was given (exit 2)."""
+
+
+def need(condition, message):
+    if not condition:
+        raise InputError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def hanzi(text):
+    return len(HAN.findall(text))
+
+
+def dump(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data if isinstance(data, bytes) else data.replace("\r\n", "\n").encode("utf-8"))
+
+
+def load_json(path, what):
+    try:
+        return json.loads(Path(path).read_bytes().decode("utf-8"))
+    except OSError as error:
+        raise InputError("%s读不到：%s（%s）" % (what, path, error.strerror or error))
+    except (UnicodeDecodeError, ValueError) as error:
+        raise InputError("%s不是 UTF-8 的 JSON：%s（%s）" % (what, path, error))
+
+
+def identifier(value):  # the rule darwin_eval.py applies to task and dimension ids
+    return (isinstance(value, str) and bool(value.strip()) and value not in {".", ".."} and value.isascii()
+            and not any(char in value for char in "/\\\t\r\n\0"))
+
+
+def empty_dir(path, what):
+    need(not path.exists() or (path.is_dir() and not any(path.iterdir())), "%s已经有东西了，不覆盖：%s" % (what, path))
+
+
+def split_task(text, task_id):
+    """A task file is '# ID', '## 作者的话' with the request, then '## 原文' or '## 写作要求'. Nothing else."""
+    lines = text.split("\n")
+    heads = [(index, line) for index, line in enumerate(lines) if line.startswith("#")]
+    if (len(heads) != 3 or heads[0] != (0, "# " + task_id) or heads[1][1] != "## 作者的话"
+            or heads[2][1] not in ("## 原文", "## 写作要求")):
+        return None
+    return ("\n".join(lines[heads[1][0] + 1:heads[2][0]]).strip(), heads[2][1][3:],
+            "\n".join(lines[heads[2][0] + 1:]).strip())
+
+
+def read_task(suite, task):
+    """(request section, second heading, body, raw bytes) of a task whose bytes match the manifest pin."""
+    path = suite / task["file"]
+    need(path.is_file(), "题目文件不在：%s" % task["file"])
+    raw = path.read_bytes()
+    need(sha(raw) == task["sha256"], "%s 和清单里的 sha256 对不上，先跑 validate" % task["file"])
+    parts = split_task(raw.decode("utf-8"), task["id"])
+    need(parts, "%s 不是“# 题号／## 作者的话／## 原文或写作要求”的写法" % task["file"])
+    return parts + (raw,)
+
+
+def word(value, allowed):
+    """A string that is one of the allowed ones. A list or a number in its place is just not one of them."""
+    return isinstance(value, str) and value in allowed
+
+
+def load_suite(suite):
+    data = load_json(suite / "suite.json", "题集清单")
+    need(isinstance(data, dict) and isinstance(data.get("tasks"), list) and isinstance(data.get("dimensions"), list),
+         "题集清单要有 tasks 和 dimensions 两个列表：%s" % (suite / "suite.json"))
+    need(all(isinstance(d, dict) and set(d) >= DIM_KEYS and identifier(d["id"]) and isinstance(d["hard"], bool)
+             and isinstance(d["name"], str) and isinstance(d["question"], str)
+             and isinstance(d["applies_to"], list) and all(word(kind, TYPES) for kind in d["applies_to"])
+             for d in data["dimensions"]),
+         "清单里有写坏的维度，先跑 validate")
+    dims = {d["id"] for d in data["dimensions"]}
+    need(all(isinstance(t, dict) and identifier(t.get("id")) and isinstance(t.get("file"), str)
+             and isinstance(t.get("sha256"), str) and isinstance(t.get("hard_constraints"), list)
+             and all(isinstance(c, dict) and all(isinstance(c.get(k), str) for k in ("id", "kind", "text"))
+                     for c in t["hard_constraints"])
+             and isinstance(t.get("dimensions"), list) and all(word(d, dims) for d in t["dimensions"])
+             and word(t.get("split"), SPLITS) and word(t.get("type"), TYPES)
+             and isinstance(t.get("length_hanzi"), dict) and pair_of_ints(t["length_hanzi"].get("output"))
+             for t in data["tasks"]), "清单里有写坏的题，先跑 validate")
+    return data
+
+
+def asks_damaged(task):
+    """Whether judges are asked, output by output, if something that worked in the source was changed."""
+    return task["type"] == "keep" or task.get("ask_damaged") is True
+
+
+# ---------------------------------------------------------------- validate
+
+def rule_files(paths):
+    for root in paths:
+        files = [root] if root.is_file() else sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
+        for path in files:
+            if "__pycache__" not in path.parts and path.suffix.lower() not in (".png", ".jpg", ".zip", ".pyc"):
+                yield path
+
+
+def squeeze(text):
+    return SQUEEZE.sub("", text)
+
+
+def read_rules(paths):
+    """[(path, text without whitespace and markdown emphasis)] and the rule files that are not UTF-8."""
+    texts, unreadable = [], []
+    for path in rule_files(paths):
+        try:
+            texts.append((path, squeeze(path.read_bytes().decode("utf-8"))))
+        except UnicodeDecodeError:
+            unreadable.append(path)
+    return texts, unreadable
+
+
+def leak_check(texts, rule_texts, probes=()):
+    """Task text that turns up in rule text: [(task id, what it is, rule file, the shared words)].
+
+    Two nets. A run of 14 or more characters (汉字, Chinese punctuation, ASCII letters and digits; at least 10 汉字 in
+    any 14) shared by a task file and a rule file. And the probes, looked for whole: each is (task id, what, words),
+    which is how a request, a line that must be kept or an invented name shorter than 14 characters is caught.
+    A sentence under 14 characters that is none of those, or one with a few characters changed, passes: people read.
+    """
+    grams = {}
+    for task_id, text in texts.items():
+        for run in CJK_RUN.findall(squeeze(text)):
+            for start in range(len(run) - LEAK_RUN + 1):
+                gram = run[start:start + LEAK_RUN]
+                if hanzi(gram) >= LEAK_MIN_HAN:
+                    grams.setdefault(gram, task_id)
+    found = []
+    for path, text in rule_texts:
+        here = []
+        for run in CJK_RUN.findall(text):
+            start = 0
+            while start <= len(run) - LEAK_RUN:
+                task_id = grams.get(run[start:start + LEAK_RUN])
+                if task_id is None:
+                    start += 1
+                    continue
+                end = start + 1
+                while end <= len(run) - LEAK_RUN and run[end:end + LEAK_RUN] in grams:
+                    end += 1
+                here.append((task_id, "题目文字", path, run[start:end - 1 + LEAK_RUN]))
+                start = end - 1 + LEAK_RUN
+        for task_id, what, words in probes:
+            if words in text and not any(words in overlap for _, _, _, overlap in here):
+                here.append((task_id, what, path, words))
+        found += [item for index, item in enumerate(here) if item not in here[:index]]
+    return found
+
+
+def pair_of_ints(value):
+    return (isinstance(value, list) and len(value) == 2 and all(type(v) is int for v in value) and 0 < value[0] <= value[1])
+
+
+def check_suite(suite, rules):
+    """(every finding as one Chinese sentence, one row per task for --list, what was scanned and moved)."""
+    out, rows, texts, probes = [], [], {}, []
+    path = suite / "suite.json"
+    raw = path.read_bytes() if path.is_file() else None
+    need(raw is not None, "没有找到题集清单：%s" % path)
+    if raw.startswith(b"\xef\xbb\xbf") or b"\r" in raw:
+        out.append("suite.json 带 BOM 或回车符，要存成不带 BOM、只有 LF 的 UTF-8")
+    data = load_json(path, "题集清单")
+    need(isinstance(data, dict), "suite.json 最外层要是一个对象")
+    if set(data) != TOP_KEYS:
+        out.append("suite.json 最外层的键应当正好是 %s，现在是 %s" % (sorted(TOP_KEYS), sorted(data)))
+    if data.get("schema") != SCHEMA:
+        out.append("schema 应当是 %s" % SCHEMA)
+    if data.get("suite") != suite.resolve().name:
+        out.append("suite 应当和文件夹同名（%s）" % suite.resolve().name)
+    if not (isinstance(data.get("created"), str) and data["created"].strip()):
+        out.append("created 要写一句话：日期和文本的来历")
+    dims = {}
+    for dim in data.get("dimensions") if isinstance(data.get("dimensions"), list) else []:
+        ok = (isinstance(dim, dict) and set(dim) == DIM_KEYS and identifier(dim["id"]) and dim["id"] not in dims
+              and isinstance(dim["hard"], bool) and isinstance(dim["applies_to"], list) and dim["applies_to"]
+              and all(word(kind, TYPES) for kind in dim["applies_to"])
+              and all(isinstance(dim[key], str) and dim[key].strip() for key in ("name", "question")))
+        if ok:
+            dims[dim["id"]] = dim
+        else:
+            out.append("维度写坏了或编号重复：%s" % json.dumps(dim, ensure_ascii=False)[:80])
+    if not dims:
+        out.append("dimensions 要是非空的列表")
+    tasks = data.get("tasks") if isinstance(data.get("tasks"), list) else []
+    ids = [t.get("id") if isinstance(t, dict) else None for t in tasks]
+    if ids != ["E%02d" % n for n in range(1, 25)]:
+        out.append("tasks 应当正好 24 道，编号 E01 到 E24，按编号排")
+    seen_files, seen_constraints, per_split, moved_ids = set(), set(), {}, []
+    for task in tasks:
+        tid = task.get("id") if isinstance(task, dict) else None
+        if not isinstance(task, dict) or not identifier(tid):
+            out.append("有一道题不是对象或没有合格的 id")
+            continue
+        say = lambda message, tid=tid: out.append("%s：%s" % (tid, message))
+        extra = set(task) ^ TASK_KEYS
+        if extra - OPTIONAL_KEYS or not TASK_KEYS <= set(task):
+            say("键应当正好是 %s（可另带 %s），多了或少了 %s" % (
+                sorted(TASK_KEYS), "、".join(sorted(OPTIONAL_KEYS)), sorted(extra - OPTIONAL_KEYS)))
+            continue
+        kind, genre, split = task["type"], task["genre"], task["split"]
+        if not (word(kind, TYPES) and word(genre, GENRES) and word(split, SPLITS)):
+            say("type、genre、split 里有不认识的值")
+            continue
+        count, heading, source_range, source_kind = TYPES[kind]
+        if task["source_kind"] != source_kind:
+            say("source_kind 应当是“%s”" % source_kind)
+        moved = task.get("moved_to_dev")
+        moved_ok = (split == "dev" and isinstance(moved, dict) and set(moved) == {"date", "reason"}
+                    and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(moved.get("date")))
+                    and isinstance(moved.get("reason"), str) and bool(moved["reason"].strip()))
+        if moved is not None and not moved_ok:
+            say("moved_to_dev 只能出现在已经转成开发题的题上，写 date（YYYY-MM-DD）和 reason")
+        if moved is not None and moved_ok:
+            moved_ids.append(tid)
+        # A holdout task that was used to change rules is a dev task from then on; the suite was still laid out
+        # with it in the holdout half, and that layout is what the counts below are about.
+        per_split.setdefault("holdout" if moved is not None and moved_ok else split, []).append((kind, genre))
+        if "ask_damaged" in task and not (task["ask_damaged"] is True and kind in ("revise-heavy", "revise-draft", "dialogue")):
+            say("ask_damaged 只能写 true，只用在 revise-heavy、revise-draft、dialogue 题上（keep 题本来就问）")
+        lengths = task["length_hanzi"]
+        if not (isinstance(lengths, dict) and set(lengths) == {"source", "output"} and pair_of_ints(lengths["output"])
+                and lengths["source"] == source_range and (kind != "draft" or lengths["output"] == DRAFT_OUTPUT)):
+            say("length_hanzi 应当是 {source: %s, output: [最少, 最多]}%s" % (
+                json.dumps(source_range), "，draft 的 output 是 %s" % DRAFT_OUTPUT if kind == "draft" else ""))
+            lengths = None
+        wanted = task["dimensions"]
+        if not (isinstance(wanted, list) and wanted and all(isinstance(d, str) for d in wanted)
+                and len(set(wanted)) == len(wanted) and all(d in dims and kind in dims[d]["applies_to"] for d in wanted)):
+            say("dimensions 要是不重复的维度编号，而且都适用于 %s" % kind)
+        names = task["names"]
+        if not (isinstance(names, list) and names and all(isinstance(n, str) and len(n.strip()) >= 2 for n in names)
+                and len(set(names)) == len(names)):
+            say("names 要列出这道题里编出来的人名、地名，每个至少两个字，不重复")
+            names = []
+        constraints = task["hard_constraints"] if isinstance(task["hard_constraints"], list) else []
+        kinds = []
+        for item in constraints:
+            ok = (isinstance(item, dict) and {"id", "kind", "text"} <= set(item) <= {"id", "kind", "text", "literal"}
+                  and all(isinstance(item[key], str) and item[key].strip() for key in item)
+                  and re.fullmatch(re.escape(tid) + r"-H\d+", item["id"])
+                  and item["id"] not in seen_constraints and item["kind"] in KINDS)
+            if not ok:
+                say("硬约束写坏了或编号重复（编号形如 %s-H1）：%s" % (tid, json.dumps(item, ensure_ascii=False)[:60]))
+                continue
+            seen_constraints.add(item["id"])
+            kinds.append(item["kind"])
+        if kind == "draft":
+            if kinds.count("ending") != 1 or "brief" not in kinds:
+                say("draft 题要有 brief 约束，并且正好一条 ending")
+        elif not 4 <= len(kinds) <= 6 or "brief" in kinds or "ending" in kinds:
+            say("这一类题要 4 到 6 条硬约束，不用 brief 和 ending")
+        if task["file"] != "tasks/%s.md" % tid:
+            say("file 应当是 tasks/%s.md" % tid)
+            continue
+        seen_files.add(task["file"])
+        file = suite / task["file"]
+        if not file.is_file():
+            say("题目文件不在：%s" % task["file"])
+            continue
+        raw = file.read_bytes()
+        if raw.startswith(b"\xef\xbb\xbf") or b"\r" in raw:
+            say("题目文件带 BOM 或回车符，sha256 在各平台上就不是同一个意思了")
+        if sha(raw) != task["sha256"]:
+            say("题目文件和清单里的 sha256 对不上（文件现在是 %s）" % sha(raw))
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            say("题目文件不是 UTF-8")
+            continue
+        texts[tid] = text
+        parts = split_task(text, tid)
+        if not parts or parts[1] != heading:
+            say("题目文件应当只有三个标题：# %s、## 作者的话、## %s" % (tid, heading))
+            continue
+        request, _, body = parts
+        if not (isinstance(task["request"], str) and task["request"].strip() and task["request"] in request):
+            say("request 要原样出现在“作者的话”一节里")
+        elif hanzi(task["request"]) >= PROBE_MIN_HAN:
+            probes.append((tid, "作者的话", squeeze(task["request"])))
+        n = hanzi(body)
+        if source_range and not source_range[0] <= n <= source_range[1]:
+            say("原文有 %d 个汉字，不在 %d 到 %d 之间" % (n, source_range[0], source_range[1]))
+        for item in constraints:
+            if isinstance(item, dict) and isinstance(item.get("literal"), str):
+                if item["literal"] not in body:
+                    say("%s 的 literal 在原文里找不到" % item.get("id"))
+                elif hanzi(item["literal"]) >= PROBE_MIN_HAN:
+                    probes.append((tid, "要求原样保留的句子", squeeze(item["literal"])))
+        for name in names:
+            if name not in text:
+                say("names 里的“%s”在题目文件里找不到" % name)
+            else:
+                probes.append((tid, "编出来的人名地名", squeeze(name)))
+        rows.append({"id": tid, "type": kind, "genre": genre, "split": split, "source_hanzi": n if source_range else None,
+                     "output_hanzi": lengths["output"] if lengths else None, "constraints": len(kinds)})
+    for kind, (count, _, _, _) in TYPES.items():
+        have = sum(1 for t in tasks if isinstance(t, dict) and t.get("type") == kind)
+        if have != count:
+            out.append("%s 应当有 %d 道，现在 %d 道" % (kind, count, have))
+    for split, label in SPLITS.items():
+        members = per_split.get(split, [])
+        if len(members) != 12:
+            out.append("%s（%s）应当有 12 道，现在 %d 道%s" % (
+                label, split, len(members), "（转成开发题、带 moved_to_dev 的仍算在留出题这一半里）" if moved_ids else ""))
+        if {kind for kind, _ in members} != set(TYPES):
+            out.append("%s里缺题型：%s" % (label, "、".join(sorted(set(TYPES) - {kind for kind, _ in members}))))
+        if len({genre for _, genre in members}) < 5:
+            out.append("%s里的题材不到 5 种" % label)
+    folder = suite / "tasks"
+    for file in sorted(folder.rglob("*")) if folder.is_dir() else []:
+        if file.is_file() and file.relative_to(suite).as_posix() not in seen_files:
+            out.append("tasks/ 下有清单没列的文件：%s" % file.relative_to(suite).as_posix())
+    shown = lambda file: file.resolve().relative_to(REPO).as_posix() if REPO in file.resolve().parents else file.as_posix()
+    rule_texts, unreadable = read_rules(rules)
+    for file in unreadable:
+        out.append("规则文件不是 UTF-8，没有查：%s" % shown(file))
+    if not rule_texts:
+        out.append("一个规则文件也没有读到，题目文字有没有进规则文本等于没查")
+    for tid, what, file, overlap in leak_check(texts, rule_texts, probes):
+        out.append("%s 的%s出现在规则文本里（%s）：“%s”" % (tid, what, shown(file), overlap))
+    facts = {"rule_files": len(rule_texts), "rule_chars": sum(len(text) for _, text in rule_texts), "moved_to_dev": moved_ids,
+             "holdout_left": sum(1 for row in rows if row["split"] == "holdout")}
+    return out, rows, facts
+
+
+def cmd_validate(args):
+    suite = Path(args.suite)
+    rules = [Path(p) for p in args.rules] if args.rules else [
+        REPO / "skills", REPO / "optional", REPO / "portable-novel-workshop.md", REPO / "portable-style-cards-directions.md"]
+    gone = [str(path) for path in rules if not path.exists()]
+    need(not gone, "要查的规则文本不在：%s" % "、".join(gone))
+    findings, rows, facts = check_suite(suite, rules)
+    if args.format == "json":
+        print(json.dumps({"ok": not findings, "findings": findings, "tasks": rows, "scanned": facts}, ensure_ascii=False, indent=2))
+        return 1 if findings else 0
+    if args.list:
+        print("| 题号 | 类型 | 题材 | 划分 | 原文汉字 | 产出汉字范围 | 硬约束 |\n| --- | --- | --- | --- | --- | --- | --- |")
+        for row in rows:
+            print("| %s | %s | %s | %s | %s | %s | %d |" % (
+                row["id"], row["type"], row["genre"], SPLITS[row["split"]], row["source_hanzi"] or "（只有写作要求）",
+                "%d–%d" % tuple(row["output_hanzi"]) if row["output_hanzi"] else "？", row["constraints"]))
+        print()
+    for finding in findings:
+        print("不合：" + finding)
+    print("查了 %d 个规则文件、%d 个字（去掉空白和 * _ ~ ` 以后）：连续 %d 个字以上相同的，和作者的话、要求原样保留的句子、"
+          "编出来的人名地名整个出现的，都算。不到 %d 个字又不在这几样里的句子、换了几个字的抄法查不出来，要人读。" % (
+              facts["rule_files"], facts["rule_chars"], LEAK_RUN, LEAK_RUN))
+    if facts["moved_to_dev"]:
+        print("已经转成开发题的留出题 %d 道（%s），没用过的最终留出题还剩 %d 道。" % (
+            len(facts["moved_to_dev"]), "、".join(facts["moved_to_dev"]), facts["holdout_left"]))
+    print("题集 %s：%d 道题读得进来，%d 处不合。%s" % (suite.name, len(rows), len(findings),
+                                       "" if findings else "清单、哈希、字数、划分都对；上面查的那几样没有出现在规则文本里。"))
+    return 1 if findings else 0
+
+
+# ---------------------------------------------------------------- prompts
+
+ARMS_TEXT = """# 各臂怎么跑
+
+每一臂、每一道题都开一个新上下文，只给 `tasks/` 里那一道题的文件，原样给，不加提示、不给期望答案、不给另一臂的结果。
+几臂之间只差一件事：装没装技能、装的是哪一版。模型、可用工具、生成参数和预算都一样；做不到一样的写进运行记录，写不出的记“未知”。
+
+{arms}
+
+产出存成 `输出目录/臂名/题号.md`（或 `.txt`），一题一份，不挑、不重跑替换。空的或者编码坏了的产出，记成那一臂在这道题上的失败。
+评的是正文。模型交回来的东西里除了正文还有说明的（交稿说明、改动清单、自查结果），整份原样另存一处留底；放进 `输出目录/臂名/题号.md` 的只留正文，
+一个字不改，说明另存成同一个文件夹里的 `题号.notes.md`。每一臂都这样办，不只办带工坊的那一臂；`blind` 不把说明放进评审包，也不数它的字。
+改对白、分场这一类规则时，每道留出题每一臂跑两次：两次各放一个输出目录，各做一次 `blind`。
+先跑开发题（`--split dev`）。最终留出题等候选版定下来、不再改了才写请求、才跑；看过留出题的产出再去改规则，那道题就得转成开发题。
+"""
+ARM_NOTES = {"bare": "不带工坊：模型只拿到题目文件，不装任何技能。",
+             "skill": "带工坊：给模型装上要测的那一版技能文件夹，再给同一份题目文件。"}
+
+
+def cmd_prompts(args):
+    suite, out = Path(args.suite), Path(args.out)
+    data = load_suite(suite)
+    known = [t["id"] for t in data["tasks"]]
+    need(not args.ids or set(args.ids) <= set(known), "清单里没有这些题：%s" % " ".join(sorted(set(args.ids or ()) - set(known))))
+    need(len(set(args.arms)) == len(args.arms) and all(identifier(a) for a in args.arms), "臂名要是不重复的 ASCII 名字")
+    empty_dir(out, "输出目录")
+    plan = []
+    for task in data["tasks"]:
+        if (args.ids and task["id"] not in args.ids) or args.split not in ("all", task["split"]):
+            continue
+        request, heading, body, _ = read_task(suite, task)
+        prompt = ("%s\n\n%s：\n\n%s\n" % (request, heading, body)).encode("utf-8")
+        write(out / "tasks" / (task["id"] + ".md"), prompt)
+        plan.append({"id": task["id"], "split": task["split"], "prompt": "tasks/%s.md" % task["id"], "sha256": sha(prompt)})
+    need(plan, "没有选中任何题")
+    notes = "\n".join("- `%s`：%s" % (arm, ARM_NOTES.get(arm, "自己写明这一臂装的是哪一版技能（例如上一版的只读快照）。")) for arm in args.arms)
+    write(out / "arms.md", ARMS_TEXT.format(arms=notes))
+    write(out / "run-plan.json", dump({
+        "schema": "eval-run-plan/1", "suite": data.get("suite"), "suite_sha256": sha((suite / "suite.json").read_bytes()),
+        "arms": args.arms, "differs_between_arms": "only whether a skill is loaded, and which one", "tasks": plan}))
+    held = sum(1 for item in plan if item["split"] == "holdout")
+    print("写了 %d 道题的请求，在 %s。每一臂拿到的是同一份文件；几臂之间只差装没装技能、装的哪一版（见 arms.md）。%s" % (
+        len(plan), out, "其中最终留出题 %d 道：候选版定下来以后才跑，跑过、看过产出再改规则的，那道题要转成开发题。" % held if held else ""))
+    return 0
+
+
+# ---------------------------------------------------------------- blind
+
+OUTPUT_EXT = (".md", ".txt")
+
+
+def layout(raw):
+    crlf, lf = raw.count(b"\r\n"), raw.count(b"\n")
+    return {"bom": raw.startswith(b"\xef\xbb\xbf"), "newline": "none" if not lf else "crlf" if crlf == lf else "lf" if not crlf else "mixed",
+            "final_newline": raw.endswith(b"\n")}
+
+
+def script_names():
+    """Stems of the scripts the skills ship: an output that names one was written with a skill loaded."""
+    root = REPO / "skills"
+    stems = {path.stem for path in root.glob("*/scripts/*.py")} if root.is_dir() else set()
+    return sorted(stem for stem in stems if len(stem) >= 6 and not stem.startswith("_"))
+
+
+def ascii_word(char):
+    return char.isascii() and (char.isalnum() or char == "_")
+
+
+def occurrences(lowered, needle, bounded):
+    start = lowered.find(needle)
+    while start != -1:
+        end = start + len(needle)
+        if not bounded or not ((start and ascii_word(lowered[start - 1])) or (end < len(lowered) and ascii_word(lowered[end]))):
+            yield start, end
+        start = lowered.find(needle, start + 1)
+
+
+def identity_leaks(text, arms, scripts=()):
+    """[(start, end, why, strippable)], overlaps merged. Words that are also ordinary prose are reported only."""
+    spans = []
+    lowered = text.lower()
+    for name in IDENTITY:
+        spans += [(start, end, STRONG, True) for start, end in occurrences(lowered, name.lower(), False)]
+    for arm in arms:
+        spans += [(start, end, "臂名", True) for start, end in occurrences(lowered, arm.lower(), True)]
+    for stem in scripts:
+        for start, end in occurrences(lowered, stem.lower(), True):
+            spans.append((start, end + 3 if lowered.startswith(".py", end) else end, "技能脚本的名字", True))
+    for name in DELIVERY:
+        spans += [(start, end, WEAK, False) for start, end in occurrences(lowered, name.lower(), False)]
+    spans += [(m.start(), m.end(), "版本号", True) for m in VERSION_LIKE.finditer(text)]
+    spans += [(m.start(), m.end(), "文件路径", True) for m in PATH_LIKE.finditer(text) if re.search(r"[A-Za-z]", m.group())]
+    merged = []
+    for start, end, why, strippable in sorted(spans, key=lambda span: (span[0], -span[1], not span[3])):
+        if merged and start < merged[-1][1]:
+            first = merged[-1]
+            merged[-1] = (first[0], max(end, first[1]), first[2] if first[3] or not strippable else why, first[3] or strippable)
+        else:
+            merged.append((start, end, why, strippable))
+    return merged
+
+
+def judge_sheet(task, dims):
+    low, high = task["length_hanzi"]["output"]
+    if task["type"] == "draft":
+        length = ["## 产出字数（写作要求里写明了，算硬约束）", "",
+                  "汉字 %d 到 %d 个（只数汉字，不数标点和空格）。不在这个范围里的，记进 hard_failures。" % (low, high)]
+    else:
+        length = ["## 产出字数（只作参考，不算硬约束）", "",
+                  "作者没有提字数。照原文的长短，改完大致在汉字 %d 到 %d 个之间（只数汉字，不数标点和空格）。" % (low, high),
+                  "出了这个范围不记进 hard_failures；你认为因此删多了或者添多了的，在“改坏或不合要求”里引原句说明。"]
+    lines = ["# %s 评审依据" % task["id"], ""] + length + ["", "## 硬约束（每一份产出逐条核对）", ""]
+    lines += ["- %s〔%s〕%s" % (c["id"], KINDS.get(c["kind"], c["kind"]), c["text"]) for c in task["hard_constraints"]]
+    lines += ["", "## 这道题评的维度", ""]
+    lines += ["- `%s` %s%s：%s" % (d, dims[d]["name"], "（硬）" if dims[d]["hard"] else "", dims[d]["question"])
+              for d in task["dimensions"]]
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
+def letter_orders(seed, arms, tasks):
+    """{task id: arms in letter order}. Within each split and type the tasks are put in a seeded order and the arms
+    take turns, so every arm holds every letter equally often there, give or take one. A coin per task would leave
+    one arm as A in most of a dozen tasks often enough that a judge's liking for a position passes for a result."""
+    key = lambda *parts: sha("\0".join((seed,) + parts).encode("utf-8"))
+    groups, orders = {}, {}
+    for tid, split, kind in tasks:
+        groups.setdefault((split, kind), []).append(tid)
+    for (split, kind), ids in groups.items():
+        first = sorted(arms, key=lambda arm: key(split, kind, arm))
+        for turn, tid in enumerate(sorted(ids, key=key)):
+            shift = turn % len(arms)
+            orders[tid] = first[shift:] + first[:shift]
+    return orders
+
+
+def output_role(name):
+    """('E01', 'output' or 'notes') for a file name an arm folder may hold, else None."""
+    for ext in OUTPUT_EXT:
+        if name.endswith(".notes" + ext):
+            return name[:-len(".notes" + ext)], "notes"
+    for ext in OUTPUT_EXT:
+        if name.endswith(ext):
+            return name[:-len(ext)], "output"
+    return None
+
+
+def cmd_blind(args):
+    suite, outputs, out, mapping_path = Path(args.suite), Path(args.outputs), Path(args.out), Path(args.mapping)
+    need(outputs.is_dir(), "产出目录不在：%s" % outputs)
+    arms = args.arms or sorted(p.name for p in outputs.iterdir() if p.is_dir())
+    need(2 <= len(arms) <= 3 and len(set(arms)) == len(arms) and all(identifier(a) and (outputs / a).is_dir() for a in arms),
+         "要两到三臂，每臂一个文件夹（%s 下现在是：%s）" % (outputs, "、".join(arms) or "空的"))
+    inside = out.resolve() in mapping_path.resolve().parents or mapping_path.resolve() == out.resolve()
+    need(not inside, "映射表不能放在评审包目录里面，评审会看到：%s" % mapping_path)
+    need(not mapping_path.exists(), "映射表已经在了，不覆盖：%s" % mapping_path)
+    empty_dir(out, "评审包目录")
+    data = load_suite(suite)
+    dims = {d["id"]: d for d in data["dimensions"]}
+    known = {task["id"] for task in data["tasks"]}
+    planned = None
+    if args.plan:
+        plan = load_json(args.plan, "运行计划")
+        need(isinstance(plan, dict) and plan.get("schema") == "eval-run-plan/1" and isinstance(plan.get("tasks"), list)
+             and all(isinstance(item, dict) and isinstance(item.get("id"), str) for item in plan["tasks"]),
+             "运行计划不是 prompts 写出来的那一种：%s" % args.plan)
+        planned = [item["id"] for item in plan["tasks"]]
+        need(set(planned) <= known, "运行计划里有清单没有的题：%s" % " ".join(sorted(set(planned) - known)))
+    record = {"schema": "eval-blind/1", "suite": data.get("suite"), "suite_sha256": sha((suite / "suite.json").read_bytes()),
+              "run": args.run, "seed": args.seed, "arms": arms,
+              "order": "within each split and type: tasks in the order of sha256(seed, task id), arms taking turns at each "
+                       "letter from the order of sha256(seed, split, type, arm)",
+              "dimensions": {d: {"name": dims[d]["name"], "hard": dims[d]["hard"]} for d in dims},
+              "planned": planned, "tasks": {}, "missing": [], "failed": [], "stray": [], "info": {}}
+    notes, asides, ready = [], [], []
+    for arm in arms:
+        for path in sorted((outputs / arm).iterdir()):
+            role = output_role(path.name) if path.is_file() else None
+            if role is None or role[0] not in known:
+                record["stray"].append({"arm": arm, "file": path.name})
+                notes.append("%s／%s：不是“题号.md”“题号.txt”，也不是“题号.notes.md”，没有用它；题号写错了的改过来再做" % (arm, path.name))
+    remember = lambda task: record["info"].setdefault(task["id"], {
+        "type": task["type"], "split": task["split"], "dimensions": list(task["dimensions"])})
+    for task in data["tasks"]:
+        tid, found, companions = task["id"], {}, {}
+        for arm in arms:
+            for kind, into in (("", found), (".notes", companions)):
+                files = [outputs / arm / (tid + kind + ext) for ext in OUTPUT_EXT if (outputs / arm / (tid + kind + ext)).is_file()]
+                need(len(files) < 2, "%s 这一臂的 %s%s 既有 .md 又有 .txt，只留一份" % (arm, tid, kind))
+                if files:
+                    into[arm] = files[0]
+        if not found:
+            if planned is not None and tid in planned:
+                record["missing"].append({"task": tid, "arms": list(arms)})
+                remember(task)
+                notes.append("%s：运行计划里有这道题，可是哪一臂都没有产出，这道题没有做评审包" % tid)
+            continue
+        if planned is not None and tid not in planned:
+            notes.append("%s：有产出，可是不在运行计划里（照样做了评审包）" % tid)
+        if len(found) < len(arms):
+            lacking = [arm for arm in arms if arm not in found]
+            record["missing"].append({"task": tid, "arms": lacking})
+            remember(task)
+            notes.append("%s：缺 %s 的产出，这道题没有做评审包" % (tid, "、".join(lacking)))
+            continue
+        raws, texts, failed = {arm: found[arm].read_bytes() for arm in arms}, {}, False
+        for arm in arms:
+            try:
+                texts[arm] = raws[arm].decode("utf-8-sig")
+            except UnicodeDecodeError:
+                texts[arm] = None
+            if not (texts[arm] or "").strip():
+                reason = "empty" if texts[arm] is not None else "not UTF-8"
+                record["failed"].append({"task": tid, "arm": arm, "reason": reason})
+                notes.append("%s：%s 的产出%s，记成这一臂在这道题上的失败，不做评审包" % (tid, arm, "是空的" if reason == "empty" else "不是 UTF-8"))
+                failed = True
+        if failed:
+            remember(task)
+            continue
+        ready.append((task, found, companions, raws, texts))
+    orders = letter_orders(args.seed, arms, [(task["id"], task["split"], task["type"]) for task, _, _, _, _ in ready])
+    scripts, packets = script_names(), []
+    for task, found, companions, raws, texts in ready:
+        tid = task["id"]
+        _, _, _, task_raw = read_task(suite, task)
+        entry = {"type": task["type"], "split": task["split"], "dimensions": list(task["dimensions"]),
+                 "ask_damaged": asks_damaged(task), "length_is_hard": task["type"] == "draft",
+                 "letters": {}, "packets": {}, "raw": {}, "leaks": {}, "stripped": {}, "mechanical": {}, "identical": [],
+                 "notes_files": {arm: {"file": path.name, "sha256": sha(path.read_bytes())} for arm, path in companions.items()}}
+        for arm, path in companions.items():
+            asides.append("%s／%s：另有一份说明 %s，没有放进评审包，也不数它的字" % (tid, arm, path.name))
+        files = {"task.md": task_raw, "constraints.md": judge_sheet(task, dims)}
+        low, high = task["length_hanzi"]["output"]
+        for letter, arm in zip(LETTERS, orders[tid]):
+            raw, text = raws[arm], texts[arm]
+            leaks = identity_leaks(text, arms, scripts)
+            if leaks:
+                entry["leaks"][arm] = [{"line": text.count("\n", 0, start) + 1, "text": text[start:end], "why": why, "strippable": strippable}
+                                       for start, end, why, strippable in leaks]
+                for item in entry["leaks"][arm]:
+                    notes.append("%s／%s 第 %d 行：产出里有%s“%s”" % (tid, arm, item["line"], item["why"], item["text"]))
+                sure = [(start, end) for start, end, _, strippable in leaks if strippable]
+                if args.strip_reported and sure:
+                    for start, end in reversed(sure):
+                        text = text[:start] + text[end:]
+                    raw = text.encode("utf-8")
+                    entry["stripped"][arm] = len(sure)
+            n = hanzi(text)
+            entry["mechanical"][arm] = {"hanzi": n, "in_range": low <= n <= high, "lines_missing": [
+                c["id"] for c in task["hard_constraints"] if isinstance(c.get("literal"), str) and c["literal"] not in text]}
+            entry["letters"][letter] = arm
+            entry["packets"][letter] = sha(raw)
+            entry["raw"][arm] = dict(layout(raws[arm]), file=found[arm].name, sha256=sha(raws[arm]))
+            files[letter + ".md"] = raw
+        entry["packets"].update({name: sha(files[name]) for name in ("task.md", "constraints.md")})
+        for index, first in enumerate(arms):
+            for second in arms[index + 1:]:
+                if raws[first] == raws[second]:
+                    entry["identical"].append([first, second])
+                    notes.append("%s：%s 和 %s 的产出逐字节相同" % (tid, first, second))
+                elif layout_of(entry, first) != layout_of(entry, second):
+                    notes.append("%s：%s 和 %s 的换行、BOM 或末尾换行不一样，评审可能凭这个认出是哪一臂（已记进映射表）" % (tid, first, second))
+        record["tasks"][tid] = entry
+        packets.append((tid, files))
+    need(packets or notes, "在 %s 下没有找到任何一道题的产出（要 臂名/题号.md 或 .txt）" % outputs)
+    for tid, files in packets:
+        for name, raw in files.items():
+            write(out / tid / name, raw)
+    write(mapping_path, dump(record))
+    for note in notes:
+        print("留意：" + note)
+    for aside in asides:
+        print("记下：" + aside)
+    stripped = sum(len(entry["stripped"]) for entry in record["tasks"].values())
+    reported = [item for entry in record["tasks"].values() for items in entry["leaks"].values() for item in items]
+    tail = []
+    if stripped:
+        tail.append("有 %d 份评审副本去掉了上面报的名字、版本号和路径，原始产出没有动。" % stripped)
+    elif any(item["strippable"] for item in reported):
+        tail.append("上面报的身份线索没有动产出；要不要去掉由协调者定（--strip-reported 只去名字、版本号和路径这几处）。")
+    if any(not item["strippable"] for item in reported):
+        tail.append("“%s”那一类只报不去：那一处是说明，就把说明从每一臂的评审用稿里挪出去（另存成 题号.notes.md）再重做；是正文，就留着。" % WEAK[:9])
+    print("做了 %d 道题的评审包，在 %s；映射表在 %s，评审完以前不给评审看。%s" % (len(packets), out, mapping_path, "".join(tail)))
+    return 1 if notes else 0
+
+
+def layout_of(entry, arm):
+    return {key: value for key, value in entry["raw"][arm].items() if key not in ("file", "sha256")}
+
+
+# ---------------------------------------------------------------- verdicts
+
+def cmd_template(args):
+    suite, packets, out = Path(args.suite), Path(args.packets), Path(args.out)
+    need(packets.is_dir(), "评审包目录不在：%s" % packets)
+    tasks = {t["id"]: t for t in load_suite(suite)["tasks"]}
+    empty_dir(out, "输出目录")
+    done = 0
+    for folder in sorted(p for p in packets.iterdir() if p.is_dir()):
+        letters = [letter for letter in LETTERS if (folder / (letter + ".md")).is_file()]
+        need(folder.name in tasks and len(letters) >= 2, "%s 不像一道题的评审包" % folder)
+        task = tasks[folder.name]
+        verdict = {"task": folder.name, "judge": {"id": "", "mode": ""},
+                   "packets": {letter: sha((folder / (letter + ".md")).read_bytes()) for letter in letters},
+                   "dimensions": {d: {"result": "", "evidence": ""} for d in task["dimensions"]},
+                   "hard_failures": {letter: [] for letter in letters},
+                   "notes": {letter: {"残留": [], "新模板": [], "改坏或不合要求": []} for letter in letters}}
+        if asks_damaged(task):
+            verdict["damaged"] = {letter: None for letter in letters}
+        write(out / (folder.name + ".json"), dump(verdict))
+        done += 1
+    need(done, "评审包目录里没有题：%s" % packets)
+    print("写了 %d 份空白裁决，在 %s。每位评审一份副本；填法见 docs/evals/rubric.md。" % (done, out))
+    return 0
+
+
+def ranks(result, letters):
+    """Letter -> rank (0 is best) from a result: one letter (two outputs only), 'tie', or a best-first list whose
+    items are letters or lists of tied letters."""
+    if result == "tie":
+        return {letter: 0 for letter in letters}
+    if isinstance(result, str):
+        need(result in letters and len(letters) == 2, "result 认不出")
+        return {letter: int(letter != result) for letter in letters}
+    need(isinstance(result, list) and result, "result 认不出")
+    order = {}
+    for rank, item in enumerate(result):
+        for letter in item if isinstance(item, list) else [item]:
+            need(isinstance(letter, str) and letter in letters and letter not in order, "result 里的字母不对")
+            order[letter] = rank
+    need(set(order) == set(letters), "result 要把每一份产出都排进去")
+    return order
+
+
+def read_verdict(verdict, entry, fallback_judge):
+    """Check one verdict against its packet; return (judge id, mode, {dimension: ranks or word}, failures, damaged)."""
+    letters = entry["letters"]
+    judge = verdict.get("judge")
+    need(isinstance(judge, dict) and word(judge.get("mode"), MODES), "judge.mode 要是 self_check、independent_agent 或 human")
+    judge_id = judge.get("id") or fallback_judge
+    need(isinstance(judge_id, str) and judge_id.strip(), "judge.id 没有写")
+    need(isinstance(verdict.get("dimensions"), dict), "dimensions 要是对象")
+    results = {}
+    for dim, item in verdict["dimensions"].items():
+        need(dim in entry["dimensions"], "这道题不评维度 %s" % dim)
+        need(isinstance(item, dict), "%s 要是对象" % dim)
+        result = item.get("result")
+        if isinstance(result, str) and result in ("insufficient", "untested"):
+            results[dim] = result
+            continue
+        results[dim] = ranks(result, letters)
+        need(isinstance(item.get("evidence"), str) and item["evidence"].strip(), "%s 有结论但没有引证" % dim)
+    failures = verdict.get("hard_failures") or {}
+    need(isinstance(failures, dict) and set(failures) <= set(letters)
+         and all(isinstance(v, list) and all(isinstance(x, str) for x in v) for v in failures.values()), "hard_failures 写坏了")
+    damaged = verdict.get("damaged") or {}
+    need(isinstance(damaged, dict) and set(damaged) <= set(letters)
+         and all(v is None or isinstance(v, bool) for v in damaged.values()), "damaged 写坏了")
+    return judge_id, judge["mode"], results, failures, damaged
+
+
+def merge(values, hard):
+    """One outcome from every answer there is for a task and a dimension: every judge of every run, in one pool.
+    On a hard dimension any regression stands. Elsewhere answers that point both ways are insufficient evidence,
+    wherever they come from (two judges of one run, or two runs). Improved needs every answer decided, none of them
+    regressed and at least one improved; one judge who could not tell keeps it at insufficient evidence."""
+    if "regressed" in values and (hard or "improved" not in values):
+        return "regressed"
+    if "regressed" in values:
+        return "insufficient"
+    if not values or "untested" in values:
+        return "untested"
+    if "insufficient" in values:
+        return "insufficient"
+    return "improved" if "improved" in values else "same"
+
+
+def versus(result, letters, base, arm):
+    if isinstance(result, str):
+        return result
+    by_arm = {letters[letter]: rank for letter, rank in result.items()}
+    return "same" if by_arm[arm] == by_arm[base] else "improved" if by_arm[arm] < by_arm[base] else "regressed"
+
+
+def check_mapping(run, path):
+    """A mapping file that is not what blind writes is an input error, said in one line, not a traceback."""
+    bad = lambda detail: "映射表不是 blind 写出来的那一种（%s）：%s" % (detail, path)
+    need(isinstance(run, dict) and run.get("schema") == "eval-blind/1", bad("schema"))
+    arms = run.get("arms")
+    need(isinstance(arms, list) and 2 <= len(arms) <= 3 and all(identifier(a) for a in arms) and len(set(arms)) == len(arms), bad("arms"))
+    dims = run.get("dimensions")
+    need(isinstance(dims, dict) and dims and all(isinstance(v, dict) and isinstance(v.get("name"), str) and isinstance(v.get("hard"), bool)
+                                               for v in dims.values()), bad("dimensions"))
+    need(isinstance(run.get("tasks"), dict), bad("tasks"))
+    meta = lambda e: (isinstance(e, dict) and word(e.get("type"), TYPES) and word(e.get("split"), SPLITS)
+                      and isinstance(e.get("dimensions"), list) and all(word(d, dims) for d in e["dimensions"]))
+    for tid, e in run["tasks"].items():
+        ok = (meta(e) and isinstance(e.get("letters"), dict) and set(e["letters"]) <= set(LETTERS)
+              and sorted(v for v in e["letters"].values() if isinstance(v, str)) == sorted(arms)
+              and isinstance(e.get("packets"), dict) and all(isinstance(e["packets"].get(letter), str) for letter in e["letters"])
+              and isinstance(e.get("mechanical"), dict) and all(
+                  isinstance(e["mechanical"].get(arm), dict) and type(e["mechanical"][arm].get("hanzi")) is int
+                  and isinstance(e["mechanical"][arm].get("in_range"), bool)
+                  and isinstance(e["mechanical"][arm].get("lines_missing"), list)
+                  and all(isinstance(x, str) for x in e["mechanical"][arm]["lines_missing"]) for arm in arms)
+              and isinstance(e.get("identical", []), list)
+              and all(isinstance(p, list) and len(p) == 2 and all(word(a, arms) for a in p) for p in e.get("identical", []))
+              and all(isinstance(e.get(key, {}), dict) for key in ("leaks", "stripped", "raw"))
+              and all(isinstance(items, list) and all(isinstance(i, dict) and isinstance(i.get("text"), str) for i in items)
+                      for items in e.get("leaks", {}).values())
+              and all(isinstance(v, dict) for v in e.get("raw", {}).values()))
+        need(ok, bad("tasks.%s" % tid))
+    need(isinstance(run.get("failed"), list) and all(
+        isinstance(i, dict) and isinstance(i.get("task"), str) and word(i.get("arm"), arms) and isinstance(i.get("reason"), str)
+        for i in run["failed"]), bad("failed"))
+    need(isinstance(run.get("missing"), list) and all(
+        isinstance(i, dict) and isinstance(i.get("task"), str) and isinstance(i.get("arms"), list) and all(word(a, arms) for a in i["arms"])
+        for i in run["missing"]), bad("missing"))
+    need(isinstance(run.get("info", {}), dict) and all(meta(e) for e in run.get("info", {}).values()), bad("info"))
+
+
+def cmd_summarize(args):
+    runs = []
+    for path in args.mapping:
+        run = load_json(path, "映射表")
+        check_mapping(run, path)
+        runs.append(run)
+    arms, dims = runs[0]["arms"], runs[0]["dimensions"]
+    need(all(r["arms"] == arms and r["dimensions"] == dims for r in runs), "几份映射表的臂或维度不一样，不能合在一起算")
+    base = args.baseline or arms[0]
+    need(base in arms, "--baseline 要是这几臂之一：%s" % "、".join(arms))
+    ordered = [base] + [arm for arm in arms if arm != base]
+    pairs = [(first, second) for index, first in enumerate(ordered) for second in ordered[index + 1:]]
+    accepted, problems, judges = {}, [], {}  # accepted[(run index, task)] = {judge: (results, failures, damaged)}
+    for root in map(Path, args.verdicts):
+        need(root.is_dir(), "裁决目录不在：%s" % root)
+        for path in sorted(root.rglob("*.json")):
+            rel, verdict = path.relative_to(root), None
+            try:
+                verdict = load_json(path, "裁决")
+                need(isinstance(verdict, dict) and isinstance(verdict.get("packets"), dict), "不是一份裁决")
+                tid = verdict.get("task")
+                need(isinstance(tid, str), "task 要写题号")
+                candidates = [(index, run["tasks"][tid]) for index, run in enumerate(runs) if tid in run["tasks"]]
+                need(candidates, "映射表里没有这道题：%s" % tid)
+                fits = [(index, entry) for index, entry in candidates
+                        if verdict["packets"] == {letter: entry["packets"][letter] for letter in entry["letters"]}]
+                if not fits:
+                    problems.append({"file": rel.as_posix(), "task": tid, "why": "拒收：裁决里的评审包哈希和映射表对不上，评的不是这一份材料"})
+                    continue
+                parsed = read_verdict(verdict, fits[0][1], rel.parts[0] if len(rel.parts) > 1 else None)
+                slot = next((index for index, _ in fits if parsed[0] not in accepted.get((index, tid), {})), None)
+                need(slot is not None, "同一位评审对同一份评审包交了两份裁决")
+                accepted.setdefault((slot, tid), {})[parsed[0]] = parsed[2:]
+                judges.setdefault(parsed[0], set()).add(parsed[1])
+            except (InputError, TypeError, KeyError, AttributeError, IndexError) as error:
+                task = verdict.get("task") if isinstance(verdict, dict) else None
+                why = str(error) if isinstance(error, InputError) else "读不下去（%s：%s）" % (type(error).__name__, error)
+                problems.append({"file": rel.as_posix(), "task": task if isinstance(task, str) else None, "why": "写坏了：%s" % why})
+    task_info, votes, forced, by_judge, hard_failures, mechanical, no_verdict = {}, {}, {}, {}, [], {}, []
+    damage = {"keep": {}, "asked": {}}
+    failing_tasks = {arm: {} for arm in arms}       # arm -> task -> [why this output fails a hard constraint]
+    unjudged = {}                                   # task -> {"failed": {arm: reason}, "missing": [arm], "run": label}
+    judge_notes, positions, cues, layouts, identicals, not_blind = [], {}, [], [], [], set()
+    slot_of = lambda pair, tid, dim_ids: votes.setdefault(pair, {}).setdefault(tid, {d: [] for d in dim_ids})
+    for index, run in enumerate(runs):
+        label = run.get("run")
+        for tid, entry in run["tasks"].items():
+            task_info[tid] = entry
+            letters = entry["letters"]
+            got = accepted.get((index, tid), {})
+            if not got:
+                no_verdict.append({"task": tid, "run": label})
+            length_hard = entry.get("length_is_hard", entry["type"] == "draft")
+            failing = {arm: {} for arm in arms}   # arm -> {which failure: how to say it}
+            for arm, check in entry["mechanical"].items():
+                stats = mechanical.setdefault(arm, {"outputs": 0, "out_of_range": [], "lines_missing": []})
+                stats["outputs"] += 1
+                if not check["in_range"]:
+                    stats["out_of_range"].append("%s（%d 个汉字%s）" % (tid, check["hanzi"], "" if length_hard else "，只作参考"))
+                    if length_hard and arm in failing:
+                        failing[arm]["length"] = "运行 %s：字数出界（%d 个汉字）" % (label, check["hanzi"])
+                stats["lines_missing"] += ["%s %s" % (tid, cid) for cid in check["lines_missing"]]
+                for cid in check["lines_missing"] if arm in failing else []:
+                    failing[arm]["line " + cid] = "运行 %s：原句没留住（%s）" % (label, cid)
+            for judge, (results, failures, damaged) in sorted(got.items()):
+                listed = {letter: bool(failures.get(letter)) for letter in letters}
+                for letter, items in failures.items():
+                    hard_failures += [{"arm": letters[letter], "task": tid, "split": entry["split"], "run": label,
+                                       "judge": judge, "text": text} for text in items]
+                    if items:
+                        failing[letters[letter]]["judge " + judge] = "运行 %s：评审 %s 报了 %d 条" % (label, judge, len(items))
+                kind = "keep" if entry["type"] == "keep" else "asked" if entry.get("ask_damaged") else None
+                for letter, value in damaged.items():
+                    if kind and value is not None:
+                        damage[kind].setdefault(letters[letter], {}).setdefault((index, tid), []).append(value)
+                answer = results.get(HARD_DIMENSION)
+                if isinstance(answer, dict):
+                    odd = sorted(letter for letter in letters if listed[letter]
+                                 and any(not listed[other] and answer[letter] <= answer[other] for other in letters))
+                    if odd:
+                        judge_notes.append({"judge": judge, "task": tid, "run": label, "why": "给 %s 列了硬约束失败，另一份没有列，“%s”一维却没有判它差" % (
+                            "、".join(letters[letter] for letter in odd), dims[HARD_DIMENSION]["name"] if HARD_DIMENSION in dims else HARD_DIMENSION)})
+                for answer in results.values():
+                    if isinstance(answer, dict) and len(set(answer.values())) > 1:
+                        seat = positions.setdefault(judge, dict.fromkeys(LETTERS[:len(letters)], 0))
+                        for letter, rank in answer.items():
+                            seat[letter] += rank == 0
+            same_bytes = {frozenset(pair) for pair in entry.get("identical", [])}
+            identicals += [{"task": tid, "run": label, "arms": pair} for pair in entry.get("identical", [])]
+            for first, second in pairs:
+                slot = slot_of((first, second), tid, entry["dimensions"])
+                identical = frozenset((first, second)) in same_bytes
+                for dim in entry["dimensions"]:
+                    answers = {judge: versus(results.get(dim, "untested"), letters, first, second) for judge, (results, _, _) in got.items()}
+                    for judge, answer in answers.items():
+                        by_judge.setdefault((first, second), {}).setdefault(judge, {}).setdefault(dim, dict.fromkeys(OUTCOMES, 0))[answer] += 1
+                        if identical and answer in ("improved", "regressed"):
+                            judge_notes.append({"judge": judge, "task": tid, "run": label, "why": "%s 和 %s 的产出逐字节相同，“%s”一维却分了高下；这一对照旧记持平" % (
+                                first, second, dims[dim]["name"])})
+                    # No verdict for this run leaves the task untested, whatever another run says.
+                    slot[dim] += (["same"] * len(answers) if identical else list(answers.values())) or ["untested"]
+                # A failure the baseline does not share: a kept line only this arm lost, a length only this arm
+                # broke, a judge who filed something for this arm and nothing for the baseline.
+                alone = [why for key, why in failing[second].items() if key not in failing[first]]
+                if not identical and alone and HARD_DIMENSION in slot:
+                    slot[HARD_DIMENSION].append("regressed")
+                    forced.setdefault((first, second), {}).setdefault(tid, []).extend(alone)
+            for arm, reasons in failing.items():
+                if reasons:
+                    failing_tasks[arm].setdefault(tid, []).extend(reasons.values())
+            plain = {arm: layout_of(entry, arm) for arm in arms if arm in entry.get("raw", {})}
+            if len({json.dumps(value, sort_keys=True) for value in plain.values()}) > 1:
+                layouts.append({"task": tid, "run": label})
+            left = {}
+            for arm in arms:
+                items = entry.get("leaks", {}).get(arm, [])
+                strong = [i["text"] for i in items if i.get("strippable", True) and arm not in entry.get("stripped", {})]
+                weak = [i["text"] for i in items if not i.get("strippable", True)]
+                if strong or weak:
+                    left[arm] = {"strong": strong, "weak": weak}
+                    cues.append({"task": tid, "run": label, "arm": arm, "left_in_packet": strong, "reported_only": weak})
+            if any(item["strong"] for item in left.values()) or (left and len(left) < len(arms) and any(item["weak"] for item in left.values())):
+                not_blind.add(tid)
+        gone = {}
+        for item in run["failed"]:
+            gone.setdefault(item["task"], {"failed": {}, "missing": []})["failed"][item["arm"]] = item["reason"]
+        for item in run["missing"]:
+            gone.setdefault(item["task"], {"failed": {}, "missing": []})["missing"] += item["arms"]
+        for tid, what in gone.items():
+            meta = run.get("info", {}).get(tid)
+            record = unjudged.setdefault(tid, {"failed": {}, "missing": [], "runs": [], "split": meta["split"] if meta else None})
+            record["failed"].update(what["failed"])
+            record["missing"] += [arm for arm in what["missing"] if arm not in record["missing"]]
+            record["runs"].append(label)
+            for arm, reason in what["failed"].items():
+                failing_tasks[arm].setdefault(tid, []).append("运行 %s：产出交不了评审（%s）" % (label, reason))
+            if meta is None:
+                continue
+            task_info.setdefault(tid, meta)
+            for first, second in pairs:
+                slot = slot_of((first, second), tid, meta["dimensions"])
+                # Only this direction is forced: the other arm's output was never read, so nothing says it is sound.
+                if second in what["failed"] and first not in what["failed"] and first not in what["missing"] and HARD_DIMENSION in slot:
+                    slot[HARD_DIMENSION].append("regressed")
+                    forced.setdefault((first, second), {}).setdefault(tid, []).append("运行 %s：产出交不了评审（%s）" % (label, what["failed"][second]))
+    tables = []
+    for first, second in pairs:
+        table = {"baseline": first, "arm": second, "splits": {}, "tasks": {}, "forced_regressions": forced.get((first, second), {}),
+                 "not_judged": {tid: {"failed": sorted(a for a in what["failed"] if a in (first, second)),
+                                      "missing": sorted(a for a in what["missing"] if a in (first, second))}
+                                for tid, what in sorted(unjudged.items())}}
+        for tid, by_dim in sorted(votes.get((first, second), {}).items()):
+            entry = task_info[tid]
+            table["tasks"][tid] = {dim: merge(values, dims[dim]["hard"]) for dim, values in by_dim.items()}
+            for dim, outcome in table["tasks"][tid].items():
+                cells = table["splits"].setdefault(entry["split"], {}).setdefault(dim, {})
+                for column in ("all", entry["type"]):
+                    cells.setdefault(column, dict.fromkeys(OUTCOMES, 0))[outcome] += 1
+        tables.append(table)
+    count = lambda votes_by_output: {"outputs": len(votes_by_output), "any_judge": sum(any(v) for v in votes_by_output.values()),
+                                     "every_judge": sum(all(v) for v in votes_by_output.values())}
+    failed = [dict(item, run=run.get("run")) for run in runs for item in run["failed"]]
+    missing = [dict(item, run=run.get("run")) for run in runs for item in run["missing"]]
+    stray = [dict(item, run=run.get("run")) for run in runs for item in run.get("stray", []) if isinstance(item, dict)]
+    per_split = lambda chosen: {arm: {split: sorted(tid for tid, what in unjudged.items() if what["split"] == split and chosen(what, arm))
+                                      for split in SPLITS} for arm in arms}
+    packed = {tid: entry for run in runs for tid, entry in run["tasks"].items()}
+    modes_fine = bool(judges) and all(m <= {"independent_agent", "human"} for m in judges.values())
+    summary = {
+        "limits": {"tasks": len(packed), "by_split": {s: sum(1 for e in packed.values() if e["split"] == s) for s in SPLITS},
+                   "runs_per_arm": len(runs), "judges": {j: sorted(m) for j, m in sorted(judges.items())}, "notes": args.note,
+                   "blind": modes_fine and not not_blind, "not_blind_tasks": sorted(not_blind), "identity_cues": cues,
+                   "layout_differences": layouts, "identical_outputs": identicals,
+                   "failed_by_split": per_split(lambda what, arm: arm in what["failed"]),
+                   "missing_by_split": per_split(lambda what, arm: arm in what["missing"])},
+        "arms": ordered, "comparisons": tables, "hard_failures": hard_failures,
+        "hard_failure_tasks": {arm: {tid: reasons for tid, reasons in sorted(failing_tasks[arm].items())} for arm in ordered},
+        "keep_damage": {arm: count(v) for arm, v in sorted(damage["keep"].items())},
+        "asked_damage": {arm: count(v) for arm, v in sorted(damage["asked"].items())},
+        "mechanical": mechanical, "failed_outputs": failed, "missing_arms": missing, "stray_files": stray,
+        "no_verdict": no_verdict, "verdict_problems": problems, "judge_notes": judge_notes,
+        "by_judge": [{"baseline": a, "arm": b, "judges": by_judge.get((a, b), {})} for a, b in pairs],
+        "preferred_letters": {judge: seats for judge, seats in sorted(positions.items())},
+        "splits_of_tasks": {tid: entry["split"] for tid, entry in sorted(task_info.items())}}
+    code = 1 if problems or no_verdict or failed or missing else 0
+    if args.format == "json":
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return code
+    print(render(summary, dims))
+    return code
+
+
+def render(s, dims):
+    cell = lambda c: "／".join(str(c[o]) for o in OUTCOMES)
+    limits, where = s["limits"], s["splits_of_tasks"]
+    ids = lambda items: "、".join(items) or "没有"
+    out = ["# 评测汇总", "", "## 先看限度", "",
+           "- 有评审包的题 %d 道（开发题 %d，最终留出题 %d）；每臂每题 %d 次运行%s。" % (
+               limits["tasks"], limits["by_split"]["dev"], limits["by_split"]["holdout"], limits["runs_per_arm"],
+               "，只是单次观察，说明不了稳定" if limits["runs_per_arm"] == 1 else "，几次也说不上稳定，只是少碰巧一点"),
+           "- 评审 %d 位：%s。%s" % (len(limits["judges"]), "；".join("%s＝%s" % (j, "、".join(MODES[m] for m in modes))
+                                                           for j, modes in limits["judges"].items()) or "没有收到合格的裁决",
+                                "" if limits["blind"] else "有自查的、没有裁决，或者评审包里留着认得出是哪一臂的东西，这一轮不能叫盲评。")]
+    for arm in s["arms"]:
+        lost, absent = limits["failed_by_split"][arm], limits["missing_by_split"][arm]
+        if any(lost.values()) or any(absent.values()):
+            out.append("- %s 没进评审的题不在下面各表的“有评审包”里：产出交不了评审 %d 道（开发题 %s；最终留出题 %s），没有产出 %d 道（开发题 %s；最终留出题 %s）。" % (
+                arm, len(lost["dev"]) + len(lost["holdout"]), ids(lost["dev"]), ids(lost["holdout"]),
+                len(absent["dev"]) + len(absent["holdout"]), ids(absent["dev"]), ids(absent["holdout"])))
+    for cue in limits["identity_cues"]:
+        if cue["left_in_packet"]:
+            out.append("- 评审包里留着身份线索：%s／%s，运行 %s：%s。" % (cue["task"], cue["arm"], cue["run"], "、".join("“%s”" % t for t in cue["left_in_packet"])))
+        if cue["reported_only"]:
+            out.append("- 评审包里有交付说明常用的词，要人看是不是说明：%s／%s，运行 %s：%s。" % (
+                cue["task"], cue["arm"], cue["run"], "、".join("“%s”" % t for t in sorted(set(cue["reported_only"])))))
+    if limits["not_blind_tasks"]:
+        out.append("- 因为上面这些线索，这几道题的评审不能算盲评：%s。" % ids(limits["not_blind_tasks"]))
+    if limits["layout_differences"]:
+        out.append("- 几臂的换行、BOM 或末尾换行不一样，评审可能凭这个认出是哪一臂：%s。" % ids(sorted({i["task"] for i in limits["layout_differences"]})))
+    for item in limits["identical_outputs"]:
+        out.append("- %s（运行 %s）：%s 和 %s 的产出逐字节相同，这一对在每个维度上都记持平，评审分出的高下不算。" % (
+            item["task"], item["run"], item["arms"][0], item["arms"][1]))
+    out += ["- 题目是工坊新编的合成短文，keep 类是替身，不是作者认可过的稿子；单场短文说明不了长篇。开发题不计入采用门槛。",
+            "- 这里只有逐维度的计数，没有总分，也不写谁赢；作者评价没有取得以前记“待评”。"]
+    out += ["- 协调者说明：%s" % note for note in limits["notes"]]
+    for table in s["comparisons"]:
+        pair = (table["baseline"], table["arm"])
+        out += ["", "## %s 相对 %s" % (table["arm"], table["baseline"]), "",
+                "每格是题数：改善／持平／退步／证据不足／未测。一道题一个维度上，几位评审、几次运行的回答放在一起算：方向相反记证据不足，"
+                "有人判不出也记证据不足；硬维度上有一次退步就记退步。%s 有一处对照那一臂没有的硬约束失败（评审只给它列了的、机械核对只在它身上核出来的、只有它的产出交不了评审）的题，"
+                "“%s”一维直接记退步，不管评审在这一维怎么答。" % (
+                    table["arm"], dims[HARD_DIMENSION]["name"] if HARD_DIMENSION in dims else HARD_DIMENSION)]
+        for split, label in SPLITS.items():
+            rows = table["splits"].get(split)
+            mine = lambda tid: where.get(tid) == split
+            if rows:
+                out += ["", "### %s" % label, "", "| 维度 | 合计 | %s |" % " | ".join(TYPES), "| --- | --- |%s" % (" --- |" * len(TYPES))]
+                for dim in dims:
+                    if dim in rows:
+                        out.append("| %s%s | %s | %s |" % (dims[dim]["name"], "（硬）" if dims[dim]["hard"] else "", cell(rows[dim]["all"]),
+                                                        " | ".join(cell(rows[dim][t]) if t in rows[dim] else "不适用" for t in TYPES)))
+                out.append("")
+            gone = {tid: what for tid, what in table["not_judged"].items() if (what["failed"] or what["missing"]) and mine(tid)}
+            if not rows and not gone:
+                continue
+            if not rows:
+                out += ["", "### %s" % label, ""]
+            out.append("%s里有硬约束失败的题：%s" % (label, "；".join("%s %d 道（%s）" % (
+                arm, len([t for t in s["hard_failure_tasks"][arm] if mine(t)]), ids([t for t in s["hard_failure_tasks"][arm] if mine(t)]))
+                for arm in pair)))
+            if gone:
+                out.append("%s里没进评审的题（上表各维度记未测，只有“产出交不了评审”按上面的规矩记退步）：%s" % (label, "；".join(
+                    "%s（%s）" % (tid, "，".join(part for part in (
+                        "%s 的产出交不了评审" % "、".join(what["failed"]) if what["failed"] else "",
+                        "缺 %s 的产出" % "、".join(what["missing"]) if what["missing"] else "") if part)) for tid, what in gone.items())))
+        regress = ["%s（%s）" % (tid, "、".join(dims[d]["name"] for d, o in by_dim.items() if o == "regressed"))
+                   for tid, by_dim in table["tasks"].items() if "regressed" in by_dim.values()]
+        out += ["", "有退步的题：%s" % ("；".join(regress) if regress else "没有")]
+        if table["forced_regressions"]:
+            out.append("其中因为 %s 有对照那一臂没有的硬约束失败而直接记退步的：%s" % (table["arm"], "；".join(
+                "%s（%s）" % (tid, "；".join(reasons)) for tid, reasons in sorted(table["forced_regressions"].items()))))
+        failing = {arm: sorted({f["task"] for f in s["hard_failures"] if f["arm"] == arm}) for arm in pair}
+        out += ["评审报了硬约束失败的题（逐条见下）：%s" % "；".join("%s：%s" % (arm, "、".join(ids) or "没有") for arm, ids in failing.items())]
+    out += ["", "## 硬约束失败（逐条列，不折算、不平均）", ""]
+    for arm in s["arms"]:
+        items = [f for f in s["hard_failures"] if f["arm"] == arm]
+        out.append("- %s：%d 条，出在 %d 道题上" % (arm, len(items), len({f["task"] for f in items})))
+        out += ["  - %s〔%s，运行 %s，评审 %s〕%s" % (f["task"], SPLITS[f["split"]], f["run"], f["judge"], f["text"]) for f in items]
+    for title, key, none in (("keep 题有没有改坏", "keep_damage", "- 没有 keep 题的作答，未测"),
+                             ("另外问了“有没有改坏”的改稿题", "asked_damage", "- 没有这一类题的作答，未测")):
+        out += ["", "## %s" % title, ""]
+        out += ["- %s：%d 份产出有评审作答，%d 份至少一位评审判改坏，%d 份每位评审都判改坏" % (arm, k["outputs"], k["any_judge"], k["every_judge"])
+                for arm, k in s[key].items()] or [none]
+    out += ["", "## 机械核对（只核字数范围和要求原样保留的句子）", "",
+            "字数只在写作要求里写明了字数的题（draft）上算硬约束；别的题出界只作参考，下面照样列出来。"]
+    out += ["- %s：%d 份产出；字数出界 %d 份%s；原句没留住 %d 处%s" % (
+        arm, m["outputs"], len(m["out_of_range"]), "（%s）" % "、".join(m["out_of_range"]) if m["out_of_range"] else "",
+        len(m["lines_missing"]), "（%s）" % "、".join(m["lines_missing"]) if m["lines_missing"] else "") for arm, m in sorted(s["mechanical"].items())]
+    out += ["", "## 没进评审的、没评上的", ""]
+    out += ["- 产出交不了评审（记成该臂在这道题上的失败）：%s／%s，运行 %s，%s" % (f["task"], f["arm"], f["run"], f["reason"]) for f in s["failed_outputs"]]
+    out += ["- 缺臂，没有做评审包：%s 缺 %s，运行 %s" % (m["task"], "、".join(m["arms"]), m["run"]) for m in s["missing_arms"]]
+    out += ["- 产出目录里没用上的文件：%s／%s，运行 %s" % (f.get("arm"), f.get("file"), f["run"]) for f in s["stray_files"]]
+    out += ["- 没有收到合格裁决：%s，运行 %s" % (n["task"], n["run"]) for n in s["no_verdict"]]
+    out += ["- 裁决 %s（%s）%s" % (p["file"], p["task"], p["why"]) for p in s["verdict_problems"]]
+    if out[-1] == "":
+        out.append("- 没有")
+    out += ["", "## 各位评审各自的方向", ""]
+    for block in s["by_judge"]:
+        out += ["%s 相对 %s（每格是份数：改善／持平／退步／证据不足／未测）：" % (block["arm"], block["baseline"]), ""]
+        out += ["- %s：%s" % (judge, "；".join("%s %s" % (dims[d]["name"], cell(c)) for d, c in by_dim.items()))
+                for judge, by_dim in sorted(block["judges"].items())] or ["- 没有"]
+        out.append("")
+    out += ["分出高下的回答里，各位评审把哪个字母排在最前（偏着一个字母的，那位评审的回答要打折扣看）：", ""]
+    out += ["- %s：%s" % (judge, "，".join("%s %d 次" % (letter, n) for letter, n in seats.items()))
+            for judge, seats in s["preferred_letters"].items()] or ["- 没有分出高下的回答"]
+    if s["judge_notes"]:
+        out += ["", "评审的回答里对不上的地方：", ""]
+        out += ["- %s，%s，运行 %s：%s" % (n["judge"], n["task"], n["run"], n["why"]) for n in s["judge_notes"]]
+    return "\n".join(out).rstrip("\n")
+
+
+def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace", newline="\n")
+    parser = argparse.ArgumentParser(description="评测题集的记账工具：不调用模型，不写正文，不做评审。")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    def command(name, handler, text):
+        p = sub.add_parser(name, help=text, description=text)
+        p.set_defaults(handler=handler)
+        p.add_argument("--suite", default=str(DEFAULT_SUITE), help="题集文件夹（默认 docs/evals/suite-v1）")
+        return p
+
+    p = command("validate", cmd_validate, "核对题集：清单、哈希、字数、划分，题目文字有没有出现在规则文本里")
+    p.add_argument("--list", action="store_true", help="先打印题目一览表")
+    p.add_argument("--format", choices=("text", "json"), default="text")
+    p.add_argument("--rules", action="append", help="要查的规则文本（文件或文件夹，可以给几次；默认是仓库的 skills/、optional/ 和两份便携单文件）。不在的路径是输入错误")
+    p = command("prompts", cmd_prompts, "写出执行者收到的请求，每题一份，各臂相同")
+    p.add_argument("--out", required=True)
+    p.add_argument("--split", choices=("dev", "holdout", "all"), required=True,
+                   help="写哪一半的题。先 dev；holdout 等候选版定下来再写、再跑。all 两半一起写，只在不改规则的对比里用")
+    p.add_argument("--ids", nargs="+")
+    p.add_argument("--arms", nargs="+", default=["bare", "skill"], help="臂名，自己起（默认 bare skill）")
+    p = command("blind", cmd_blind, "把两到三臂的产出做成匿名评审包，映射表另存")
+    p.add_argument("--outputs", required=True, help="产出目录：臂名/题号.md 或 .txt；不进评审的说明放 臂名/题号.notes.md")
+    p.add_argument("--out", required=True, help="评审包目录（要是空的）")
+    p.add_argument("--mapping", required=True, help="映射表，放在评审包目录外面")
+    p.add_argument("--seed", required=True, help="定字母顺序用的一段字，记进映射表")
+    p.add_argument("--arms", nargs="+", help="只用这几臂（默认产出目录下的每个文件夹）")
+    p.add_argument("--run", default="1", help="这是第几次运行（默认 1）")
+    p.add_argument("--plan", help="prompts 写的 run-plan.json：计划里有、哪一臂都没有产出的题也会列出来")
+    p.add_argument("--strip-reported", action="store_true", help="评审副本里去掉报出来的名字、版本号和路径，原始产出不动；“工坊”“技能”这类平常的词只报不去")
+    p = command("verdict-template", cmd_template, "按评审包写空白裁决，哈希已填好")
+    p.add_argument("--packets", required=True)
+    p.add_argument("--out", required=True)
+    p = command("summarize", cmd_summarize, "核对裁决和映射表，揭晓后逐维度计数；不出总分")
+    p.add_argument("--verdicts", required=True, action="append", help="裁决目录（评审名/题号.json），可以给几次")
+    p.add_argument("--mapping", required=True, action="append", help="映射表，每次运行一份，可以给几次")
+    p.add_argument("--baseline", help="拿哪一臂当对照（默认映射表里的第一臂）")
+    p.add_argument("--note", action="append", default=[], help="写进“先看限度”的说明，例如评审和执行是同一类模型")
+    p.add_argument("--format", choices=("md", "json"), default="md")
+    args = parser.parse_args(argv)
+    try:
+        return args.handler(args)
+    except InputError as error:
+        print("错误：%s" % error, file=sys.stderr)
+        return 2
+    except (TypeError, KeyError, AttributeError, IndexError, ValueError, OSError) as error:
+        # Exit status 1 means "there are findings". Input this tool cannot read is not a finding.
+        print("错误：输入读不下去，不是这个工具写出来的样子（%s：%s）" % (type(error).__name__, error), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

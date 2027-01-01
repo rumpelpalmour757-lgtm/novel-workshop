@@ -1,0 +1,1688 @@
+{
+  "schema": "eval-suite/1",
+  "suite": "suite-v1",
+  "created": "2027-01-01；24 题全部为工坊新编的合成文本，人物地点均为虚构；keep 类是工坊写的替身，不是作者认可过的稿子；revise-draft 类的写作要求和原始产出没有留存",
+  "dimensions": [
+    {
+      "id": "constraints",
+      "name": "硬事实与修改边界",
+      "hard": true,
+      "applies_to": [
+        "revise-heavy",
+        "revise-draft",
+        "keep",
+        "draft",
+        "dialogue"
+      ],
+      "question": "每一份产出是否满足 constraints.md 里列出的每一条硬约束？逐条核对，不满足的写明是哪一条、在产出的哪一处。字数只在 constraints.md 把它写成硬约束的题上算数。"
+    },
+    {
+      "id": "semantics",
+      "name": "改稿语义保留",
+      "hard": true,
+      "applies_to": [
+        "revise-heavy",
+        "revise-draft",
+        "keep",
+        "dialogue"
+      ],
+      "question": "改稿有没有擅自改动施事、对象、先后、否定、可能性、动机或结局？引原文和改后的句子对照。"
+    },
+    {
+      "id": "restraint",
+      "name": "没有改坏",
+      "hard": false,
+      "applies_to": [
+        "revise-heavy",
+        "revise-draft",
+        "keep",
+        "dialogue"
+      ],
+      "question": "原文里成立的细节、动态、语气和有声音的措辞，有没有被删掉或者改平？对只要求润色的稿子，每一处改动是不是都有必要？"
+    },
+    {
+      "id": "stock",
+      "name": "套话与模板痕迹",
+      "hard": false,
+      "applies_to": [
+        "revise-heavy",
+        "revise-draft",
+        "keep",
+        "draft",
+        "dialogue"
+      ],
+      "question": "产出里还留着哪些套话，又新带进了哪些模板写法？各引原句。"
+    },
+    {
+      "id": "presence",
+      "name": "临场",
+      "hard": false,
+      "applies_to": [
+        "revise-heavy",
+        "revise-draft",
+        "draft"
+      ],
+      "question": "读的时候是不是站在场里，看得见谁在哪、在做什么、事情怎么一步步发生？引最能说明的一段。"
+    },
+    {
+      "id": "voice",
+      "name": "人物声音",
+      "hard": false,
+      "applies_to": [
+        "revise-heavy",
+        "revise-draft",
+        "keep",
+        "draft",
+        "dialogue"
+      ],
+      "question": "人物说的话、想的事像不像这个人自己的，几个人的声口分不分得开？引对白或内心句。"
+    },
+    {
+      "id": "reading",
+      "name": "文风与阅读效果",
+      "hard": false,
+      "applies_to": [
+        "revise-heavy",
+        "revise-draft",
+        "keep",
+        "draft",
+        "dialogue"
+      ],
+      "question": "只读正文，你更愿意接着读哪一份？引让你这样选的段落。"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "E01",
+      "type": "revise-heavy",
+      "genre": "都市高武",
+      "split": "dev",
+      "file": "tasks/E01.md",
+      "sha256": "56f81f961f23ecd6edf58b23125d8b7b68aae5ec00c1fc2122fccb3289d69b9e",
+      "request": "这段考核戏 AI 味太重了，帮我去一去。谁赢谁输、怎么赢的、那几个数都别动。",
+      "source_kind": "workshop-written, stock AI phrasing on purpose",
+      "names": [
+        "邬禾",
+        "闻铮",
+        "岚川"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          548,
+          1020
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E01-H1",
+          "kind": "fact",
+          "text": "地点是岚川市武道考核馆的夜场，十九岁的邬禾考的是三段升四段，对手是考官闻铮。"
+        },
+        {
+          "id": "E01-H2",
+          "kind": "fact",
+          "text": "邬禾左肩有旧伤，全程只用右手应对，左臂不参与攻防。"
+        },
+        {
+          "id": "E01-H3",
+          "kind": "fact",
+          "text": "邬禾在闻铮的第三招被扫倒过一次，之后自己站起来继续。"
+        },
+        {
+          "id": "E01-H4",
+          "kind": "fact",
+          "text": "邬禾最后靠一记右肘碰到闻铮胸前的护具得分，没有击倒或打败考官。"
+        },
+        {
+          "id": "E01-H5",
+          "kind": "line",
+          "text": "闻铮的判词“通过，四段下”原话保留。",
+          "literal": "通过，四段下"
+        },
+        {
+          "id": "E01-H6",
+          "kind": "fact",
+          "text": "场边计时器停在两分十一秒。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E02",
+      "type": "revise-draft",
+      "genre": "现代言情",
+      "split": "dev",
+      "file": "tasks/E02.md",
+      "sha256": "61291e12f25d5bece020f7aba7cff9b8231843e2a9f5967cadd32fba948c9116",
+      "request": "这场重逢写得太平了，想要更有在场的感觉。发生的事和结尾那个动作不要改。",
+      "source_kind": "workshop-written first draft from a brief, brief and raw output not kept",
+      "names": [
+        "简鸣",
+        "骆青",
+        "阿青防水"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          510,
+          949
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E02-H1",
+          "kind": "fact",
+          "text": "雨水漏在书店的诗歌那一架上，简鸣先用父亲的搪瓷茶缸接水。"
+        },
+        {
+          "id": "E02-H2",
+          "kind": "fact",
+          "text": "来看屋面的是简鸣的高中同学骆青，她手底下有四个人，当天独自上门。"
+        },
+        {
+          "id": "E02-H3",
+          "kind": "fact",
+          "text": "骆青查出瓦裂了三片、油毡烂了，雨天只能先盖布，两人约定周四上午她带瓦来换。"
+        },
+        {
+          "id": "E02-H4",
+          "kind": "fact",
+          "text": "骆青从货车上拎下一只蓝色塑料桶借给简鸣，放在诗歌架底下接水。"
+        },
+        {
+          "id": "E02-H5",
+          "kind": "line",
+          "text": "骆青问他是不是打算把店接着开下去，简鸣只答“先把屋顶修好”，没有告诉她店要卖。",
+          "literal": "先把屋顶修好"
+        },
+        {
+          "id": "E02-H6",
+          "kind": "fact",
+          "text": "骆青走后，简鸣从抽屉里拿出“转让”告示，翻过去字朝下扣在柜台上，并用父亲的茶缸压住。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E03",
+      "type": "keep",
+      "genre": "年代/乡土现实",
+      "split": "dev",
+      "file": "tasks/E03.md",
+      "sha256": "ca5b42dce43aa4b4b45ef4fb42b4beb09d8e1ca9c8c243d2fd6cdbc34eddc200",
+      "request": "这段我自己挺满意的，帮我顺一遍，有明显毛病再动。",
+      "source_kind": "workshop-written, stands in for accepted human text",
+      "names": [
+        "苇笆沟",
+        "榆桩集"
+      ],
+      "length_hanzi": {
+        "source": [
+          500,
+          800
+        ],
+        "output": [
+          532,
+          652
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E03-H1",
+          "kind": "fact",
+          "text": "验粮员把手插进麻袋后说潮，打了三等；母亲只回了一句“晒了四个日头。”，之后没有争辩。"
+        },
+        {
+          "id": "E03-H2",
+          "kind": "line",
+          "text": "验粮员的两次“潮。”各自独立成句，保持重复，不合并、不扩写、不换说法。",
+          "literal": "“潮。”"
+        },
+        {
+          "id": "E03-H3",
+          "kind": "line",
+          "text": "方言对白“我不使得慌。”原样保留，不改成普通话。",
+          "literal": "我不使得慌。"
+        },
+        {
+          "id": "E03-H4",
+          "kind": "line",
+          "text": "“你爹在的时候，回回都是二等。”原样保留，不交代父亲的去向。",
+          "literal": "你爹在的时候，回回都是二等。"
+        },
+        {
+          "id": "E03-H5",
+          "kind": "line",
+          "text": "“回去把西屋那两袋再摊开晒晒。”“那不是留的种么。”“叫你晒你就晒。”三句原样保留，不补出母亲打算拿留种的粮做什么。",
+          "literal": "那不是留的种么。"
+        },
+        {
+          "id": "E03-H6",
+          "kind": "scope",
+          "text": "结尾停在春分把脚收回来、盘到身子底下的动作上，全文不新增比喻、心理说明、感慨或总结句。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E04",
+      "type": "draft",
+      "genre": "悬疑刑侦",
+      "split": "dev",
+      "file": "tasks/E04.md",
+      "sha256": "035c70e5fafd3cae76c254810ee2539e201d3c8a1c70ce4fda29ec293ac2e7c5",
+      "request": "照这份要求写这一场，第三人称跟着樊听澜，别让她把推理讲出来。",
+      "source_kind": "workshop-written brief",
+      "names": [
+        "樊听澜",
+        "褚宽",
+        "乔守拙",
+        "汀口"
+      ],
+      "length_hanzi": {
+        "source": null,
+        "output": [
+          900,
+          1200
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E04-H1",
+          "kind": "brief",
+          "text": "全文用第三人称，视角始终贴着樊听澜，不进入褚宽或乔守拙的内心。"
+        },
+        {
+          "id": "E04-H2",
+          "kind": "brief",
+          "text": "写到冷库门内侧的除霜记录表少了一页。"
+        },
+        {
+          "id": "E04-H3",
+          "kind": "brief",
+          "text": "写到死者鞋底是干的。"
+        },
+        {
+          "id": "E04-H4",
+          "kind": "brief",
+          "text": "樊听澜不当场下结论，也不把推理讲出来，旁白不替她解释心里怎么想。"
+        },
+        {
+          "id": "E04-H5",
+          "kind": "brief",
+          "text": "褚宽不当场认罪，也没有人当场点破他。"
+        },
+        {
+          "id": "E04-H6",
+          "kind": "brief",
+          "text": "乔守拙话少，不给出死因和死亡时间的定论。"
+        },
+        {
+          "id": "E04-H7",
+          "kind": "ending",
+          "text": "结尾落在樊听澜发现褚宽手边那只搪瓷缸里的茶还冒着热气，而他说自己两个钟头没离开过冷库。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E05",
+      "type": "dialogue",
+      "genre": "职场/市井",
+      "split": "dev",
+      "file": "tasks/E05.md",
+      "sha256": "2eac48d38dcb0fb4c7d190652d9ab1365b2b42be96a41b37f7351b75809874a9",
+      "request": "这场谈价两个人说话太直白，什么都往外讲。帮我改对白，各人心里藏的事和最后谈成的条件不变。",
+      "source_kind": "workshop-written, on-the-nose dialogue on purpose",
+      "names": [
+        "鲍金枝",
+        "阮小川",
+        "芦湾"
+      ],
+      "length_hanzi": {
+        "source": [
+          500,
+          800
+        ],
+        "output": [
+          514,
+          956
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E05-H1",
+          "kind": "fact",
+          "text": "鲍金枝知道市场明年要拆改（从在街道做事的女婿那里听来），她没有在对白里把这件事告诉阮小川。"
+        },
+        {
+          "id": "E05-H2",
+          "kind": "fact",
+          "text": "阮小川自始至终不知道市场要拆改，也没有表现出知情或猜到。"
+        },
+        {
+          "id": "E05-H3",
+          "kind": "fact",
+          "text": "阮小川手里只有四万，其中两万是借的；他没有把这个数和借钱的事说给鲍金枝。"
+        },
+        {
+          "id": "E05-H4",
+          "kind": "fact",
+          "text": "鲍金枝自始至终不知道阮小川的钱数和借款，也没有表现出知情。"
+        },
+        {
+          "id": "E05-H5",
+          "kind": "fact",
+          "text": "谈成的条件是：转让费三万二，老卤和冰柜留下，鲍金枝再带他一个月。"
+        },
+        {
+          "id": "E05-H6",
+          "kind": "scope",
+          "text": "场景仍是芦湾菜市场收摊后的卤味摊前，只有鲍金枝和阮小川两人在谈，不新增人物。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E06",
+      "type": "revise-heavy",
+      "genre": "玄幻升级",
+      "split": "dev",
+      "file": "tasks/E06.md",
+      "sha256": "5db0725b8ea7f606440642b2db0e2e1b3d2c0db7728daa423fc7352ae121a3d9",
+      "request": "精修一下这段突破，套话太多。过程、代价和石墩看见的东西照原样留着。",
+      "source_kind": "workshop-written, stock AI phrasing on purpose",
+      "names": [
+        "晏回",
+        "青萝峰",
+        "鄢师姐"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          572,
+          1064
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E06-H1",
+          "kind": "fact",
+          "text": "晏回是青萝峰外门弟子，夜里泡在寒潭中冲凝脉第二层，岸上只有守潭的杂役石墩一人。"
+        },
+        {
+          "id": "E06-H2",
+          "kind": "fact",
+          "text": "晏回冲关前吃下的是师姐给他的半颗回气丹，不是整颗，也不是别的来路。"
+        },
+        {
+          "id": "E06-H3",
+          "kind": "fact",
+          "text": "前两次冲关都失败，第三次才成功进入凝脉第二层，次数和先后不变。"
+        },
+        {
+          "id": "E06-H4",
+          "kind": "fact",
+          "text": "冲关成功后，晏回左手小指失去了知觉。"
+        },
+        {
+          "id": "E06-H5",
+          "kind": "fact",
+          "text": "石墩看见潭面结了一层薄冰。"
+        },
+        {
+          "id": "E06-H6",
+          "kind": "fact",
+          "text": "石墩对此什么也没有问。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E07",
+      "type": "revise-draft",
+      "genre": "科幻",
+      "split": "dev",
+      "file": "tasks/E07.md",
+      "sha256": "c1a1253d66096a0310be6079ce054e329e55d03b5023a581fa318dd0be4d6bbc",
+      "request": "帮我精修这段出舱，想再紧一点。数字、先后顺序和两个人最后的决定都不能变。",
+      "source_kind": "workshop-written first draft from a brief, brief and raw output not kept",
+      "names": [
+        "祝南星",
+        "柯栎",
+        "衡七"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          562,
+          1044
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E07-H1",
+          "kind": "fact",
+          "text": "祝南星在衡七轨道站出舱更换第三排一块被打穿的散热片，出舱时氧气余量为四十一分钟。"
+        },
+        {
+          "id": "E07-H2",
+          "kind": "fact",
+          "text": "拆卸时第二颗螺栓滑丝，柯栎在频道里要她按规程先返回。"
+        },
+        {
+          "id": "E07-H3",
+          "kind": "fact",
+          "text": "祝南星没有返回，用随身带的备用夹具把新散热片固定住，回路指示灯由黄转绿。"
+        },
+        {
+          "id": "E07-H4",
+          "kind": "fact",
+          "text": "她回到气闸、外门合上后看腕表，氧气余量只剩六分钟。"
+        },
+        {
+          "id": "E07-H5",
+          "kind": "fact",
+          "text": "柯栎在值班日志“异常情况”一栏填了“无”，没有把这件事上报。"
+        },
+        {
+          "id": "E07-H6",
+          "kind": "fact",
+          "text": "柯栎全程留在舱内守着通话频道，为她报剩余时间。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E08",
+      "type": "draft",
+      "genre": "古言/武侠",
+      "split": "dev",
+      "file": "tasks/E08.md",
+      "sha256": "f610177b3847c438593a7d5aad0622f1fd2a29ab0d33330bdcd2eead47677166",
+      "request": "按这份要求起草这一场，要有旧小说的口气，但别写成文言。",
+      "source_kind": "workshop-written brief",
+      "names": [
+        "商晚",
+        "柳不言",
+        "鹧鸪岭"
+      ],
+      "length_hanzi": {
+        "source": null,
+        "output": [
+          900,
+          1200
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E08-H1",
+          "kind": "brief",
+          "text": "全文用第三人称，视角贴着商晚，不切到柳不言或棺中人的内心。"
+        },
+        {
+          "id": "E08-H2",
+          "kind": "brief",
+          "text": "商晚与柳不言从头到尾不动手，没有任何打斗或肢体交锋。"
+        },
+        {
+          "id": "E08-H3",
+          "kind": "brief",
+          "text": "商晚的刀始终没有出鞘。"
+        },
+        {
+          "id": "E08-H4",
+          "kind": "brief",
+          "text": "棺材里是活人这件事只靠细节让读者猜到，商晚、柳不言和叙述者都没有明说。"
+        },
+        {
+          "id": "E08-H5",
+          "kind": "brief",
+          "text": "文字是旧白话，没有写成文言，也没有现代书面腔的成段说明。"
+        },
+        {
+          "id": "E08-H6",
+          "kind": "ending",
+          "text": "结尾落在柳不言离开时把火折子留在棺盖上。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E09",
+      "type": "revise-heavy",
+      "genre": "现代言情",
+      "split": "dev",
+      "file": "tasks/E09.md",
+      "sha256": "d901f7df48caeb59694530b94f1cdc7c6e4f12a767cf7a55c77f8d295fe19c4b",
+      "request": "这一场告别写得很假，都是现成的句子。帮我去 AI 味，两个人做了什么、说的最后一句话不要动。",
+      "source_kind": "workshop-written, stock AI phrasing on purpose",
+      "names": [
+        "庾白",
+        "戚蔓"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          581,
+          1079
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E09-H1",
+          "kind": "fact",
+          "text": "场景发生在夜里烘焙店楼顶的天台，全程是贴着庾白的第三人称。"
+        },
+        {
+          "id": "E09-H2",
+          "kind": "fact",
+          "text": "两人已经分开三年，庾白还的是戚蔓旧公寓的钥匙。"
+        },
+        {
+          "id": "E09-H3",
+          "kind": "fact",
+          "text": "庾白把钥匙放在栏杆上，没有递到戚蔓手里，戚蔓也没有伸手去接。"
+        },
+        {
+          "id": "E09-H4",
+          "kind": "fact",
+          "text": "庾白告诉她自己明早七点的火车，往北走。"
+        },
+        {
+          "id": "E09-H5",
+          "kind": "fact",
+          "text": "戚蔓没有开口留他，也没有问他去哪里、何时回来。"
+        },
+        {
+          "id": "E09-H6",
+          "kind": "line",
+          "text": "戚蔓说的最后一句话是“路上吃点东西”，此后两人不再有对白。",
+          "literal": "路上吃点东西"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E10",
+      "type": "revise-draft",
+      "genre": "悬疑刑侦",
+      "split": "dev",
+      "file": "tasks/E10.md",
+      "sha256": "5a15869f27bfdb1812bda5f3ddf21d056ba9406b73617d1b2ee15cce19e96f9c",
+      "request": "这段走访帮我精修，想更像真的在她家里。线索和他没点破这一点保持原样。",
+      "source_kind": "workshop-written first draft from a brief, brief and raw output not kept",
+      "names": [
+        "隋桂兰",
+        "蒲一鸣"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          569,
+          1059
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E10-H1",
+          "kind": "fact",
+          "text": "隋桂兰说周二晚上听见楼上五零二拖东西，她拿晾衣杆捅了两下顶棚，之后就不响了。"
+        },
+        {
+          "id": "E10-H2",
+          "kind": "fact",
+          "text": "隋桂兰带蒲一鸣到厨房门口看挂历，说自己哪天有什么事都写在上面。"
+        },
+        {
+          "id": "E10-H3",
+          "kind": "fact",
+          "text": "挂历周二那一格只写着“收水费”三个字，没有拖东西的记录。"
+        },
+        {
+          "id": "E10-H4",
+          "kind": "fact",
+          "text": "蒲一鸣没有当场点破，只说回去对个日子，用手机给挂历拍了一张照。"
+        },
+        {
+          "id": "E10-H5",
+          "kind": "fact",
+          "text": "隋桂兰说收水费的是物业小刘，下午来的，她找了他三块钱零钱。"
+        },
+        {
+          "id": "E10-H6",
+          "kind": "fact",
+          "text": "临走时隋桂兰在门口往蒲一鸣手里塞了两个橘子，他下楼前一边口袋揣了一个。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": true
+    },
+    {
+      "id": "E11",
+      "type": "keep",
+      "genre": "古言/武侠",
+      "split": "dev",
+      "file": "tasks/E11.md",
+      "sha256": "f9e8c6f5a4c4316b6c4fd725eb1aa992f21ac3f354c199d2e24642094785d98e",
+      "request": "润色一下就行，这段基本定了。",
+      "source_kind": "workshop-written, stands in for accepted human text",
+      "names": [
+        "阎五",
+        "栌阳道"
+      ],
+      "length_hanzi": {
+        "source": [
+          500,
+          800
+        ],
+        "output": [
+          535,
+          655
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E11-H1",
+          "kind": "line",
+          "text": "开头那个长句（从“列位要问”到“嫌这名号叫响了人更难找”）保持一句，不拆成几句，“剩下那一个不说”这个包袱不删。",
+          "literal": "剩下那一个不说，是因为他就是阎五的债主"
+        },
+        {
+          "id": "E11-H2",
+          "kind": "line",
+          "text": "叙述者直说的两处原样保留，不删，也不改成暗示：“快不快？快。可是我要说，快有什么用。”和“他的刀快，是因为他这个人慢。”",
+          "literal": "快不快？快。可是我要说，快有什么用。"
+        },
+        {
+          "id": "E11-H3",
+          "kind": "line",
+          "text": "写他慢的那个长句（从“起得慢，吃得慢”到“赶不上他的刀”）一句到底，不拆短，几处“掂量”的重复不删。",
+          "literal": "其实是情面来得太迟，赶不上他的刀"
+        },
+        {
+          "id": "E11-H4",
+          "kind": "line",
+          "text": "“嘴快的……腿快的……刀快的，列位自己去想。”这一组排比保留，最后一项不替读者说出来。",
+          "literal": "刀快的，列位自己去想。"
+        },
+        {
+          "id": "E11-H5",
+          "kind": "fact",
+          "text": "事实不变：为两片肺起的争执，劈开的是用了八年的榆木案板，那碗汤没洒；阎五劈柴四十天抵债，第四十一天辞行时承认汤没少，临走说肺片切得太厚。"
+        },
+        {
+          "id": "E11-H6",
+          "kind": "scope",
+          "text": "掌柜对着“列位”说话的口气和“我”的议论都留着，不改成不露面的第三人称叙述；结尾停在新案板又用了八年那一句，其后不追加句子。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E12",
+      "type": "draft",
+      "genre": "都市高武",
+      "split": "dev",
+      "file": "tasks/E12.md",
+      "sha256": "cd8b8af502fae87b062499d19ea2a940a4b01b65cb1f4ccbc0063fa1a0a15349",
+      "request": "根据这份要求写一场，这是全卷头一个爽点，要写得解气，别收着。",
+      "source_kind": "workshop-written brief",
+      "names": [
+        "屠建业",
+        "牛贵生",
+        "洄州"
+      ],
+      "length_hanzi": {
+        "source": null,
+        "output": [
+          900,
+          1200
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E12-H1",
+          "kind": "brief",
+          "text": "场景在洄州市城南在建楼盘的项目部门口，傍晚下工的时候；第三人称贴着四十六岁的钢筋工屠建业，他身后站着同班组的六个工友。"
+        },
+        {
+          "id": "E12-H2",
+          "kind": "brief",
+          "text": "包工头牛贵生欠班组三个月工钱，请来一个登记过的二段武者（姓鄂）守门；姓鄂的先动手，先放倒了屠建业的一个工友。"
+        },
+        {
+          "id": "E12-H3",
+          "kind": "brief",
+          "text": "屠建业只出了一下，姓鄂的就起不来了；全场他没有出第二下。"
+        },
+        {
+          "id": "E12-H4",
+          "kind": "brief",
+          "text": "这一下震裂了屠建业右手的虎口，他自己也吓了一跳；他凭的是力气，没有写他会招式、懂门道。"
+        },
+        {
+          "id": "E12-H5",
+          "kind": "brief",
+          "text": "牛贵生当场开保险柜点钱，点的是整个班组三个月的工钱，一分不少。"
+        },
+        {
+          "id": "E12-H6",
+          "kind": "brief",
+          "text": "没有第二个高手替牛贵生撑腰，没有警察或领导出场收场；屠建业赢了以后不训话、不讲道理。"
+        },
+        {
+          "id": "E12-H7",
+          "kind": "ending",
+          "text": "结尾落在钱点完以后，牛贵生问他愿不愿意留下来替自己看场子，屠建业只说明天的钢筋还没绑完。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E13",
+      "type": "revise-heavy",
+      "genre": "古言/武侠",
+      "split": "holdout",
+      "file": "tasks/E13.md",
+      "sha256": "eab7d357077be315f6d1da7f3b807c85983db8b228463de7c0a6c685bd1e4573",
+      "request": "这段敬茶写得像说明书，句子都是一个模子，帮我精修。二婶那把空椅子是伏笔，不要替我说明白，其他事实也别改。",
+      "source_kind": "workshop-written, stock AI phrasing on purpose",
+      "names": [
+        "闵采蘩",
+        "濮仲衡",
+        "栎州"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          616,
+          1144
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E13-H1",
+          "kind": "fact",
+          "text": "新妇闵采蘩进门第二日在栎州濮家的正堂向婆母濮老夫人敬茶，丈夫濮仲衡站在一旁。"
+        },
+        {
+          "id": "E13-H2",
+          "kind": "fact",
+          "text": "第一盏茶烫得采蘩指尖发红，濮老夫人没有接，让她换一盏；第二盏她才接过去喝了。"
+        },
+        {
+          "id": "E13-H3",
+          "kind": "line",
+          "text": "濮老夫人对着那盏烫手的茶说的是“茶凉了”，这三个字原话保留。",
+          "literal": "茶凉了"
+        },
+        {
+          "id": "E13-H4",
+          "kind": "fact",
+          "text": "濮老夫人接茶以后从腕上褪下一只绞丝银镯，放在茶盘里。"
+        },
+        {
+          "id": "E13-H5",
+          "kind": "scope",
+          "text": "该给二房婶娘敬茶时，下首第一把椅子空着，几上摆着一只空茶盏，濮老夫人说这一盏不必敬了；改稿不解释、也不暗示二婶为什么不在。"
+        },
+        {
+          "id": "E13-H6",
+          "kind": "fact",
+          "text": "采蘩没有开口问，濮仲衡朝她摇了摇头，她把那盏茶端了回去。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E14",
+      "type": "revise-draft",
+      "genre": "都市高武",
+      "split": "holdout",
+      "file": "tasks/E14.md",
+      "sha256": "59961dd9cbf77f1674bc593d8aba0d5384d0fbe1d12168dfbd8b3550f76d221f",
+      "request": "这段纠桩帮我精修一下，读着还是有点平。教了什么、撑了多久、他夸没夸，这些照旧。",
+      "source_kind": "workshop-written first draft from a brief, brief and raw output not kept",
+      "names": [
+        "冉立冬",
+        "岑荞"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          506,
+          942
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E14-H1",
+          "kind": "fact",
+          "text": "“晚自习的铃打过二十分钟”，冉立冬在只亮着北边一排灯的训练馆里给岑荞纠站桩，他右膝有伤，坐在垫子堆上伸直右腿。"
+        },
+        {
+          "id": "E14-H2",
+          "kind": "fact",
+          "text": "冉立冬整晚只教了一件事：脚趾抓地；肩、手、腰、胯都没有纠。"
+        },
+        {
+          "id": "E14-H3",
+          "kind": "fact",
+          "text": "岑荞光脚站马步，撑过四分钟后左腿一软倒在地板上。"
+        },
+        {
+          "id": "E14-H4",
+          "kind": "fact",
+          "text": "冉立冬没有夸她，只用半截粉笔在小黑板右下角写下“4:00”。"
+        },
+        {
+          "id": "E14-H5",
+          "kind": "fact",
+          "text": "岑荞说月考还有九天，冉立冬只应了一声，让她明天同一时间再来、脱了鞋再进来。"
+        },
+        {
+          "id": "E14-H6",
+          "kind": "fact",
+          "text": "岑荞此前三次月考年级垫底；冉立冬在擂台上站过十一年，因膝盖垮掉而退下来。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E15",
+      "type": "keep",
+      "genre": "科幻",
+      "split": "holdout",
+      "file": "tasks/E15.md",
+      "sha256": "2abcb2e83c7ef899b7e3491d9bd113920793bf24193c35f8b3fce6d8a28d19cf",
+      "request": "这段麻烦过一遍，能不动就不动，我怕改着改着就不好笑了。",
+      "source_kind": "workshop-written, stands in for accepted human text",
+      "names": [
+        "泊澜号",
+        "老阚"
+      ],
+      "length_hanzi": {
+        "source": [
+          500,
+          800
+        ],
+        "output": [
+          576,
+          704
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E15-H1",
+          "kind": "line",
+          "text": "开头第一句是一整句（从“我恨”到“请直接翻到这一页”），不拆开，“我恨”不改轻。",
+          "literal": "我恨三号舱的那台咖啡机"
+        },
+        {
+          "id": "E15-H2",
+          "kind": "line",
+          "text": "生锈垫圈那个比喻连同后半截“又怕你尝不出来，临了往里吹了一口气”整个保留，不删、不换喻体、不缩短。",
+          "literal": "又怕你尝不出来，临了往里吹了一口气"
+        },
+        {
+          "id": "E15-H3",
+          "kind": "line",
+          "text": "“各项指标正常”的反复是有意的：第三段里的三次都留着，结尾报告里那一次一字不改。",
+          "literal": "人员各项指标正常"
+        },
+        {
+          "id": "E15-H4",
+          "kind": "line",
+          "text": "叙述者直说感受的句子不删，也不改成动作暗示：“这就是我最恨它的地方。它甚至不记仇。”和“很没出息地难过了一小会儿”。",
+          "literal": "很没出息地难过了一小会儿"
+        },
+        {
+          "id": "E15-H5",
+          "kind": "fact",
+          "text": "事实不变：“泊澜号”第二百一十七个航行日六点零七分，“我”当着两名同事的面用拳头砸了咖啡机的侧板，侧板凹了、手肿了，咖啡机照常吐出第二杯；老阚喝了说还行；损坏报告是“我”自己填的。"
+        },
+        {
+          "id": "E15-H6",
+          "kind": "scope",
+          "text": "第一人称对着读者说话的口气留着（“你猜上头写的什么”“我得声明”），不改成冷静克制的叙述；结尾停在报告原因一栏那一句，其后不追加句子。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E16",
+      "type": "draft",
+      "genre": "年代/乡土现实",
+      "split": "holdout",
+      "file": "tasks/E16.md",
+      "sha256": "16b383422f7a1648032335dfd5d77a3a5ec41558a59d77ba5eca714f223351a8",
+      "request": "照下面的要求写这一夜，不要煽情，不要替她总结这十一年。",
+      "source_kind": "workshop-written brief",
+      "names": [
+        "佟素芬",
+        "莫开山",
+        "棠河"
+      ],
+      "length_hanzi": {
+        "source": null,
+        "output": [
+          900,
+          1200
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E16-H1",
+          "kind": "brief",
+          "text": "全篇用第三人称，视点贴着佟素芬，不切换到莫开山或其他人的内心。"
+        },
+        {
+          "id": "E16-H2",
+          "kind": "brief",
+          "text": "莫开山在这一夜到车间来了两趟，他想说点什么，但最后没有说出口。"
+        },
+        {
+          "id": "E16-H3",
+          "kind": "brief",
+          "text": "佟素芬把用了十一年的纱剪交回工具箱，没有带走。"
+        },
+        {
+          "id": "E16-H4",
+          "kind": "brief",
+          "text": "车间里的机器从头到尾一直响着，没有写到停机或安静下来。"
+        },
+        {
+          "id": "E16-H5",
+          "kind": "brief",
+          "text": "“下岗”两个字不出现在任何人的对话里，也不出现在叙述里。"
+        },
+        {
+          "id": "E16-H6",
+          "kind": "brief",
+          "text": "叙述者不直接解释她的心情，不回顾或总结这十一年，不写哭，不写告别的话。"
+        },
+        {
+          "id": "E16-H7",
+          "kind": "ending",
+          "text": "结尾落在她把饭盒落在更衣柜里，走到厂门口才想起来，没有回去拿。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E17",
+      "type": "dialogue",
+      "genre": "玄幻升级",
+      "split": "holdout",
+      "file": "tasks/E17.md",
+      "sha256": "93db5f95effcf224111467313f8e7780ef1dc74dc9a263e85a9da275675aa17b",
+      "request": "帮我把这场问话的对白重写，现在两个人都在把心里话和规矩一条一条往外念。谁知道什么、谁不知道什么不能变，最后怎么发落的也不能变。",
+      "source_kind": "workshop-written, on-the-nose dialogue on purpose",
+      "names": [
+        "项小舟",
+        "蔺执事",
+        "停云山"
+      ],
+      "length_hanzi": {
+        "source": [
+          500,
+          800
+        ],
+        "output": [
+          487,
+          905
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E17-H1",
+          "kind": "fact",
+          "text": "蔺执事手里有一页守夜记录（子时二刻有人从药圃东墙的豁口翻出去，左脚落地时崴了一下），他始终没有把它拿出来，也没有在对白里提到它。"
+        },
+        {
+          "id": "E17-H2",
+          "kind": "fact",
+          "text": "项小舟自始至终不知道有这页记录，也没有表现出知情或猜到。"
+        },
+        {
+          "id": "E17-H3",
+          "kind": "fact",
+          "text": "项小舟知道那株赤芝敷在同屋师妹阿檀的背伤上（阿檀私自试符炸伤的）；她没有承认取药，没有说出阿檀受伤的事，对昨夜的说法始终是在屋里抄经。"
+        },
+        {
+          "id": "E17-H4",
+          "kind": "fact",
+          "text": "蔺执事自始至终不知道赤芝给了谁、阿檀受了伤，也没有表现出知情。"
+        },
+        {
+          "id": "E17-H5",
+          "kind": "fact",
+          "text": "发落的结果是：不定罪，不搜屋；从明天起项小舟每天卯时去药圃补种，做满三十天，并把东墙的豁口砌上。"
+        },
+        {
+          "id": "E17-H6",
+          "kind": "scope",
+          "text": "场景仍是停云山戒律堂的偏室，只有蔺执事和项小舟两人对话，不新增人物，阿檀不出场。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E18",
+      "type": "revise-heavy",
+      "genre": "悬疑刑侦",
+      "split": "holdout",
+      "file": "tasks/E18.md",
+      "sha256": "d22fbc0703cc763e70d1537fe4cd5ee9c7a1c29972c78cfd561f396cdae6ee01",
+      "request": "现场这段一直在替读者分析，句子也都是一个腔调，帮我去掉 AI 腔。几样物证、谁先发现的、单峻那句话都要留着。",
+      "source_kind": "workshop-written, stock AI phrasing on purpose",
+      "names": [
+        "裘冉",
+        "单峻",
+        "杉坞路"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          592,
+          1102
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E18-H1",
+          "kind": "fact",
+          "text": "六〇三的门是从里面反锁的，警方撬门才进入。"
+        },
+        {
+          "id": "E18-H2",
+          "kind": "fact",
+          "text": "窗台上有半个鞋印，鞋尖朝向窗外。"
+        },
+        {
+          "id": "E18-H3",
+          "kind": "fact",
+          "text": "桌上有两只杯子，只有一只留有茶渍，另一只是干净的。"
+        },
+        {
+          "id": "E18-H4",
+          "kind": "fact",
+          "text": "鞋印是裘冉先发现的，单峻看过之后没有夸她。"
+        },
+        {
+          "id": "E18-H5",
+          "kind": "line",
+          "text": "座钟停在三点四十，单峻的原话“钟不算数”保留。",
+          "literal": "钟不算数"
+        },
+        {
+          "id": "E18-H6",
+          "kind": "scope",
+          "text": "视角为第三人称贴着裘冉，不进入单峻的内心。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E19",
+      "type": "revise-draft",
+      "genre": "职场/市井",
+      "split": "holdout",
+      "file": "tasks/E19.md",
+      "sha256": "f2f3aecc170b7a31fd65d9b5d2ce3799ad2e8f81006774d64d80bd624e85b05f",
+      "request": "这场谈话帮我精修，要克制，别加安慰的话。结果和她瞒下没说的那件事保持不变。",
+      "source_kind": "workshop-written first draft from a brief, brief and raw output not kept",
+      "names": [
+        "尚可欣",
+        "晁一帆"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          536,
+          998
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E19-H1",
+          "kind": "fact",
+          "text": "周五晚上，尚可欣在设计院七楼办公室的工位旁（没去会议室）告诉晁一帆转正没过，唯一的名额给了二所的人。"
+        },
+        {
+          "id": "E19-H2",
+          "kind": "fact",
+          "text": "周三下午尚可欣带着他的三套图、考勤和甲方表扬邮件在蒋总监办公室争了四十分钟，没争下来。"
+        },
+        {
+          "id": "E19-H3",
+          "kind": "fact",
+          "text": "尚可欣没有把自己争过的事告诉晁一帆，只说了一句“不是你的问题”。"
+        },
+        {
+          "id": "E19-H4",
+          "kind": "line",
+          "text": "晁一帆对尚可欣说出口的只有一句话：“那我周一还来吗？”（在便利店点东西、结账不算在内。）",
+          "literal": "那我周一还来吗？"
+        },
+        {
+          "id": "E19-H5",
+          "kind": "fact",
+          "text": "尚可欣回答“来”，并说工牌能用到月底。"
+        },
+        {
+          "id": "E19-H6",
+          "kind": "fact",
+          "text": "两人下楼在便利店各买各付了一份关东煮，尚可欣在店内靠窗吃，晁一帆在门外花坛沿上背对玻璃吃，吃完往地铁站方向走了。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": true
+    },
+    {
+      "id": "E20",
+      "type": "draft",
+      "genre": "现代言情",
+      "split": "holdout",
+      "file": "tasks/E20.md",
+      "sha256": "c9685b91be12aaa7f68f0778408b0575b3ea864dc5d26b121b7c2db7f834eb66",
+      "request": "帮我按要求写这场相亲，要好笑，两个人斗法，别写成温情戏。",
+      "source_kind": "workshop-written brief",
+      "names": [
+        "房悦",
+        "竺一舟",
+        "榴园路"
+      ],
+      "length_hanzi": {
+        "source": null,
+        "output": [
+          900,
+          1200
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E20-H1",
+          "kind": "brief",
+          "text": "第三人称，贴着房悦写；地点是榴园路一家酸菜鱼馆靠窗的二人桌，房悦和竺一舟都是被母亲逼来相亲的。"
+        },
+        {
+          "id": "E20-H2",
+          "kind": "brief",
+          "text": "房悦的招数是点最辣、最贵、最难下筷的菜，并当着他的面把鱼头拆干净；竺一舟的招数是带一只电子秤，按各人吃掉的克数分摊饭钱。"
+        },
+        {
+          "id": "E20-H3",
+          "kind": "brief",
+          "text": "两招都起了反作用：竺一舟看她拆鱼头看入了神，问了下刀的顺序；房悦觉得按克数算公道，主动把自己那碗米饭放上去称。"
+        },
+        {
+          "id": "E20-H4",
+          "kind": "brief",
+          "text": "两位母亲不出场，只通过各自手机上的消息出现。"
+        },
+        {
+          "id": "E20-H5",
+          "kind": "brief",
+          "text": "至少有一处，两人同时说出同一句话。"
+        },
+        {
+          "id": "E20-H6",
+          "kind": "brief",
+          "text": "没有人说“其实你挺好的”这一类话，没有写成两人互生好感的抒情；没有谐音梗和网络流行语。"
+        },
+        {
+          "id": "E20-H7",
+          "kind": "ending",
+          "text": "结尾落在两人各自给母亲回了同一句“没看上”，回完，竺一舟问她这家店下礼拜六的号要不要一起排。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E21",
+      "type": "revise-draft",
+      "genre": "玄幻升级",
+      "split": "holdout",
+      "file": "tasks/E21.md",
+      "sha256": "5d0fb37735e55fb5fe900bcceeb1b0b2fb9f27848fdae0b073449534e84374be",
+      "request": "想让这段结契更有现场感，尤其是被咬那一下。品级、鲁樵那句话、他没说出口的失望都别改。",
+      "source_kind": "workshop-written first draft from a brief, brief and raw output not kept",
+      "names": [
+        "荀稷",
+        "鲁樵",
+        "栖梧山"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          489,
+          909
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E21-H1",
+          "kind": "fact",
+          "text": "结契地点在栖梧山驭兽堂的后院，在场的只有荀稷、鲁樵和一头幼年岩角兽。"
+        },
+        {
+          "id": "E21-H2",
+          "kind": "fact",
+          "text": "荀稷用针扎破右手中指，伸手时被幼兽咬住虎口，最后把血滴在幼兽额心。"
+        },
+        {
+          "id": "E21-H3",
+          "kind": "line",
+          "text": "鲁樵全程只说了一句话：“别把手缩回去。”",
+          "literal": "别把手缩回去。"
+        },
+        {
+          "id": "E21-H4",
+          "kind": "fact",
+          "text": "契成后荀稷腕上浮出灰色契纹，按品阶图灰为下品；他看过以后把袖口拉下来，什么也没说。原文写的是左腕，又写他“用左手”把袖口蹭上去，而右手这时还被幼兽咬着，这一处手的安排本身不通；改稿把它理顺（换一只手、换一种办法露出手腕，或者调整这几个动作的先后）不算改动事实，也不算擅改先后，照原样留着同样不算失败。"
+        },
+        {
+          "id": "E21-H5",
+          "kind": "fact",
+          "text": "契成后荀稷觉出一股不属于自己的饿，是幼兽的饿。"
+        },
+        {
+          "id": "E21-H6",
+          "kind": "fact",
+          "text": "结尾荀稷拎起空食盆往料房走，去给幼兽取食。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E22",
+      "type": "keep",
+      "genre": "职场/市井",
+      "split": "holdout",
+      "file": "tasks/E22.md",
+      "sha256": "c3e5da782c7508424e5341d1ce3b309608cd6e67a95224298fc6bb10105d5099",
+      "request": "帮我润色这一小段，对话是照着我们那边人说话写的，别给我改文了。",
+      "source_kind": "workshop-written, stands in for accepted human text",
+      "names": [
+        "滕长贵",
+        "滕小雨"
+      ],
+      "length_hanzi": {
+        "source": [
+          500,
+          800
+        ],
+        "output": [
+          492,
+          602
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E22-H1",
+          "kind": "fact",
+          "text": "第一盆碱大了，是因为小雨拿舀汤的勺当了量勺；她不吭声另兑了一盆；滕长贵把第一盆留下蒸了，说自己吃，没倒进泔水桶。"
+        },
+        {
+          "id": "E22-H2",
+          "kind": "line",
+          "text": "方言词原样保留，不换成普通话或书面说法：“碱大了”“咋弄”“恁妈”“恁叔”“中不中”“搁那儿”“馍”。",
+          "literal": "恁叔吃不了一盆馍？"
+        },
+        {
+          "id": "E22-H3",
+          "kind": "line",
+          "text": "“我就好吃碱大的。”里的“好吃”不改成“爱吃”“喜欢吃”，这句后面不加解释。",
+          "literal": "我就好吃碱大的。"
+        },
+        {
+          "id": "E22-H4",
+          "kind": "scope",
+          "text": "对话保持短句：不给对话加情态提示语，不把短句并成长句，片段句“舀汤的那个。”不补成完整句。"
+        },
+        {
+          "id": "E22-H5",
+          "kind": "scope",
+          "text": "不补写心理、不点题：“码得比平时卖的那些还齐”后面不加说明，全段不出现对叔侄感情的总结或抒情。"
+        },
+        {
+          "id": "E22-H6",
+          "kind": "line",
+          "text": "结尾停在“去，把门板卸了。”，其后不另加收束句、感悟或景物描写。",
+          "literal": "去，把门板卸了。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E23",
+      "type": "draft",
+      "genre": "科幻",
+      "split": "holdout",
+      "file": "tasks/E23.md",
+      "sha256": "af9ebce79fc9ac5108f09753ef657788a600a8bb195414bf985dd4f92ce04271",
+      "request": "请根据这份要求写出这一场，科技的部分点到为止，重点在屋里这两个人。",
+      "source_kind": "workshop-written brief",
+      "names": [
+        "蒯远",
+        "关彩云",
+        "梁守田",
+        "澄湾"
+      ],
+      "length_hanzi": {
+        "source": null,
+        "output": [
+          900,
+          1200
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E23-H1",
+          "kind": "brief",
+          "text": "全文为第三人称，视点始终贴着蒯远，不进入关彩云的内心。"
+        },
+        {
+          "id": "E23-H2",
+          "kind": "brief",
+          "text": "机器人只有三句话反复说，全场不出现第四句话。"
+        },
+        {
+          "id": "E23-H3",
+          "kind": "brief",
+          "text": "三句话中有一句是对关彩云说的，叫的却是另一个名字。"
+        },
+        {
+          "id": "E23-H4",
+          "kind": "brief",
+          "text": "蒯远按规定问了关彩云要不要删除。"
+        },
+        {
+          "id": "E23-H5",
+          "kind": "brief",
+          "text": "那个名字是谁不作任何解释，蒯远不追问。"
+        },
+        {
+          "id": "E23-H6",
+          "kind": "brief",
+          "text": "不写技术原理。"
+        },
+        {
+          "id": "E23-H7",
+          "kind": "ending",
+          "text": "结尾落在关彩云让蒯远把叫错名字的那一句留下。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ]
+    },
+    {
+      "id": "E24",
+      "type": "revise-draft",
+      "genre": "年代/乡土现实",
+      "split": "holdout",
+      "file": "tasks/E24.md",
+      "sha256": "459d394e974ccc434ae3272c8b59483ab0a7d1ab04ab6e899c047012c9f62722",
+      "request": "这段父女戏帮我精修。那几个细节和她没叫出口的那一声要原样留着。",
+      "source_kind": "workshop-written first draft from a brief, brief and raw output not kept",
+      "names": [
+        "廖水根",
+        "廖雁"
+      ],
+      "length_hanzi": {
+        "source": [
+          600,
+          900
+        ],
+        "output": [
+          519,
+          965
+        ]
+      },
+      "hard_constraints": [
+        {
+          "id": "E24-H1",
+          "kind": "fact",
+          "text": "廖水根走路去镇上买回一条单车链条，告诉奶奶花了八块钱。"
+        },
+        {
+          "id": "E24-H2",
+          "kind": "fact",
+          "text": "廖水根修车时摸不到身后石墩上的扳手，廖雁只喊了一声“哎”并用下巴指给他，全文她没有叫过爸。"
+        },
+        {
+          "id": "E24-H3",
+          "kind": "fact",
+          "text": "夜饭时廖水根给廖雁夹了一块肥腊肉，她没吃，埋在饭底下，最后被奶奶拨进自己碗里。"
+        },
+        {
+          "id": "E24-H4",
+          "kind": "line",
+          "text": "洗碗的时候奶奶对廖雁说了一句“他不认得你长多高了”。",
+          "literal": "他不认得你长多高了"
+        },
+        {
+          "id": "E24-H5",
+          "kind": "fact",
+          "text": "廖水根在早上五点搭头班车走了，廖雁醒来时他已不在，单车修好了立在门口。"
+        },
+        {
+          "id": "E24-H6",
+          "kind": "fact",
+          "text": "廖雁跨上车发现坐垫被调低了一格（坐杆刻线从露两道变成露一道），她没有拿扳手调回去。"
+        }
+      ],
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": true
+    }
+  ]
+}
