@@ -1,4 +1,0 @@
-interface:
-  display_name: "小说自动循环"
-  short_description: "一个 AI 从开书写到完本，断了能接着跑"
-  default_prompt: "用 $novel-auto-loop 开一本新书，从头自动写到完本，中间不要停下来问我。构想："
