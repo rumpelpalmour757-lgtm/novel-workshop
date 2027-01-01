@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/versions.md"><img alt="版本 r5.66" src="docs/images/home/badge-version.svg" width="91" height="26"></a>
+  <a href="docs/versions.md"><img alt="版本 r5.67" src="docs/images/home/badge-version.svg" width="91" height="26"></a>
   <a href="docs/style-cards.md"><img alt="风格卡 83 张" src="docs/images/home/badge-cards.svg" width="101" height="26"></a>
   <a href="docs/tools.md"><img alt="脚本需要 Python 3.9+" src="docs/images/home/badge-python.svg" width="129" height="26"></a>
   <a href="LICENSE"><img alt="许可 MIT" src="docs/images/home/badge-license.svg" width="79" height="26"></a>
@@ -79,7 +79,6 @@
 | --- | --- |
 | 搭大纲、写新章、修改已有稿件 | [详细用法与示例请求](docs/usage.md) · [补现场与分轨速查卡](docs/scene-revision-card.md) |
 | 挑一种叙述风格，或给聊天窗口配改稿指令 | [83 张风格卡](docs/style-cards.md) · [两张可复制的指令卡](docs/chat-cards.md) |
-| 让 GPT、Gemini 或反重力一个 AI 从开书自动写到完本 | [小说自动循环](docs/auto-loop.md) |
 | 逐阶段确认新章，或积累认可的改法 | [章节门、学习循环、示范记忆与对白检查](docs/modules.md) |
 | 在本地看稿、核对人物状态、检查修订差异 | [工作台、检查工具与平台限制](docs/tools.md) |
 | 找历史版本、校验下载或查看测试范围 | [版本、下载与验证记录](docs/versions.md) |

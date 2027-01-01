@@ -1,6 +1,6 @@
 # 详细用法
 
-[← 返回首页](../README.md) · 适用版本 `2026-12-23-r5.66`（可能比最新已发布的版本新，见[版本记录](versions.md)）
+[← 返回首页](../README.md) · 适用版本 `2027-01-01-r5.67`（可能比最新已发布的版本新，见[版本记录](versions.md)）
 
 本页展开首页没写的部分。安装、升级、退回旧版和到哪里取回备份里的记录，看完整包根目录的 `QUICKSTART.md`（r5.61 删了，r5.62 放回；仓库根目录的 [QUICKSTART.md](../QUICKSTART.md) 是同一份）。r5.60 及以前包里的 `USAGE.md`、`EXAMPLES.md`、`CHANGELOG.md` r5.61 起不随包：调用、检查强度、交付状态和可复制的请求写在本页，各版改了什么写在[发布说明](releases/)。
 
@@ -30,7 +30,6 @@
 | `novel-workshop` 写作核心 | `skills/novel-workshop/` | 创作、改稿、审稿、连续性、项目接续、风格卡；51 篇方法参考、作品模板、检查脚本和本地工作台；另带四个默认不开的模块（章节门、学习循环、示范记忆、对白声纹检查，见[四个可选模块](modules.md)），和一页默认关着的“从改稿记录里学编辑判断” | 日常写小说 |
 | `darwin-novel-workshop` 维护技能 | `skills/darwin-novel-workshop/` | 诊断工坊方法、比较新旧规则、准备与验证改进候选 | 你明确要求评估或改进工坊时；普通写作不会启动它 |
 | 两个风格包 | `optional/style-packs/`（安装器加 `--include-style-packs` 装入 `skills/novel-workshop/assets/style-packs/`） | 都市高武风格引擎库 v2.0.2、小说实感与去 AI 味引擎 v17.1.2（r5.61 起外置按需安装） | 默认不启用，见下文[风格包](#风格包) |
-| 小说自动循环 | `optional/novel-auto-loop/` | 一个 AI 从开书自动写到完本，给 GPT、Gemini、反重力用；自成一套，和主包的记录互不相干 | 不想在几个 AI 之间传稿时；见[用法](auto-loop.md) |
 | TypeSafe 可选开发扩展 | `optional/typesafe-ai/` | 辅助开发结构化提取、分类、排序和规则判断功能，不生成小说 | 开发辅助工具时；默认不安装 |
 
 便携核心单文件 `portable-novel-workshop.md`（聊天核心版，约 400 KB）只内嵌一部分说明页：入口、宪法、交付门卡、改稿卡、几张卡片模板和起草、编辑、句式、对白、模板腔复核等十来页，开头列着嵌了哪些、没嵌哪些；中文标点、质量循环等页没有内嵌。要全部说明页的，用同一版发布页上的附件 `portable-novel-workshop-full.md`（完整版，约 140 万字节，r5.62 起作为附件发布），或本地运行 `export_portable.py --portable-profile full` 自导；83 张风格卡的纯方向索引单独放在 `portable-style-cards-directions.md`（不含示例句与过量信号），聊天窗口可按需作为第二个附件上传。它不带外置风格包，也不执行脚本。
