@@ -38,7 +38,7 @@ TOOL = REPO / "tools" / "eval_suite.py"
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
 
 TYPES = {"revise-heavy": (5, "原文", [600, 900], "workshop-written, stock AI phrasing on purpose"),
-         "revise-draft": (7, "原文", [600, 900], "workshop-written first draft from a brief, brief and raw output not kept"),
+         "revise-draft": (7, "原文", [600, 900], "unguided model first draft from a brief; brief and raw output in provenance/"),
          "keep": (4, "原文", [500, 800], "workshop-written, stands in for accepted human text"),
          "draft": (6, "写作要求", None, "workshop-written brief"),
          "dialogue": (2, "原文", [500, 800], "workshop-written, on-the-nose dialogue on purpose")}
@@ -1160,7 +1160,27 @@ class TheSuiteInTheRepository(unittest.TestCase):
         self.assertEqual(asked, ["E10", "E19", "E24"])
         self.assertEqual({task["type"] for task in self.manifest["tasks"] if task.get("ask_damaged")}, {"revise-draft"})
         readme = (EVALS / "README.md").read_bytes().decode("utf-8")
-        self.assertIn("brief and raw output not kept", readme)
+        self.assertIn("brief and raw output in provenance/", readme)
+
+    def test_every_first_draft_task_keeps_its_brief_and_its_raw_output_unchanged(self):
+        drafts = [task for task in self.manifest["tasks"] if task["type"] == "revise-draft"]
+        self.assertEqual(len(drafts), 7)
+        self.assertEqual({task["source_kind"] for task in drafts}, {TYPES["revise-draft"][3]})
+        folder = SUITE / "provenance"
+        self.assertEqual(sorted(path.name for path in folder.iterdir()), sorted(task["id"] + ".md" for task in drafts))
+        for task in drafts:
+            page = (folder / (task["id"] + ".md")).read_bytes().decode("utf-8")
+            body = (SUITE / task["file"]).read_bytes().decode("utf-8").split("\n## 原文\n\n", 1)[1]
+            with self.subTest(task=task["id"]):
+                self.assertEqual(re.findall(r"(?m)^#+ .*$", page),
+                                 ["# %s 的来历" % task["id"], "## 怎么来的", "## 出题记号", "## 写作要求", "## 原始产出"])
+                brief = page.split("\n## 写作要求\n\n", 1)[1].split("\n\n## 原始产出\n", 1)[0]
+                self.assertGreater(len(HAN.findall(brief)), 200)
+                self.assertTrue(body.endswith("\n") and not body.endswith("\n\n"))
+                self.assertEqual(page.split("\n## 原始产出\n\n", 1)[1], body)   # byte for byte: the draft was not touched
+                self.assertNotIn(task["request"], page)                          # the author's words were written afterwards
+                for name in task["names"]:
+                    self.assertIn(name, brief)
 
     def test_the_holdout_revisions_do_not_repeat_the_stock_phrases_of_the_dev_ones(self):
         stock = ["终于明白", "夜色如墨", "抬头望向满天繁星", "五味杂陈", "嘴角勾起一抹", "空气仿佛凝固", "难以言说的", "空气中弥漫着", "深吸了一口气"]
@@ -1197,6 +1217,43 @@ class TheSuiteInTheRepository(unittest.TestCase):
         readme = (EVALS / "README.md").read_bytes().decode("utf-8")
         self.assertIn("替身", readme)
         self.assertIn("没有跑过", readme)
+
+    def test_the_pages_say_what_has_been_run_and_the_record_is_complete(self):
+        readme = (EVALS / "README.md").read_bytes().decode("utf-8")
+        self.assertNotIn("这套题还没有跑过", readme)
+        self.assertIn("12 道最终留出题一次也没有跑过", readme)
+        self.assertIn("最终留出题没有跑过", readme)
+        self.assertIn("(results/2027-01-01-dev-pilot/README.md)", readme)
+        index = (EVALS / "results" / "README.md").read_bytes().decode("utf-8")
+        self.assertIn("(2027-01-01-dev-pilot/README.md)", index)
+        self.assertIn("最终留出题没有跑过", index)
+        record = EVALS / "results" / "2027-01-01-dev-pilot"
+        page = (record / "README.md").read_bytes().decode("utf-8")
+        for words in ("说明不了", "作者满意：待评", "协调者的自查", "和规矩不一样的地方", "最终留出题：未测",
+                      "本会话所用模型，两臂相同，名称不记入仓库"):
+            self.assertIn(words, page)
+        self.assertLess(page.index("说明不了"), page.index("## 比的是什么"))
+        for target in LINK.findall(outside_fences(page)):
+            if not re.match(r"[a-z]+:", target) and not target.startswith("#"):
+                self.assertTrue((record / target.split("#")[0]).exists(), target)
+        mapping = json.loads((record / "mapping.json").read_bytes().decode("utf-8"))
+        self.assertIn(mapping["suite_sha256"], page)
+        dev = sorted(mapping["tasks"])
+        self.assertEqual(len(dev), 12)
+        self.assertEqual({entry["split"] for entry in mapping["tasks"].values()}, {"dev"})   # no holdout task was run
+        self.assertLessEqual(set(dev), {task["id"] for task in self.manifest["tasks"] if task["split"] == "dev"})
+        for task in dev:
+            for arm in mapping["arms"]:
+                self.assertTrue((record / "raw" / arm / (task + ".md")).is_file())
+                self.assertTrue((record / "outputs" / arm / (task + ".md")).is_file())
+            for judge in ("j1", "j2"):
+                verdict = json.loads((record / "verdicts" / judge / (task + ".json")).read_bytes().decode("utf-8"))
+                self.assertEqual(verdict["packets"], {letter: mapping["tasks"][task]["packets"][letter]
+                                                      for letter in mapping["tasks"][task]["letters"]})
+            for letter, arm in mapping["tasks"][task]["letters"].items():
+                self.assertEqual((record / "packets" / task / (letter + ".md")).read_bytes(),
+                                 (record / "outputs" / arm / (task + ".md")).read_bytes())
+        self.assertTrue((record / "summary.md").read_bytes().decode("utf-8").startswith("# 评测汇总"))
 
     def test_json_under_docs_evals_cannot_be_taken_for_a_hashed_word_list(self):
         for path in sorted(EVALS.rglob("*.json")):

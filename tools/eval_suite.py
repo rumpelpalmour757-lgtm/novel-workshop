@@ -38,7 +38,7 @@ PROBE_MIN_HAN = 4  # a request or a kept line shorter than this is too ordinary 
 SQUEEZE = re.compile(r"[\s*_~`]+")  # whitespace and markdown emphasis, dropped on both sides before matching
 TYPES = {  # type: (how many, heading of the second section, source range, source_kind)
     "revise-heavy": (5, "原文", [600, 900], "workshop-written, stock AI phrasing on purpose"),
-    "revise-draft": (7, "原文", [600, 900], "workshop-written first draft from a brief, brief and raw output not kept"),
+    "revise-draft": (7, "原文", [600, 900], "unguided model first draft from a brief; brief and raw output in provenance/"),
     "keep": (4, "原文", [500, 800], "workshop-written, stands in for accepted human text"),
     "draft": (6, "写作要求", None, "workshop-written brief"),
     "dialogue": (2, "原文", [500, 800], "workshop-written, on-the-nose dialogue on purpose"),
