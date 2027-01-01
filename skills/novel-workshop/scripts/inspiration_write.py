@@ -146,6 +146,7 @@ def _platform():
 
 _plat = _platform()
 LOCK_MARK = "os-lock"
+LOCK_FREE = "free"  # what a finished writer leaves in a lock file it could not remove (Windows)
 LOCK_EMPTY_GRACE = 1.0  # seconds an empty lock file may be waiting for its writer to write who it is
 LOCK_LINE = re.compile(r"(\d{1,10}) \d{4}-\d\d-\d\dT[0-9:.]+( %s)?\s*" % LOCK_MARK)
 
@@ -248,7 +249,7 @@ class Lock:
         while held and not text.strip() and age < LOCK_EMPTY_GRACE and time.monotonic() < patience:
             time.sleep(0.02)
             text, age = read()
-        if held and not text.strip():
+        if held and text.strip() in ("", LOCK_FREE):
             return  # nothing in it: made by a writer that did not get the lock, or cleared on release
         match = LOCK_LINE.fullmatch(text)
         pid = int(match.group(1)) if match else None
@@ -269,8 +270,24 @@ class Lock:
                 self._busy()
         sys.stderr.write("note: took over the lock file %s: %s\n" % (self.path.name, reason))
 
+    def _wait_for_a_name(self, fd):
+        """An empty lock file made a moment ago may belong to a writer that has not yet written who it is. Give it
+        that moment before asking for the system lock: on Windows the system lock stops other processes writing to
+        the file, so taking it first would make a writer of the earlier kind fail halfway."""
+        patience = time.monotonic() + LOCK_EMPTY_GRACE
+        while time.monotonic() < patience:
+            try:
+                os.lseek(fd, 0, os.SEEK_SET)
+                if os.read(fd, 1) or time.time() - os.fstat(fd).st_mtime >= LOCK_EMPTY_GRACE:
+                    return
+            except OSError:
+                return  # a writer holds the system lock on it: asking for the lock says so
+            time.sleep(0.02)
+
     def _take(self, fd, created):
         """True: the lock is taken on fd. False: the file was removed meanwhile, start again."""
+        if not created:
+            self._wait_for_a_name(fd)
         held = self._os_lock(fd)
         if held is False:
             self._busy()
@@ -297,36 +314,47 @@ class Lock:
         flags = os.O_RDWR | getattr(os, "O_BINARY", 0)
         for _ in range(50):
             try:
-                fd, created = os.open(str(self.path), flags | os.O_CREAT | os.O_EXCL), True
-            except FileExistsError:
                 try:
-                    fd, created = os.open(str(self.path), flags), False
-                except FileNotFoundError:
-                    continue  # removed just now by the writer before
-            taken = False
+                    fd, created = os.open(str(self.path), flags | os.O_CREAT | os.O_EXCL), True
+                except FileExistsError:
+                    try:
+                        fd, created = os.open(str(self.path), flags), False
+                    except FileNotFoundError:
+                        continue  # removed just now by the writer before
+            except PermissionError:
+                if os.name != "nt":
+                    raise
+                # Windows refuses to open a file another writer is removing at this moment: look again shortly.
+                time.sleep(0.01)
+                continue
             try:
                 taken = self._take(fd, created)
             except LibraryError:
+                os.close(fd)
                 raise  # a writer is at work on this file: it stays
             except BaseException:
+                os.close(fd)  # first: Windows does not remove a file that is open
                 if created:  # made here and not taken (the pid could not be written): do not leave it to block the next
                     try:
                         os.remove(str(self.path))
                     except OSError:
                         pass
                 raise
-            finally:
-                if not taken:
-                    os.close(fd)
             if taken:
                 self.fd = fd
                 return self
+            os.close(fd)
         self._busy()
 
     def __exit__(self, *exc):
         fd, self.fd = self.fd, None
         try:
-            os.ftruncate(fd, 0)  # if the file cannot be removed, an empty one tells the next writer nothing is held
+            # If the file cannot be removed, this tells the next writer that nothing is held. With a system lock it
+            # says so in a word, so the next writer need not wait to see whether an empty file gets a name.
+            os.ftruncate(fd, 0)
+            if self.os_locked and os.name == "nt":
+                os.lseek(fd, 0, os.SEEK_SET)
+                os.write(fd, LOCK_FREE.encode("ascii"))
         except OSError:
             pass
         if os.name != "nt":

@@ -207,6 +207,8 @@ class GivenNames(Command):
             args = ["--names", "老郝,丁穗,冯姐"] + (["--exchanges"] if "exchanges" in name else [])
             code, out, err = run(LINES, "01-dialogue-lines/scene.md", *args, cwd=ROOT / "demo")
             self.assertEqual(code, 0, err)
+            # Windows prints the path with its own separator and ends lines its own way; neither is the report.
+            out = out.replace("\r\n", "\n").replace("01-dialogue-lines\\scene.md", "01-dialogue-lines/scene.md")
             self.assertEqual(out, (SCENE.parent / name).read_bytes().decode("utf-8"))
 
     def test_a_name_that_is_not_in_the_text_is_named(self):
