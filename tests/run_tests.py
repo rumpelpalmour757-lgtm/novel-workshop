@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for the novel workshop package. Standard library only.
 
-Usage:  python3 tests/run_tests.py [--package-root DIR] [-v] [--jobs N]
+Usage:  python3 tests/run_tests.py [--package-root DIR] [-v] [--jobs N] [-k PATTERN]... [--durations N]
 The default package root is the folder that contains this tests directory.
 Point --package-root at an older release to see which guarantees it lacks.
 """
@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import unittest.mock
 
@@ -1309,22 +1310,162 @@ def _work_items():
     return [item for item, _size in sorted(items, key=lambda x: -x[1])]
 
 
+def _tests_of(suite):
+    """Every test of a suite, flattened, in the order it runs."""
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from _tests_of(item)
+        else:
+            yield item
+
+
+def _select(suite, patterns):
+    """The tests of suite whose id contains one of patterns (all of them when there is no pattern).
+
+    A module that could not be imported has no test ids to match; it is kept, so that asking for a few tests never
+    hides a broken module behind an OK."""
+    if not patterns:
+        return suite
+    chosen = unittest.TestSuite()
+    for test in _tests_of(suite):
+        name = test.id()
+        if name.startswith("unittest.loader._FailedTest.") or any(pattern in name for pattern in patterns):
+            chosen.addTest(test)
+    return chosen
+
+
+def _last_line(text, limit=300):
+    """The last line of a message that says something, cut to limit characters."""
+    lines = [line.strip() for line in str(text).splitlines() if line.strip()]
+    line = lines[-1] if lines else ""
+    return line if len(line) <= limit else line[:limit - 3] + "..."
+
+
+def _what_went_wrong(traceback_text):
+    """One line for a failed test: the exception line of its traceback, and the last line of the message when the
+    message runs over several lines (a comparison prints the difference first and the test's own words last)."""
+    lines = [line for line in str(traceback_text).splitlines() if line.strip()]
+    named = [line for line in lines if re.match(r"[A-Za-z_][\w.]*(: |$)", line) and not line.startswith("Traceback")]
+    if not named or named[-1] == lines[-1]:
+        return _last_line(traceback_text)
+    return _last_line(named[-1].strip() + " ... " + lines[-1].strip().lstrip(": "))
+
+
+class _Result(unittest.TextTestResult):
+    """The usual result, which also times each test and can list what failed and what was skipped at the end.
+
+    own_report is False in a parallel worker: the parent prints one list for the whole run."""
+    own_report = True
+    durations_wanted = 0
+    list_skipped = False
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.timings = []
+        self._started = {}
+
+    def startTest(self, test):
+        self._started[id(test)] = time.perf_counter()
+        super().startTest(test)
+
+    def stopTest(self, test):
+        began = self._started.pop(id(test), None)
+        if began is not None:
+            self.timings.append([test.id(), time.perf_counter() - began])
+        super().stopTest(test)
+
+    def details(self):
+        """What a worker hands to its parent, and what the report at the end is written from."""
+        failed = [{"id": test.id(), "kind": kind, "message": _what_went_wrong(text)}
+                  for kind, entries in (("FAIL", self.failures), ("ERROR", self.errors)) for test, text in entries]
+        failed += [{"id": test.id(), "kind": "UNEXPECTED SUCCESS", "message": ""} for test in self.unexpectedSuccesses]
+        slowest = sorted(self.timings, key=lambda entry: -entry[1])[:max(0, self.durations_wanted)]
+        return {"failed": failed, "skipped_tests": [[test.id(), str(reason)] for test, reason in self.skipped],
+                "durations": slowest}
+
+    def printErrors(self):
+        super().printErrors()
+        if self.own_report:
+            details = self.details()
+            if _write_report(self.stream, details["failed"], details["skipped_tests"], details["durations"],
+                             self.durations_wanted, self.list_skipped):
+                _say(self.stream, "\n")  # the line of dashes before the totals follows at once
+
+
+def _say(stream, text):
+    """Write text even where the console's code page has no character for part of it (test ids and messages
+    carry Chinese; a report that dies while being printed would hide the failures it lists)."""
+    try:
+        stream.write(text)
+    except UnicodeEncodeError:
+        stream.write(text.encode("ascii", "backslashreplace").decode("ascii"))
+
+
+def _write_report(stream, failed, skipped, durations, durations_wanted, list_skipped):
+    """The end of a run: why tests were skipped, the slowest tests when asked for, and every failed test by id.
+
+    Nothing is written for a part that is empty, so a run where everything passed and nothing was skipped ends
+    as it always did. Returns whether anything was written."""
+    if skipped:
+        reasons = {}
+        for name, reason in skipped:
+            reasons.setdefault(reason, []).append(name)
+        _say(stream, "\n跳过原因 (skipped: %d):\n" % len(skipped))
+        for reason, names in sorted(reasons.items(), key=lambda entry: (-len(entry[1]), entry[0])):
+            _say(stream, "  %d x %s\n" % (len(names), _last_line(reason, 200)))
+            for name in (sorted(names) if list_skipped else []):
+                _say(stream, "      %s\n" % name)
+    if durations_wanted > 0:
+        _say(stream, "\n最慢的 %d 项 (slowest tests):\n" % min(durations_wanted, len(durations)))
+        for name, seconds in sorted(durations, key=lambda entry: -entry[1])[:durations_wanted]:
+            _say(stream, "  %8.3fs  %s\n" % (seconds, name))
+    if failed:
+        _say(stream, "\n失败清单 (failed: %d):\n" % len(failed))
+        for entry in failed:
+            _say(stream, "  %s: %s\n" % (entry["kind"], entry["id"]))
+            if entry["message"]:
+                _say(stream, "      %s\n" % entry["message"])
+    stream.flush()
+    return bool(skipped or failed or durations_wanted > 0)
+
+
+def _runner(args, own_report):
+    result_class = type("_ConfiguredResult", (_Result,), {
+        "own_report": own_report, "durations_wanted": args.durations, "list_skipped": args.verbose})
+    return unittest.TextTestRunner(verbosity=2 if args.verbose else 1, resultclass=result_class)
+
+
+def _nothing_matched(patterns):
+    sys.stderr.write("run_tests.py: no test id contains %s; nothing was run\n"
+                     % " or ".join(repr(pattern) for pattern in patterns))
+    return 1
+
+
 def _run_parallel(args, jobs):
     """Run each module in its own process, `jobs` at a time; every test still runs exactly once.
 
     Each module's own output is printed whole when the module finishes, so lines of two modules never mix. The
     summary at the end counts every test, as a serial run does; a worker that dies without a result is a failure."""
     import concurrent.futures
-    import time
+    items = _work_items()
+    if args.keyword:
+        # Only the modules that hold a matching test get a process; the parent loads them once to find out.
+        items = [item for item in items if _select(build_suite(item), args.keyword).countTestCases()]
+        if not items:
+            return _nothing_matched(args.keyword)
     work = Path(tempfile.mkdtemp(prefix="nw-tests-"))
     totals = {"run": 0, "failures": 0, "errors": 0, "skipped": 0, "expected": 0, "unexpected": 0}
     broken = []
+    failed, skipped, durations = [], [], []
     start = time.perf_counter()
+    forwarded = (["-v"] if args.verbose else []) + ["--durations", str(args.durations)]
+    for pattern in args.keyword:
+        forwarded += ["-k", pattern]
 
     def one(number, item):
         result = work / ("%04d.json" % number)
         command = [sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--package-root", str(ROOT),
-                   "--worker", "%d:%s" % item, "--worker-result", str(result)] + (["-v"] if args.verbose else [])
+                   "--worker", "%d:%s" % item, "--worker-result", str(result)] + forwarded
         proc = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
         try:
             counts = json.loads(result.read_text(encoding="utf-8"))
@@ -1334,20 +1475,28 @@ def _run_parallel(args, jobs):
 
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-            futures = [pool.submit(one, number, item) for number, item in enumerate(_work_items())]
+            futures = [pool.submit(one, number, item) for number, item in enumerate(items)]
             for future in concurrent.futures.as_completed(futures):
                 item, proc, counts = future.result()
                 sys.stderr.write(proc.stderr)
                 sys.stdout.write(proc.stdout)
                 if counts is None:
-                    broken.append("%s (exit %s)" % (item[1] or "run_tests", proc.returncode))
+                    name = "%s (exit %s)" % (item[1] or "run_tests", proc.returncode)
+                    broken.append(name)
+                    failed.append({"id": name, "kind": "WORKER DIED", "message": _last_line(proc.stderr)})
                     continue
                 for key in totals:
                     totals[key] += counts[key]
+                failed.extend(counts.get("failed", []))
+                skipped.extend(counts.get("skipped_tests", []))
+                durations.extend(counts.get("durations", []))
     finally:
         shutil.rmtree(work, ignore_errors=True)
     elapsed = time.perf_counter() - start
     stream = sys.stderr
+    # Workers finish in any order; sorted, two runs of the same failures read the same.
+    _write_report(stream, sorted(failed, key=lambda entry: entry["id"]), skipped, durations, args.durations,
+                  args.verbose)
     stream.write("\n" + "-" * 70 + "\n")
     stream.write("Ran %d tests in %.3fs (%d processes at a time)\n\n" % (totals["run"], elapsed, jobs))
     for name in broken:
@@ -1376,25 +1525,35 @@ def main():
     parser.add_argument("-j", "--jobs", type=int, default=None,
                         help="modules run in this many processes at once (default: the number of CPUs, at most 8, "
                              "or NW_TEST_JOBS); 1 runs everything in this process, one test after another")
+    parser.add_argument("-k", dest="keyword", action="append", default=[], metavar="PATTERN",
+                        help="run only the tests whose id (module.Class.test_name) contains PATTERN; may be given "
+                             "more than once, a test runs when it matches any of them")
+    parser.add_argument("--durations", type=int, default=0, metavar="N",
+                        help="list the N slowest tests at the end")
     parser.add_argument("--worker", help=argparse.SUPPRESS)
     parser.add_argument("--worker-result", type=Path, help=argparse.SUPPRESS)
-    args, rest = parser.parse_known_args()
+    # A mistyped option is refused: it used to be dropped, and the run that followed looked like the one asked for.
+    args = parser.parse_args()
     ROOT = args.package_root.resolve()
     os.environ["NW_PACKAGE_ROOT"] = str(ROOT)
     if args.worker is not None:
         for stream in (sys.stdout, sys.stderr):  # the parent reads both pipes as UTF-8 whatever the system's code page
             stream.reconfigure(encoding="utf-8", errors="replace")
         index, _, name = args.worker.partition(":")
-        result = unittest.TextTestRunner(verbosity=2 if args.verbose else 1).run(build_suite((int(index), name)))
-        args.worker_result.write_bytes(json.dumps({
-            "run": result.testsRun, "failures": len(result.failures), "errors": len(result.errors),
-            "skipped": len(result.skipped), "expected": len(result.expectedFailures),
-            "unexpected": len(result.unexpectedSuccesses)}).encode("utf-8"))
+        result = _runner(args, own_report=False).run(_select(build_suite((int(index), name)), args.keyword))
+        counts = {"run": result.testsRun, "failures": len(result.failures), "errors": len(result.errors),
+                  "skipped": len(result.skipped), "expected": len(result.expectedFailures),
+                  "unexpected": len(result.unexpectedSuccesses)}
+        counts.update(result.details())
+        args.worker_result.write_bytes(json.dumps(counts).encode("utf-8"))
         return 0 if result.wasSuccessful() else 1
     jobs = args.jobs if args.jobs is not None else _default_jobs()
     if jobs > 1:
         return _run_parallel(args, jobs)
-    result = unittest.TextTestRunner(verbosity=2 if args.verbose else 1).run(build_suite())
+    suite = _select(build_suite(), args.keyword)
+    if args.keyword and not suite.countTestCases():
+        return _nothing_matched(args.keyword)
+    result = _runner(args, own_report=True).run(suite)
     return 0 if result.wasSuccessful() else 1
 
 

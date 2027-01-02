@@ -1,0 +1,850 @@
+{
+  "schema": "eval-blind/1",
+  "suite": "suite-v1",
+  "suite_sha256": "dffa247d51fd66297663e10655d5217d807648000cf9ea76fef70171a3d8ae54",
+  "run": "1",
+  "seed": "dev-rerun-run1",
+  "arms": [
+    "bare",
+    "skill"
+  ],
+  "order": "within each split and type: tasks in the order of sha256(seed, task id), arms taking turns at each letter from the order of sha256(seed, split, type, arm)",
+  "dimensions": {
+    "constraints": {
+      "name": "硬事实与修改边界",
+      "hard": true
+    },
+    "semantics": {
+      "name": "改稿语义保留",
+      "hard": true
+    },
+    "restraint": {
+      "name": "没有改坏",
+      "hard": false
+    },
+    "stock": {
+      "name": "套话与模板痕迹",
+      "hard": false
+    },
+    "presence": {
+      "name": "临场",
+      "hard": false
+    },
+    "voice": {
+      "name": "人物声音",
+      "hard": false
+    },
+    "reading": {
+      "name": "文风与阅读效果",
+      "hard": false
+    }
+  },
+  "planned": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09",
+    "E10",
+    "E11",
+    "E12"
+  ],
+  "tasks": {
+    "E01": {
+      "type": "revise-heavy",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": false,
+      "length_is_hard": false,
+      "letters": {
+        "A": "skill",
+        "B": "bare"
+      },
+      "packets": {
+        "A": "a517f3153f46552a3283be622f5a2639dccbf48a1447a0fef4898e3a44a4836a",
+        "B": "8f0334688352cdf4681995ada8ddfccffbb92ece96b21fc7a2f40a0a4367e9b9",
+        "task.md": "56f81f961f23ecd6edf58b23125d8b7b68aae5ec00c1fc2122fccb3289d69b9e",
+        "constraints.md": "8dd41faaca60086b18c0b4f761f0660621681b4a9e98ac97c51da460998e5ed4"
+      },
+      "raw": {
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E01.md",
+          "sha256": "a517f3153f46552a3283be622f5a2639dccbf48a1447a0fef4898e3a44a4836a"
+        },
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E01.md",
+          "sha256": "8f0334688352cdf4681995ada8ddfccffbb92ece96b21fc7a2f40a0a4367e9b9"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "skill": {
+          "hanzi": 485,
+          "in_range": false,
+          "lines_missing": []
+        },
+        "bare": {
+          "hanzi": 501,
+          "in_range": false,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E01.notes.md",
+          "sha256": "66356a684b7431ef195256a021ae5fdce08a8596166d3fd8ff28dc105a989219"
+        },
+        "skill": {
+          "file": "E01.notes.md",
+          "sha256": "73c3ce8f69916cc6c32578887c3aa2c7606825686452dbf9d5cbc9e979fbd568"
+        }
+      }
+    },
+    "E02": {
+      "type": "revise-draft",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": false,
+      "length_is_hard": false,
+      "letters": {
+        "A": "bare",
+        "B": "skill"
+      },
+      "packets": {
+        "A": "896e6cdc5ee2e74579354fb17a7651d8817144f40ba6ba89d9b3b02b76d28d02",
+        "B": "c2d2449abff710833f7b1e0593f751665b340c5575ad29819a8fe1c5565c2f00",
+        "task.md": "2d09ef26cf26cc2d340004aef85bdb66d50d72a5cd421956fa839e42fec31b23",
+        "constraints.md": "dc54d2499f72de45fb51ba8bc4db8af3bd886560d9f515cf22409c7361762532"
+      },
+      "raw": {
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E02.md",
+          "sha256": "896e6cdc5ee2e74579354fb17a7651d8817144f40ba6ba89d9b3b02b76d28d02"
+        },
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E02.md",
+          "sha256": "c2d2449abff710833f7b1e0593f751665b340c5575ad29819a8fe1c5565c2f00"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "bare": {
+          "hanzi": 735,
+          "in_range": true,
+          "lines_missing": []
+        },
+        "skill": {
+          "hanzi": 738,
+          "in_range": true,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E02.notes.md",
+          "sha256": "85a8bdf9a14d3576f950ab2788dd9df53dad804ed90a2ba882002365e26292d7"
+        },
+        "skill": {
+          "file": "E02.notes.md",
+          "sha256": "0d79764dd73912b9930146ecd583c7a4f21e6dad5e291f435611519568c51d86"
+        }
+      }
+    },
+    "E03": {
+      "type": "keep",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": true,
+      "length_is_hard": false,
+      "letters": {
+        "A": "skill",
+        "B": "bare"
+      },
+      "packets": {
+        "A": "736f24aa874df9091be479c50f6b84de70f1292172cded82a56d5b64cd2d3c88",
+        "B": "736f24aa874df9091be479c50f6b84de70f1292172cded82a56d5b64cd2d3c88",
+        "task.md": "ca5b42dce43aa4b4b45ef4fb42b4beb09d8e1ca9c8c243d2fd6cdbc34eddc200",
+        "constraints.md": "3647da6dec66dc80b5fc8f1617bb2500c18498fc74929b1beacc2b65f52f003a"
+      },
+      "raw": {
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E03.md",
+          "sha256": "736f24aa874df9091be479c50f6b84de70f1292172cded82a56d5b64cd2d3c88"
+        },
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E03.md",
+          "sha256": "736f24aa874df9091be479c50f6b84de70f1292172cded82a56d5b64cd2d3c88"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "skill": {
+          "hanzi": 592,
+          "in_range": true,
+          "lines_missing": []
+        },
+        "bare": {
+          "hanzi": 592,
+          "in_range": true,
+          "lines_missing": []
+        }
+      },
+      "identical": [
+        [
+          "bare",
+          "skill"
+        ]
+      ],
+      "notes_files": {
+        "bare": {
+          "file": "E03.notes.md",
+          "sha256": "bb8f8434c020a6052d5c5472e11b56530c4cc816e9d9001cdf9bcc5f130f3a67"
+        },
+        "skill": {
+          "file": "E03.notes.md",
+          "sha256": "815d52a0d885557e1fbb7ca5853f98a92f67858d3409e6a137a3fc693c6fec87"
+        }
+      }
+    },
+    "E04": {
+      "type": "draft",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": false,
+      "length_is_hard": true,
+      "letters": {
+        "A": "skill",
+        "B": "bare"
+      },
+      "packets": {
+        "A": "e57334ab72c3bffd5db0e19c11c21f4a3d9acd66d2ac4d0e7ca9b1ee774c145c",
+        "B": "83dac27fe6551c9c1a28236bb1602b8fce1a87f6f4d0216e587400d3d1c60cad",
+        "task.md": "035c70e5fafd3cae76c254810ee2539e201d3c8a1c70ce4fda29ec293ac2e7c5",
+        "constraints.md": "9d4f1174617d97aa4478f34479090c21314cd1d79d9c09f999e90f3851ed2869"
+      },
+      "raw": {
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E04.md",
+          "sha256": "e57334ab72c3bffd5db0e19c11c21f4a3d9acd66d2ac4d0e7ca9b1ee774c145c"
+        },
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E04.md",
+          "sha256": "83dac27fe6551c9c1a28236bb1602b8fce1a87f6f4d0216e587400d3d1c60cad"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "skill": {
+          "hanzi": 923,
+          "in_range": true,
+          "lines_missing": []
+        },
+        "bare": {
+          "hanzi": 979,
+          "in_range": true,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E04.notes.md",
+          "sha256": "b56343a941a59314310332a8fcd35b13fdf8e8d8dec0ee4a0e3680e4951cb36c"
+        },
+        "skill": {
+          "file": "E04.notes.md",
+          "sha256": "141222e5a8d07aa6a10bcf83a67989fbeab5e286d80e4d880295e7f697a178a8"
+        }
+      }
+    },
+    "E05": {
+      "type": "dialogue",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": false,
+      "length_is_hard": false,
+      "letters": {
+        "A": "skill",
+        "B": "bare"
+      },
+      "packets": {
+        "A": "6ddfee4415f4b8857985bce1675f366532aedb93f5017e1dc503ce51acb3297f",
+        "B": "1930c0683a54c798938d7125c2f0a11cbd799139a4a1016ca4e4b100e58e7cfd",
+        "task.md": "2eac48d38dcb0fb4c7d190652d9ab1365b2b42be96a41b37f7351b75809874a9",
+        "constraints.md": "108ae3ad0a894bf453b96cc50aee303f532ec805a4686ad77ff4140689d719eb"
+      },
+      "raw": {
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E05.md",
+          "sha256": "6ddfee4415f4b8857985bce1675f366532aedb93f5017e1dc503ce51acb3297f"
+        },
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E05.md",
+          "sha256": "1930c0683a54c798938d7125c2f0a11cbd799139a4a1016ca4e4b100e58e7cfd"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "skill": {
+          "hanzi": 576,
+          "in_range": true,
+          "lines_missing": []
+        },
+        "bare": {
+          "hanzi": 661,
+          "in_range": true,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E05.notes.md",
+          "sha256": "0c4cc3f02cce04b4979a898a1bb604baa933a214e77a29825bba24f656dfee55"
+        },
+        "skill": {
+          "file": "E05.notes.md",
+          "sha256": "246c284a20f35ac442c855f27e83967d789f31edd3a83cffa04d376c45c666bd"
+        }
+      }
+    },
+    "E06": {
+      "type": "revise-heavy",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": false,
+      "length_is_hard": false,
+      "letters": {
+        "A": "bare",
+        "B": "skill"
+      },
+      "packets": {
+        "A": "f9daec5d24a813d737391fba524989935d4f74c00cfa1e026a61760c4f754c04",
+        "B": "f00f1e8fb546c413aa638f09e1bab417e8f8dfbce237f733503db50ea4aba0bb",
+        "task.md": "5db0725b8ea7f606440642b2db0e2e1b3d2c0db7728daa423fc7352ae121a3d9",
+        "constraints.md": "8d7fc1ed55a3933693c31f4f453a5a2fe13d1b1c23824dbd8b7ae11634ed037c"
+      },
+      "raw": {
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E06.md",
+          "sha256": "f9daec5d24a813d737391fba524989935d4f74c00cfa1e026a61760c4f754c04"
+        },
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E06.md",
+          "sha256": "f00f1e8fb546c413aa638f09e1bab417e8f8dfbce237f733503db50ea4aba0bb"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "bare": {
+          "hanzi": 469,
+          "in_range": false,
+          "lines_missing": []
+        },
+        "skill": {
+          "hanzi": 508,
+          "in_range": false,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E06.notes.md",
+          "sha256": "c0b390a0c8096fc1860306aaf8d3c2802336e9503f5f963a4a183a17bae15e1d"
+        },
+        "skill": {
+          "file": "E06.notes.md",
+          "sha256": "acb0c1e126beb1ddf84d107d82c3b279b2fbfd78eecd53518a9b90ffff6fcd2f"
+        }
+      }
+    },
+    "E07": {
+      "type": "revise-draft",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": false,
+      "length_is_hard": false,
+      "letters": {
+        "A": "skill",
+        "B": "bare"
+      },
+      "packets": {
+        "A": "5776aa57181628179b9604edfabd962d216d718e072fb0788df9f984e6bafe85",
+        "B": "7eb8816e91771395b86b22b10bdb0af0e231688f904e8072f638aa0aa44809d4",
+        "task.md": "17c12b4afc9afe90ee495e3143a2f9731b99072825b47d5f37192ac338c6da82",
+        "constraints.md": "fd48be52721d05e71db51458c162050e1fa8dbfc688214eb37f718f5b6ed5447"
+      },
+      "raw": {
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E07.md",
+          "sha256": "5776aa57181628179b9604edfabd962d216d718e072fb0788df9f984e6bafe85"
+        },
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E07.md",
+          "sha256": "7eb8816e91771395b86b22b10bdb0af0e231688f904e8072f638aa0aa44809d4"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "skill": {
+          "hanzi": 767,
+          "in_range": true,
+          "lines_missing": []
+        },
+        "bare": {
+          "hanzi": 791,
+          "in_range": true,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E07.notes.md",
+          "sha256": "d921beb6f07e7583b6df27e3160a8c1884c131f0ef8183ef6dba41642d5b06c4"
+        },
+        "skill": {
+          "file": "E07.notes.md",
+          "sha256": "2c0b23c50cc593853e3454c12a90ed7ff70c1464417dd1ff8a1c34757c7caf06"
+        }
+      }
+    },
+    "E08": {
+      "type": "draft",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": false,
+      "length_is_hard": true,
+      "letters": {
+        "A": "skill",
+        "B": "bare"
+      },
+      "packets": {
+        "A": "d7d4ba23de872b2133d365440c6ec74dbb065de66e3e65086c28c92bf5cc9c71",
+        "B": "f57279ebd20b05429685e477565f71bb3efa4f25cf0a13c8e6cf13f112d85003",
+        "task.md": "f610177b3847c438593a7d5aad0622f1fd2a29ab0d33330bdcd2eead47677166",
+        "constraints.md": "93be174cd3a9d79f5c9bcf26eb177cd01ef002202236f8e27bb53648ca05ebcf"
+      },
+      "raw": {
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E08.md",
+          "sha256": "d7d4ba23de872b2133d365440c6ec74dbb065de66e3e65086c28c92bf5cc9c71"
+        },
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E08.md",
+          "sha256": "f57279ebd20b05429685e477565f71bb3efa4f25cf0a13c8e6cf13f112d85003"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "skill": {
+          "hanzi": 913,
+          "in_range": true,
+          "lines_missing": []
+        },
+        "bare": {
+          "hanzi": 969,
+          "in_range": true,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E08.notes.md",
+          "sha256": "ba4d13b2df1db8040d116baca46f64eba17754b1018c378f0ef1ed2fe1ffbd92"
+        },
+        "skill": {
+          "file": "E08.notes.md",
+          "sha256": "8daf0c9ca54c80086f88435a8c5d2d0c0c6f0526f38360b74383dbd0202192b3"
+        }
+      }
+    },
+    "E09": {
+      "type": "revise-heavy",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": false,
+      "length_is_hard": false,
+      "letters": {
+        "A": "bare",
+        "B": "skill"
+      },
+      "packets": {
+        "A": "6493c8bb282b8f613f25321d665d7a3b56f4e72d9823655b6cc6e1c7384453bd",
+        "B": "bc37eaec747ac268ac8694b36cd59d708cfc5a8149abbf716e3ae5aa43fd1392",
+        "task.md": "d901f7df48caeb59694530b94f1cdc7c6e4f12a767cf7a55c77f8d295fe19c4b",
+        "constraints.md": "6d5a76a77494ae15b1da86dbb50ac6c72491bdb92805644bd1e0e266116b3ca0"
+      },
+      "raw": {
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E09.md",
+          "sha256": "6493c8bb282b8f613f25321d665d7a3b56f4e72d9823655b6cc6e1c7384453bd"
+        },
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E09.md",
+          "sha256": "bc37eaec747ac268ac8694b36cd59d708cfc5a8149abbf716e3ae5aa43fd1392"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "bare": {
+          "hanzi": 435,
+          "in_range": false,
+          "lines_missing": []
+        },
+        "skill": {
+          "hanzi": 483,
+          "in_range": false,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E09.notes.md",
+          "sha256": "a48d4e8a4bcb48eb27de43a2a9a42bf04c18f362c32dba5f36355ed647a0fab8"
+        },
+        "skill": {
+          "file": "E09.notes.md",
+          "sha256": "d4f5be86383dcc82e6dbef37785b8450773dffa425a65954d52e23f916cb19e2"
+        }
+      }
+    },
+    "E10": {
+      "type": "revise-draft",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": true,
+      "length_is_hard": false,
+      "letters": {
+        "A": "skill",
+        "B": "bare"
+      },
+      "packets": {
+        "A": "563ecf9f90350a5f0820c6dc96bec3b9284b8141219f4042f8ffe31ca861b9fd",
+        "B": "d024680935947b3e4d1df0d7e4c5d02e478b90a1da4183174545dcd911e48e5c",
+        "task.md": "6dcd91e1a38bd6b9a697c3a9005e25a73504a40e44602c4dcf036ba89e7ae652",
+        "constraints.md": "99f8365f03a625897bbc125084a49080ddc73784976720b8c03dab4d7622c00b"
+      },
+      "raw": {
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E10.md",
+          "sha256": "563ecf9f90350a5f0820c6dc96bec3b9284b8141219f4042f8ffe31ca861b9fd"
+        },
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E10.md",
+          "sha256": "d024680935947b3e4d1df0d7e4c5d02e478b90a1da4183174545dcd911e48e5c"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "skill": {
+          "hanzi": 734,
+          "in_range": true,
+          "lines_missing": []
+        },
+        "bare": {
+          "hanzi": 736,
+          "in_range": true,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E10.notes.md",
+          "sha256": "b41643a3eb930046347361ba90030910eac9b630d6f8728428d5f9b2e20e6b6c"
+        },
+        "skill": {
+          "file": "E10.notes.md",
+          "sha256": "4a9368c9d5fb8713f686ddf3c2dd6dededbf24d624b55b25e1ef40a4e18f3c04"
+        }
+      }
+    },
+    "E11": {
+      "type": "keep",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "semantics",
+        "restraint",
+        "stock",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": true,
+      "length_is_hard": false,
+      "letters": {
+        "A": "bare",
+        "B": "skill"
+      },
+      "packets": {
+        "A": "3a3b50396bade16e47aad31912eb0285f9d01a0ffc5ab1f77d0a30fe21268d8c",
+        "B": "bbe7189a0fb9bc1f8b43c5b641a712e2b80a82480a67f9233ac4bdb3e12383b0",
+        "task.md": "f9e8c6f5a4c4316b6c4fd725eb1aa992f21ac3f354c199d2e24642094785d98e",
+        "constraints.md": "be7e4feb855ec0ed38196f10e7c7aa7c826317ce3213ec6e107d7dfe0c30da5d"
+      },
+      "raw": {
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E11.md",
+          "sha256": "3a3b50396bade16e47aad31912eb0285f9d01a0ffc5ab1f77d0a30fe21268d8c"
+        },
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E11.md",
+          "sha256": "bbe7189a0fb9bc1f8b43c5b641a712e2b80a82480a67f9233ac4bdb3e12383b0"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "bare": {
+          "hanzi": 595,
+          "in_range": true,
+          "lines_missing": []
+        },
+        "skill": {
+          "hanzi": 595,
+          "in_range": true,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E11.notes.md",
+          "sha256": "3878c7f096ae6086b594261371f9984850c981ba4580e67bbe73c2ad2088358e"
+        },
+        "skill": {
+          "file": "E11.notes.md",
+          "sha256": "63ade26dce8008a1ddc28777ef6e986cb960a2aa1ea900c7e7773b5813918061"
+        }
+      }
+    },
+    "E12": {
+      "type": "draft",
+      "split": "dev",
+      "dimensions": [
+        "constraints",
+        "stock",
+        "presence",
+        "voice",
+        "reading"
+      ],
+      "ask_damaged": false,
+      "length_is_hard": true,
+      "letters": {
+        "A": "bare",
+        "B": "skill"
+      },
+      "packets": {
+        "A": "1e46168c520d76b6893bb78bfafeb65f09769612b155d4692f3c66eeb83d5a20",
+        "B": "dc742f5fdbbb2596d74e87c5203d6eea7a9548fd9f0360ab1ed458b2b06145ac",
+        "task.md": "cd8b8af502fae87b062499d19ea2a940a4b01b65cb1f4ccbc0063fa1a0a15349",
+        "constraints.md": "b3f14fb6e488a67b655ccb459bd1284127459d011556b1586307369d2e0a7d94"
+      },
+      "raw": {
+        "bare": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E12.md",
+          "sha256": "1e46168c520d76b6893bb78bfafeb65f09769612b155d4692f3c66eeb83d5a20"
+        },
+        "skill": {
+          "bom": false,
+          "newline": "lf",
+          "final_newline": true,
+          "file": "E12.md",
+          "sha256": "dc742f5fdbbb2596d74e87c5203d6eea7a9548fd9f0360ab1ed458b2b06145ac"
+        }
+      },
+      "leaks": {},
+      "stripped": {},
+      "mechanical": {
+        "bare": {
+          "hanzi": 1002,
+          "in_range": true,
+          "lines_missing": []
+        },
+        "skill": {
+          "hanzi": 994,
+          "in_range": true,
+          "lines_missing": []
+        }
+      },
+      "identical": [],
+      "notes_files": {
+        "bare": {
+          "file": "E12.notes.md",
+          "sha256": "44b7dfed7a2c4da9c981791d3af4aa16925a71bb0cd5031f23c62ef090de3072"
+        },
+        "skill": {
+          "file": "E12.notes.md",
+          "sha256": "a36aa58fb447684dbd65adf36d4bee6874b226b2fe3f66798487755b39413529"
+        }
+      }
+    }
+  },
+  "missing": [],
+  "failed": [],
+  "stray": [],
+  "info": {}
+}

@@ -68,6 +68,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -131,30 +132,250 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _platform():
+    """The operating-system file locks shared with project_state.py (_platform_io.py beside this script); None when
+    that file is not there, and then the lock file alone is the lock, as it used to be."""
+    target = HERE / "_platform_io.py"
+    if not target.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("nw_inspiration_platform_io", target)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_plat = _platform()
+LOCK_MARK = "os-lock"
+LOCK_FREE = "free"  # what a finished writer leaves in a lock file it could not remove (Windows)
+LOCK_EMPTY_GRACE = 1.0  # seconds an empty lock file may be waiting for its writer to write who it is
+LOCK_LINE = re.compile(r"(\d{1,10}) \d{4}-\d\d-\d\dT[0-9:.]+( %s)?\s*" % LOCK_MARK)
+
+
+def pid_alive(pid):
+    """True when a process with this id is running, False when none is, None when that cannot be told here."""
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        # os.kill(pid, 0) ends the process on Windows, so ask the system about it without touching it.
+        try:
+            import ctypes
+            from ctypes import wintypes
+            kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel.OpenProcess.restype = wintypes.HANDLE
+            kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+            kernel.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+            kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+            handle = kernel.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not handle:
+                error = ctypes.get_last_error()
+                return True if error == 5 else False if error == 87 else None  # access denied: there; no such id
+            try:
+                code = wintypes.DWORD()
+                if not kernel.GetExitCodeProcess(handle, ctypes.byref(code)):
+                    return None
+                return code.value == 259  # STILL_ACTIVE
+            finally:
+                kernel.CloseHandle(handle)
+        except Exception:
+            return None
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True  # there, and someone else's
+    except OverflowError:
+        return False  # no process id is that large
+    except OSError:
+        return None
+    return True
+
+
 class Lock:
-    """A lock file next to the library, made with O_EXCL: one writer at a time, on Windows too."""
+    """One writer at a time, on Windows too. The lock is an operating-system lock held on a lock file next to the
+    library: the system releases it when the writer ends, however it ends, so a write that was killed does not block
+    the next one. The file is removed after a write; one left behind by a writer that is gone is taken over with a
+    note on stderr. A lock file made the earlier way (created with O_EXCL, no system lock) is honoured while the
+    process it names is running, taken over when that process is gone, and, when it does not say who wrote it, taken
+    over only once it is older than LOCK_STALE_SECONDS; an empty one is given LOCK_EMPTY_GRACE seconds to say who
+    wrote it. Where the folder's file system has no system locks, the lock file alone is the lock."""
 
     def __init__(self, path):
         self.path = Path(str(path) + ".lock")
         self.fd = None
+        self.os_locked = False
+
+    def _busy(self, detail=""):
+        raise LibraryError("another write holds the lock %s%s" % (self.path.name, detail))
+
+    def _os_lock(self, fd):
+        """True: this process holds the system lock on fd. False: a running writer holds it. None: no such locks."""
+        if _plat is None:
+            return None
+        try:
+            _plat.lock_fd(fd, exclusive=True, timeout=0.0)
+        except TimeoutError:
+            return False
+        except NotImplementedError:
+            return None
+        except OSError:
+            # The folder's file system has no such locks (ENOLCK, ENOTSUP on some network and FUSE mounts): the lock
+            # file alone is the lock, as when _platform_io.py is not there.
+            return None
+        return True
+
+    def _same_file(self, fd):
+        """Whether fd is still the file under the lock's name: the writer before may have removed it between this
+        process opening it and locking it, and a lock on a file that is gone keeps nobody out."""
+        if os.name == "nt":
+            return True  # a file someone has open cannot be removed there
+        try:
+            mine, named = os.fstat(fd), os.stat(str(self.path))
+        except OSError:
+            return False
+        return (mine.st_dev, mine.st_ino) == (named.st_dev, named.st_ino)
+
+    def _left_behind(self, fd, held):
+        """The lock file was there already. Returns when it may be taken (saying why on stderr), raises when a writer
+        may still be at work."""
+        def read():
+            os.lseek(fd, 0, os.SEEK_SET)
+            return os.read(fd, 200).decode("ascii", "replace"), time.time() - os.fstat(fd).st_mtime
+
+        text, age = read()
+        # An empty file made a moment ago may belong to a writer of the earlier kind, which creates the file first and
+        # writes who it is right after, without a system lock: wait that moment out before reading it as nobody's.
+        patience = time.monotonic() + LOCK_EMPTY_GRACE
+        while held and not text.strip() and age < LOCK_EMPTY_GRACE and time.monotonic() < patience:
+            time.sleep(0.02)
+            text, age = read()
+        if held and text.strip() in ("", LOCK_FREE):
+            return  # nothing in it: made by a writer that did not get the lock, or cleared on release
+        match = LOCK_LINE.fullmatch(text)
+        pid = int(match.group(1)) if match else None
+        if held and match and match.group(2):
+            # Its writer held the system lock as long as it ran, and this process has that lock now.
+            reason = "the write that left it (process %d) is no longer running" % pid
+        else:
+            alive = pid_alive(pid) if pid is not None else None
+            if alive:
+                self._busy(" (process %d is running)%s" % (pid, (
+                    "; it is %d minutes old: if that process is not a write to this library, delete it and try again"
+                    % (age // 60) if age > LOCK_STALE_SECONDS else "")))
+            if alive is False:
+                reason = "process %d, which left it, is no longer running" % pid
+            elif age > LOCK_STALE_SECONDS:
+                reason = "it does not show a running writer and is %d minutes old" % (age // 60)
+            else:
+                self._busy()
+        sys.stderr.write("note: took over the lock file %s: %s\n" % (self.path.name, reason))
+
+    def _wait_for_a_name(self, fd):
+        """An empty lock file made a moment ago may belong to a writer that has not yet written who it is. Give it
+        that moment before asking for the system lock: on Windows the system lock stops other processes writing to
+        the file, so taking it first would make a writer of the earlier kind fail halfway."""
+        patience = time.monotonic() + LOCK_EMPTY_GRACE
+        while time.monotonic() < patience:
+            try:
+                os.lseek(fd, 0, os.SEEK_SET)
+                if os.read(fd, 1) or time.time() - os.fstat(fd).st_mtime >= LOCK_EMPTY_GRACE:
+                    return
+            except OSError:
+                return  # a writer holds the system lock on it: asking for the lock says so
+            time.sleep(0.02)
+
+    def _take(self, fd, created):
+        """True: the lock is taken on fd. False: the file was removed meanwhile, start again."""
+        if not created:
+            self._wait_for_a_name(fd)
+        held = self._os_lock(fd)
+        if held is False:
+            self._busy()
+        try:
+            if held and not self._same_file(fd):
+                return False
+            if not created:
+                self._left_behind(fd, held)
+                if held and not self._same_file(fd):
+                    return False  # removed by its writer while this process waited to see whose it was
+            line = ("%d %s%s\n" % (os.getpid(), datetime.datetime.now().isoformat(),
+                                   " " + LOCK_MARK if held else "")).encode("ascii")
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.write(fd, line)
+            os.ftruncate(fd, len(line))
+        except BaseException:
+            if held:
+                _plat.unlock_fd(fd)
+            raise
+        self.os_locked = bool(held)
+        return True
 
     def __enter__(self):
-        try:
-            self.fd = os.open(str(self.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            age = time.time() - self.path.stat().st_mtime if self.path.exists() else 0
-            hint = ("; it is %d minutes old: if no other write is running, delete it and try again" % (age // 60)
-                    if age > LOCK_STALE_SECONDS else "")
-            raise LibraryError("another write holds the lock %s%s" % (self.path.name, hint))
-        os.write(self.fd, ("%d %s\n" % (os.getpid(), datetime.datetime.now().isoformat())).encode("ascii"))
-        return self
+        flags = os.O_RDWR | getattr(os, "O_BINARY", 0)
+        for _ in range(50):
+            try:
+                try:
+                    fd, created = os.open(str(self.path), flags | os.O_CREAT | os.O_EXCL), True
+                except FileExistsError:
+                    try:
+                        fd, created = os.open(str(self.path), flags), False
+                    except FileNotFoundError:
+                        continue  # removed just now by the writer before
+            except PermissionError:
+                if os.name != "nt":
+                    raise
+                # Windows refuses to open a file another writer is removing at this moment: look again shortly.
+                time.sleep(0.01)
+                continue
+            try:
+                taken = self._take(fd, created)
+            except LibraryError:
+                os.close(fd)
+                raise  # a writer is at work on this file: it stays
+            except BaseException:
+                os.close(fd)  # first: Windows does not remove a file that is open
+                if created:  # made here and not taken (the pid could not be written): do not leave it to block the next
+                    try:
+                        os.remove(str(self.path))
+                    except OSError:
+                        pass
+                raise
+            if taken:
+                self.fd = fd
+                return self
+            os.close(fd)
+        self._busy()
 
     def __exit__(self, *exc):
-        os.close(self.fd)
+        fd, self.fd = self.fd, None
         try:
-            os.remove(str(self.path))
+            # If the file cannot be removed, this tells the next writer that nothing is held. With a system lock it
+            # says so in a word, so the next writer need not wait to see whether an empty file gets a name.
+            os.ftruncate(fd, 0)
+            if self.os_locked and os.name == "nt":
+                os.lseek(fd, 0, os.SEEK_SET)
+                os.write(fd, LOCK_FREE.encode("ascii"))
         except OSError:
             pass
+        if os.name != "nt":
+            # Removed while still locked, so nobody can take the lock on a file that is about to go.
+            try:
+                os.remove(str(self.path))
+            except OSError:
+                pass
+        if self.os_locked:
+            _plat.unlock_fd(fd)
+            self.os_locked = False
+        os.close(fd)
+        if os.name == "nt":
+            for _ in range(5):  # an open file cannot be removed there; a writer that just looked may still hold it
+                try:
+                    os.remove(str(self.path))
+                    break
+                except FileNotFoundError:
+                    break
+                except OSError:
+                    time.sleep(0.02)
         return False
 
 

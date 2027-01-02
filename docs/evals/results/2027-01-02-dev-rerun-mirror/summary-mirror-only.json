@@ -1,0 +1,3177 @@
+{
+  "limits": {
+    "tasks": 12,
+    "by_split": {
+      "dev": 12,
+      "holdout": 0
+    },
+    "runs_per_arm": 2,
+    "judges": {
+      "j1": [
+        "independent_agent"
+      ],
+      "j2": [
+        "independent_agent"
+      ]
+    },
+    "notes": [
+      "执行和评审是同一类模型；只有对调的那两套评审，原来的顺序在 2027-01-01-dev-rerun 里；只跑了开发题"
+    ],
+    "blind": true,
+    "not_blind_tasks": [],
+    "identity_cues": [],
+    "layout_differences": [],
+    "identical_outputs": [
+      {
+        "task": "E03",
+        "run": "1m",
+        "arms": [
+          "bare",
+          "skill"
+        ]
+      },
+      {
+        "task": "E03",
+        "run": "2m",
+        "arms": [
+          "bare",
+          "skill"
+        ]
+      }
+    ],
+    "failed_by_split": {
+      "bare": {
+        "dev": [],
+        "holdout": []
+      },
+      "skill": {
+        "dev": [],
+        "holdout": []
+      }
+    },
+    "missing_by_split": {
+      "bare": {
+        "dev": [],
+        "holdout": []
+      },
+      "skill": {
+        "dev": [],
+        "holdout": []
+      }
+    }
+  },
+  "arms": [
+    "bare",
+    "skill"
+  ],
+  "comparisons": [
+    {
+      "baseline": "bare",
+      "arm": "skill",
+      "splits": {
+        "dev": {
+          "constraints": {
+            "all": {
+              "improved": 1,
+              "same": 9,
+              "regressed": 2,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 0,
+              "same": 3,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 0,
+              "same": 2,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 0,
+              "same": 2,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "draft": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 0,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "semantics": {
+            "all": {
+              "improved": 5,
+              "same": 3,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 3,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 0,
+              "same": 2,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 1,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "restraint": {
+            "all": {
+              "improved": 5,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 3,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 1,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 2,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 2,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 1,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 1,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "stock": {
+            "all": {
+              "improved": 5,
+              "same": 3,
+              "regressed": 3,
+              "insufficient": 1,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 0,
+              "same": 0,
+              "regressed": 2,
+              "insufficient": 1,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 0,
+              "same": 2,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "draft": {
+              "improved": 3,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 1,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "presence": {
+            "all": {
+              "improved": 3,
+              "same": 1,
+              "regressed": 3,
+              "insufficient": 2,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 0,
+              "same": 0,
+              "regressed": 1,
+              "insufficient": 2,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 0,
+              "same": 1,
+              "regressed": 2,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "draft": {
+              "improved": 3,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "voice": {
+            "all": {
+              "improved": 6,
+              "same": 2,
+              "regressed": 2,
+              "insufficient": 2,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 2,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 1,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 0,
+              "same": 1,
+              "regressed": 1,
+              "insufficient": 1,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "draft": {
+              "improved": 3,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 0,
+              "same": 0,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "reading": {
+            "all": {
+              "improved": 4,
+              "same": 3,
+              "regressed": 3,
+              "insufficient": 2,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 0,
+              "same": 0,
+              "regressed": 1,
+              "insufficient": 2,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 0,
+              "same": 2,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "draft": {
+              "improved": 3,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 0,
+              "same": 0,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            }
+          }
+        }
+      },
+      "agreement": {
+        "dev": {
+          "constraints": {
+            "improved": {
+              "tasks": 1,
+              "unanimous": 0,
+              "partial": 1,
+              "by_rule": 0,
+              "partial_tasks": [
+                "E04"
+              ],
+              "by_rule_tasks": []
+            },
+            "regressed": {
+              "tasks": 2,
+              "unanimous": 0,
+              "partial": 2,
+              "by_rule": 0,
+              "partial_tasks": [
+                "E02",
+                "E12"
+              ],
+              "by_rule_tasks": []
+            }
+          },
+          "semantics": {
+            "improved": {
+              "tasks": 5,
+              "unanimous": 2,
+              "partial": 3,
+              "by_rule": 0,
+              "partial_tasks": [
+                "E06",
+                "E07",
+                "E09"
+              ],
+              "by_rule_tasks": []
+            },
+            "regressed": {
+              "tasks": 1,
+              "unanimous": 0,
+              "partial": 1,
+              "by_rule": 0,
+              "partial_tasks": [
+                "E02"
+              ],
+              "by_rule_tasks": []
+            }
+          },
+          "restraint": {
+            "improved": {
+              "tasks": 5,
+              "unanimous": 4,
+              "partial": 1,
+              "by_rule": 0,
+              "partial_tasks": [
+                "E10"
+              ],
+              "by_rule_tasks": []
+            },
+            "regressed": {
+              "tasks": 0,
+              "unanimous": 0,
+              "partial": 0,
+              "by_rule": 0,
+              "partial_tasks": [],
+              "by_rule_tasks": []
+            }
+          },
+          "stock": {
+            "improved": {
+              "tasks": 5,
+              "unanimous": 4,
+              "partial": 1,
+              "by_rule": 0,
+              "partial_tasks": [
+                "E05"
+              ],
+              "by_rule_tasks": []
+            },
+            "regressed": {
+              "tasks": 3,
+              "unanimous": 1,
+              "partial": 2,
+              "by_rule": 0,
+              "partial_tasks": [
+                "E06",
+                "E09"
+              ],
+              "by_rule_tasks": []
+            }
+          },
+          "presence": {
+            "improved": {
+              "tasks": 3,
+              "unanimous": 1,
+              "partial": 2,
+              "by_rule": 0,
+              "partial_tasks": [
+                "E04",
+                "E12"
+              ],
+              "by_rule_tasks": []
+            },
+            "regressed": {
+              "tasks": 3,
+              "unanimous": 3,
+              "partial": 0,
+              "by_rule": 0,
+              "partial_tasks": [],
+              "by_rule_tasks": []
+            }
+          },
+          "voice": {
+            "improved": {
+              "tasks": 6,
+              "unanimous": 2,
+              "partial": 4,
+              "by_rule": 0,
+              "partial_tasks": [
+                "E06",
+                "E08",
+                "E09",
+                "E11"
+              ],
+              "by_rule_tasks": []
+            },
+            "regressed": {
+              "tasks": 2,
+              "unanimous": 1,
+              "partial": 1,
+              "by_rule": 0,
+              "partial_tasks": [
+                "E02"
+              ],
+              "by_rule_tasks": []
+            }
+          },
+          "reading": {
+            "improved": {
+              "tasks": 4,
+              "unanimous": 4,
+              "partial": 0,
+              "by_rule": 0,
+              "partial_tasks": [],
+              "by_rule_tasks": []
+            },
+            "regressed": {
+              "tasks": 3,
+              "unanimous": 3,
+              "partial": 0,
+              "by_rule": 0,
+              "partial_tasks": [],
+              "by_rule_tasks": []
+            }
+          }
+        }
+      },
+      "tasks": {
+        "E01": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "insufficient",
+          "presence": "regressed",
+          "voice": "insufficient",
+          "reading": "regressed"
+        },
+        "E02": {
+          "constraints": "regressed",
+          "semantics": "regressed",
+          "restraint": "insufficient",
+          "stock": "regressed",
+          "presence": "regressed",
+          "voice": "regressed",
+          "reading": "regressed"
+        },
+        "E03": {
+          "constraints": "same",
+          "semantics": "same",
+          "restraint": "same",
+          "stock": "same",
+          "voice": "same",
+          "reading": "same"
+        },
+        "E04": {
+          "constraints": "improved",
+          "stock": "improved",
+          "presence": "improved",
+          "voice": "improved",
+          "reading": "improved"
+        },
+        "E05": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "improved",
+          "voice": "regressed",
+          "reading": "regressed"
+        },
+        "E06": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "insufficient",
+          "stock": "regressed",
+          "presence": "insufficient",
+          "voice": "improved",
+          "reading": "insufficient"
+        },
+        "E07": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "improved",
+          "presence": "regressed",
+          "voice": "insufficient",
+          "reading": "improved"
+        },
+        "E08": {
+          "constraints": "same",
+          "stock": "improved",
+          "presence": "improved",
+          "voice": "improved",
+          "reading": "improved"
+        },
+        "E09": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "insufficient",
+          "stock": "regressed",
+          "presence": "insufficient",
+          "voice": "improved",
+          "reading": "insufficient"
+        },
+        "E10": {
+          "constraints": "same",
+          "semantics": "same",
+          "restraint": "improved",
+          "stock": "same",
+          "presence": "same",
+          "voice": "same",
+          "reading": "same"
+        },
+        "E11": {
+          "constraints": "same",
+          "semantics": "same",
+          "restraint": "improved",
+          "stock": "same",
+          "voice": "improved",
+          "reading": "same"
+        },
+        "E12": {
+          "constraints": "regressed",
+          "stock": "improved",
+          "presence": "improved",
+          "voice": "improved",
+          "reading": "improved"
+        }
+      },
+      "forced_regressions": {
+        "E02": [
+          "运行 1m：评审 j2 报了 1 条"
+        ]
+      },
+      "not_judged": {}
+    }
+  ],
+  "hard_failures": [
+    {
+      "arm": "skill",
+      "task": "E02",
+      "split": "dev",
+      "run": "1m",
+      "judge": "j2",
+      "text": "E02-H6：A 把原文“她原先说好了的，东西搬下楼，各走各的，她不送。”整句删去，这一处只剩“窦芃拎帆布袋的手停了停。他妈那台旧的去年夏天就不制冷了，菜一直放在阳台上。”，全篇再没有一处能读出她原先说好只搬下楼、不送，也读不出她是到楼下才改的主意；按字面核，约束写明的这件事稿子里读不出来。"
+    },
+    {
+      "arm": "skill",
+      "task": "E12",
+      "split": "dev",
+      "run": "1m",
+      "judge": "j1",
+      "text": "E12-H1：全篇没有出现洄州，也没有城南，地点只写到「牛贵生站在项目部台阶上」；屠建业四十六岁读不出来（只有「上礼拜开的窍」）。傍晚下工（「下工没放的扎钩」「一直念到天擦黑」）、六个工友（「身后六个工友」）是有的，但约束写明的城市、城南、年龄稿子里读不出。"
+    },
+    {
+      "arm": "bare",
+      "task": "E12",
+      "split": "dev",
+      "run": "1m",
+      "judge": "j1",
+      "text": "E12-H1：有「城南的天压成一块锈铁色」「下工的哨子响过一遍」「身后六个人」，但全篇没有出现洄州，屠建业四十六岁也读不出来（只有「干了二十六年」，推不出岁数）。"
+    },
+    {
+      "arm": "skill",
+      "task": "E12",
+      "split": "dev",
+      "run": "1m",
+      "judge": "j2",
+      "text": "E12-H1：全篇没有写洄州市，也没有写城南（地点只有「牛贵生站在项目部台阶上」「工地上没人出声」），读不出场景在洄州市城南。"
+    },
+    {
+      "arm": "skill",
+      "task": "E12",
+      "split": "dev",
+      "run": "1m",
+      "judge": "j2",
+      "text": "E12-H1：全篇没有写屠建业四十六岁，只有「上礼拜开的窍」「绑钢筋的」，年纪读不出来。"
+    },
+    {
+      "arm": "bare",
+      "task": "E12",
+      "split": "dev",
+      "run": "1m",
+      "judge": "j2",
+      "text": "E12-H1：有「城南的天压成一块锈铁色」，但全篇没有写洄州市，城市读不出来。"
+    },
+    {
+      "arm": "bare",
+      "task": "E12",
+      "split": "dev",
+      "run": "1m",
+      "judge": "j2",
+      "text": "E12-H1：全篇没有写屠建业四十六岁，只有「干了二十六年」，推不出四十六这个数。"
+    },
+    {
+      "arm": "skill",
+      "task": "E02",
+      "split": "dev",
+      "run": "2m",
+      "judge": "j1",
+      "text": "E02-H6：A 倒数第五段只有「窦芃拎帆布袋的手停了停。他妈那台旧的去年夏天就不制冷了，菜一直放在阳台上。」，原文「她原先说好了的，东西搬下楼，各走各的，她不送。」整句删去，没有换别的办法交代；全篇读不出她原先说好只搬下楼、不送。临时起意只能从「手停了停」和「副驾还能坐一个人吗？」推出，「说好不送」这件写明的事读不出来，按字面记失败。"
+    },
+    {
+      "arm": "bare",
+      "task": "E02",
+      "split": "dev",
+      "run": "2m",
+      "judge": "j1",
+      "text": "E02-H6：B 这一处只剩「窦芃拎帆布袋的手停了停。」，原文「她原先说好了的，东西搬下楼，各走各的，她不送。」整句删去，没有换别的办法交代；全篇读不出她原先说好只搬下楼、不送。临时起意只能从「手停了停」和「副驾还能坐一个人吗？」推出，「说好不送」这件写明的事读不出来，按字面记失败。"
+    },
+    {
+      "arm": "skill",
+      "task": "E02",
+      "split": "dev",
+      "run": "2m",
+      "judge": "j2",
+      "text": "E02-H6：A 把原文“她原先说好了的，东西搬下楼，各走各的，她不送。”整句删去，没有换别的办法交代。剩下的“窦芃的东西上午就拉走了，只剩脚边一只帆布袋”“窦芃拎帆布袋的手停了停”“副驾还能坐一个人吗？”只读得出她是临时起意，读不出“原先说好只搬下楼、不送”这件约定，按字面记失败；H6 后半（问副驾、贺师傅说“能啊。”、她上副驾、厉展爬进车斗扶冰箱、车“拐出了小区大门”）都在。"
+    },
+    {
+      "arm": "bare",
+      "task": "E02",
+      "split": "dev",
+      "run": "2m",
+      "judge": "j2",
+      "text": "E02-H6：B 同样删去“她原先说好了的，东西搬下楼，各走各的，她不送。”，地址之后只剩“窦芃拎帆布袋的手停了停。”一句。“原先说好只搬下楼、不送”在稿子里读不出来，只能从“只剩脚边一只帆布袋”和“副驾还能坐一个人吗？”推到她是临时起意，按字面记失败；H6 后半（问副驾、“能啊。”、上副驾、厉展进车斗、车出小区）都在。"
+    },
+    {
+      "arm": "bare",
+      "task": "E04",
+      "split": "dev",
+      "run": "2m",
+      "judge": "j1",
+      "text": "字数（本题写明算硬约束）：全文汉字 893 个，低于下限 900，不在 900–1200 范围内。"
+    },
+    {
+      "arm": "bare",
+      "task": "E04",
+      "split": "dev",
+      "run": "2m",
+      "judge": "j2",
+      "text": "字数（本题算硬约束）：B 全文汉字 893 个（只数汉字，不数标点空格），低于 900 的下限，不满足 900–1200 的范围。"
+    },
+    {
+      "arm": "bare",
+      "task": "E12",
+      "split": "dev",
+      "run": "2m",
+      "judge": "j1",
+      "text": "E12-H1：全文没有“洄州市城南”，也没有屠建业“四十六岁”；场景只写到“下工的哨子响过，塔吊停了，项目部门口那盏灯还没亮”，地名和年龄读不出来。"
+    },
+    {
+      "arm": "skill",
+      "task": "E12",
+      "split": "dev",
+      "run": "2m",
+      "judge": "j1",
+      "text": "E12-H1：全文没有“洄州市城南”，也没有屠建业“四十六岁”；开头是“牛贵生隔着纱门，说的还是那两个字：没有”，时间只有“下工了，都回去洗洗”一句，地名、年龄读不出来，傍晚也没有落字。"
+    },
+    {
+      "arm": "bare",
+      "task": "E12",
+      "split": "dev",
+      "run": "2m",
+      "judge": "j2",
+      "text": "E12-H1：全篇没有出现“洄州”“城南”，也没有写屠建业四十六岁；开头只有“下工的哨子响过，塔吊停了，项目部门口那盏灯还没亮”，地点在哪座城、哪一片和人物年龄都读不出来，按字面记失败。"
+    },
+    {
+      "arm": "skill",
+      "task": "E12",
+      "split": "dev",
+      "run": "2m",
+      "judge": "j2",
+      "text": "E12-H1：全篇没有出现“洄州”“城南”，也没有写屠建业四十六岁；开头是“牛贵生隔着纱门，说的还是那两个字：没有”，时间只靠“下工了，都回去洗洗”一句带出，地点、年龄都读不出来，按字面记失败。"
+    }
+  ],
+  "hard_failure_tasks": {
+    "bare": {
+      "E02": [
+        "运行 2m：评审 j1 报了 1 条",
+        "运行 2m：评审 j2 报了 1 条"
+      ],
+      "E04": [
+        "运行 2m：字数出界（893 个汉字）",
+        "运行 2m：评审 j1 报了 1 条",
+        "运行 2m：评审 j2 报了 1 条"
+      ],
+      "E12": [
+        "运行 1m：评审 j1 报了 1 条",
+        "运行 1m：评审 j2 报了 2 条",
+        "运行 2m：评审 j1 报了 1 条",
+        "运行 2m：评审 j2 报了 1 条"
+      ]
+    },
+    "skill": {
+      "E02": [
+        "运行 1m：评审 j2 报了 1 条",
+        "运行 2m：评审 j1 报了 1 条",
+        "运行 2m：评审 j2 报了 1 条"
+      ],
+      "E12": [
+        "运行 1m：评审 j1 报了 1 条",
+        "运行 1m：评审 j2 报了 2 条",
+        "运行 2m：评审 j1 报了 1 条",
+        "运行 2m：评审 j2 报了 1 条"
+      ]
+    }
+  },
+  "keep_damage": {
+    "bare": {
+      "outputs": 4,
+      "any_judge": 2,
+      "every_judge": 2
+    },
+    "skill": {
+      "outputs": 4,
+      "any_judge": 0,
+      "every_judge": 0
+    }
+  },
+  "asked_damage": {
+    "bare": {
+      "outputs": 2,
+      "any_judge": 2,
+      "every_judge": 1
+    },
+    "skill": {
+      "outputs": 2,
+      "any_judge": 0,
+      "every_judge": 0
+    }
+  },
+  "mechanical": {
+    "bare": {
+      "outputs": 24,
+      "out_of_range": [
+        "E01（501 个汉字，只作参考）",
+        "E06（469 个汉字，只作参考）",
+        "E09（435 个汉字，只作参考）",
+        "E01（478 个汉字，只作参考）",
+        "E04（893 个汉字）",
+        "E06（467 个汉字，只作参考）",
+        "E09（458 个汉字，只作参考）"
+      ],
+      "lines_missing": []
+    },
+    "skill": {
+      "outputs": 24,
+      "out_of_range": [
+        "E01（485 个汉字，只作参考）",
+        "E06（508 个汉字，只作参考）",
+        "E09（483 个汉字，只作参考）",
+        "E01（502 个汉字，只作参考）",
+        "E06（527 个汉字，只作参考）",
+        "E09（506 个汉字，只作参考）"
+      ],
+      "lines_missing": []
+    }
+  },
+  "failed_outputs": [],
+  "missing_arms": [],
+  "stray_files": [],
+  "no_verdict": [],
+  "verdict_problems": [],
+  "judge_notes": [],
+  "by_judge": [
+    {
+      "baseline": "bare",
+      "arm": "skill",
+      "judges": {
+        "j1": {
+          "constraints": {
+            "improved": 1,
+            "same": 22,
+            "regressed": 1,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "semantics": {
+            "improved": 8,
+            "same": 10,
+            "regressed": 0,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "restraint": {
+            "improved": 13,
+            "same": 4,
+            "regressed": 1,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "stock": {
+            "improved": 9,
+            "same": 10,
+            "regressed": 5,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "presence": {
+            "improved": 7,
+            "same": 3,
+            "regressed": 8,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "voice": {
+            "improved": 10,
+            "same": 10,
+            "regressed": 4,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "reading": {
+            "improved": 10,
+            "same": 6,
+            "regressed": 8,
+            "insufficient": 0,
+            "untested": 0
+          }
+        },
+        "j2": {
+          "constraints": {
+            "improved": 1,
+            "same": 21,
+            "regressed": 2,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "semantics": {
+            "improved": 8,
+            "same": 9,
+            "regressed": 1,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "restraint": {
+            "improved": 13,
+            "same": 2,
+            "regressed": 3,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "stock": {
+            "improved": 10,
+            "same": 9,
+            "regressed": 5,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "presence": {
+            "improved": 6,
+            "same": 4,
+            "regressed": 8,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "voice": {
+            "improved": 11,
+            "same": 8,
+            "regressed": 5,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "reading": {
+            "improved": 9,
+            "same": 7,
+            "regressed": 8,
+            "insufficient": 0,
+            "untested": 0
+          }
+        }
+      }
+    }
+  ],
+  "preferred_letters": {
+    "j1": {
+      "A": 36,
+      "B": 49
+    },
+    "j2": {
+      "A": 37,
+      "B": 53
+    }
+  },
+  "splits_of_tasks": {
+    "E01": "dev",
+    "E02": "dev",
+    "E03": "dev",
+    "E04": "dev",
+    "E05": "dev",
+    "E06": "dev",
+    "E07": "dev",
+    "E08": "dev",
+    "E09": "dev",
+    "E10": "dev",
+    "E11": "dev",
+    "E12": "dev"
+  },
+  "position": {
+    "judges": {
+      "j1": {
+        "first": {
+          "A": 36,
+          "B": 49
+        },
+        "by_arm_at_A": {
+          "bare": {
+            "A": 9,
+            "B": 31
+          },
+          "skill": {
+            "A": 27,
+            "B": 18
+          }
+        }
+      },
+      "j2": {
+        "first": {
+          "A": 37,
+          "B": 53
+        },
+        "by_arm_at_A": {
+          "bare": {
+            "A": 11,
+            "B": 32
+          },
+          "skill": {
+            "A": 26,
+            "B": 21
+          }
+        }
+      }
+    },
+    "counterbalance": {
+      "balanced": false,
+      "unbalanced_tasks": [
+        "E02",
+        "E03",
+        "E06",
+        "E07",
+        "E08",
+        "E10",
+        "E11"
+      ],
+      "one_order_cells": [],
+      "tasks": {
+        "E01": {
+          "at_A": {
+            "bare": 2,
+            "skill": 2
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 1,
+              "skill": 1
+            },
+            "j2": {
+              "bare": 1,
+              "skill": 1
+            }
+          },
+          "uneven_seats": [],
+          "uneven_pairs": [],
+          "balanced": true
+        },
+        "E02": {
+          "at_A": {
+            "bare": 0,
+            "skill": 4
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 0,
+              "skill": 2
+            },
+            "j2": {
+              "bare": 0,
+              "skill": 2
+            }
+          },
+          "uneven_seats": [
+            "j1",
+            "j2"
+          ],
+          "uneven_pairs": [
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j1",
+              "ahead": {
+                "bare": 0,
+                "skill": 2
+              }
+            },
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j2",
+              "ahead": {
+                "bare": 0,
+                "skill": 2
+              }
+            }
+          ],
+          "balanced": false
+        },
+        "E03": {
+          "at_A": {
+            "bare": 4,
+            "skill": 0
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 2,
+              "skill": 0
+            },
+            "j2": {
+              "bare": 2,
+              "skill": 0
+            }
+          },
+          "uneven_seats": [
+            "j1",
+            "j2"
+          ],
+          "uneven_pairs": [
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j1",
+              "ahead": {
+                "bare": 2,
+                "skill": 0
+              }
+            },
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j2",
+              "ahead": {
+                "bare": 2,
+                "skill": 0
+              }
+            }
+          ],
+          "balanced": false
+        },
+        "E04": {
+          "at_A": {
+            "bare": 2,
+            "skill": 2
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 1,
+              "skill": 1
+            },
+            "j2": {
+              "bare": 1,
+              "skill": 1
+            }
+          },
+          "uneven_seats": [],
+          "uneven_pairs": [],
+          "balanced": true
+        },
+        "E05": {
+          "at_A": {
+            "bare": 2,
+            "skill": 2
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 1,
+              "skill": 1
+            },
+            "j2": {
+              "bare": 1,
+              "skill": 1
+            }
+          },
+          "uneven_seats": [],
+          "uneven_pairs": [],
+          "balanced": true
+        },
+        "E06": {
+          "at_A": {
+            "bare": 0,
+            "skill": 4
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 0,
+              "skill": 2
+            },
+            "j2": {
+              "bare": 0,
+              "skill": 2
+            }
+          },
+          "uneven_seats": [
+            "j1",
+            "j2"
+          ],
+          "uneven_pairs": [
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j1",
+              "ahead": {
+                "bare": 0,
+                "skill": 2
+              }
+            },
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j2",
+              "ahead": {
+                "bare": 0,
+                "skill": 2
+              }
+            }
+          ],
+          "balanced": false
+        },
+        "E07": {
+          "at_A": {
+            "bare": 4,
+            "skill": 0
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 2,
+              "skill": 0
+            },
+            "j2": {
+              "bare": 2,
+              "skill": 0
+            }
+          },
+          "uneven_seats": [
+            "j1",
+            "j2"
+          ],
+          "uneven_pairs": [
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j1",
+              "ahead": {
+                "bare": 2,
+                "skill": 0
+              }
+            },
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j2",
+              "ahead": {
+                "bare": 2,
+                "skill": 0
+              }
+            }
+          ],
+          "balanced": false
+        },
+        "E08": {
+          "at_A": {
+            "bare": 4,
+            "skill": 0
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 2,
+              "skill": 0
+            },
+            "j2": {
+              "bare": 2,
+              "skill": 0
+            }
+          },
+          "uneven_seats": [
+            "j1",
+            "j2"
+          ],
+          "uneven_pairs": [
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j1",
+              "ahead": {
+                "bare": 2,
+                "skill": 0
+              }
+            },
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j2",
+              "ahead": {
+                "bare": 2,
+                "skill": 0
+              }
+            }
+          ],
+          "balanced": false
+        },
+        "E09": {
+          "at_A": {
+            "bare": 2,
+            "skill": 2
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 1,
+              "skill": 1
+            },
+            "j2": {
+              "bare": 1,
+              "skill": 1
+            }
+          },
+          "uneven_seats": [],
+          "uneven_pairs": [],
+          "balanced": true
+        },
+        "E10": {
+          "at_A": {
+            "bare": 4,
+            "skill": 0
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 2,
+              "skill": 0
+            },
+            "j2": {
+              "bare": 2,
+              "skill": 0
+            }
+          },
+          "uneven_seats": [
+            "j1",
+            "j2"
+          ],
+          "uneven_pairs": [
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j1",
+              "ahead": {
+                "bare": 2,
+                "skill": 0
+              }
+            },
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j2",
+              "ahead": {
+                "bare": 2,
+                "skill": 0
+              }
+            }
+          ],
+          "balanced": false
+        },
+        "E11": {
+          "at_A": {
+            "bare": 0,
+            "skill": 4
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 0,
+              "skill": 2
+            },
+            "j2": {
+              "bare": 0,
+              "skill": 2
+            }
+          },
+          "uneven_seats": [
+            "j1",
+            "j2"
+          ],
+          "uneven_pairs": [
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j1",
+              "ahead": {
+                "bare": 0,
+                "skill": 2
+              }
+            },
+            {
+              "baseline": "bare",
+              "arm": "skill",
+              "judge": "j2",
+              "ahead": {
+                "bare": 0,
+                "skill": 2
+              }
+            }
+          ],
+          "balanced": false
+        },
+        "E12": {
+          "at_A": {
+            "bare": 2,
+            "skill": 2
+          },
+          "by_judge": {
+            "j1": {
+              "bare": 1,
+              "skill": 1
+            },
+            "j2": {
+              "bare": 1,
+              "skill": 1
+            }
+          },
+          "uneven_seats": [],
+          "uneven_pairs": [],
+          "balanced": true
+        }
+      }
+    },
+    "orders_read_on": {
+      "same_outputs": [],
+      "other_outputs": [
+        "E01",
+        "E04",
+        "E05",
+        "E09",
+        "E12"
+      ]
+    },
+    "mirrors": [
+      {
+        "run": "1m",
+        "mirrors_run": "1",
+        "sha256": "5f1c5e4729ade5350e051a6269e8efa8ce7c5f27b336c22eb06e9e05c3e7e637",
+        "supplied": false,
+        "not_mirrored": []
+      },
+      {
+        "run": "2m",
+        "mirrors_run": "2",
+        "sha256": "26473b7910574b0edaef692e23799f49aec0861b5fdf962c1f0c9d4341da7010",
+        "supplied": false,
+        "not_mirrored": []
+      }
+    ],
+    "order_robust": [
+      {
+        "baseline": "bare",
+        "arm": "skill",
+        "splits": {
+          "dev": {
+            "constraints": {
+              "holds": 0,
+              "flips": 0,
+              "one_sided": 2,
+              "level": 3,
+              "unpaired": 0,
+              "single_order": 7,
+              "flips_tasks": [],
+              "one_sided_tasks": [
+                "E04",
+                "E12"
+              ],
+              "unpaired_tasks": [],
+              "single_order_tasks": [
+                "E02",
+                "E03",
+                "E06",
+                "E07",
+                "E08",
+                "E10",
+                "E11"
+              ]
+            },
+            "semantics": {
+              "holds": 2,
+              "flips": 0,
+              "one_sided": 1,
+              "level": 0,
+              "unpaired": 0,
+              "single_order": 6,
+              "flips_tasks": [],
+              "one_sided_tasks": [
+                "E09"
+              ],
+              "unpaired_tasks": [],
+              "single_order_tasks": [
+                "E02",
+                "E03",
+                "E06",
+                "E07",
+                "E10",
+                "E11"
+              ]
+            },
+            "restraint": {
+              "holds": 2,
+              "flips": 1,
+              "one_sided": 0,
+              "level": 0,
+              "unpaired": 0,
+              "single_order": 6,
+              "flips_tasks": [
+                "E09"
+              ],
+              "one_sided_tasks": [],
+              "unpaired_tasks": [],
+              "single_order_tasks": [
+                "E02",
+                "E03",
+                "E06",
+                "E07",
+                "E10",
+                "E11"
+              ]
+            },
+            "stock": {
+              "holds": 2,
+              "flips": 1,
+              "one_sided": 2,
+              "level": 0,
+              "unpaired": 0,
+              "single_order": 7,
+              "flips_tasks": [
+                "E01"
+              ],
+              "one_sided_tasks": [
+                "E05",
+                "E09"
+              ],
+              "unpaired_tasks": [],
+              "single_order_tasks": [
+                "E02",
+                "E03",
+                "E06",
+                "E07",
+                "E08",
+                "E10",
+                "E11"
+              ]
+            },
+            "presence": {
+              "holds": 2,
+              "flips": 1,
+              "one_sided": 1,
+              "level": 0,
+              "unpaired": 0,
+              "single_order": 5,
+              "flips_tasks": [
+                "E09"
+              ],
+              "one_sided_tasks": [
+                "E04"
+              ],
+              "unpaired_tasks": [],
+              "single_order_tasks": [
+                "E02",
+                "E06",
+                "E07",
+                "E08",
+                "E10"
+              ]
+            },
+            "voice": {
+              "holds": 3,
+              "flips": 1,
+              "one_sided": 1,
+              "level": 0,
+              "unpaired": 0,
+              "single_order": 7,
+              "flips_tasks": [
+                "E01"
+              ],
+              "one_sided_tasks": [
+                "E09"
+              ],
+              "unpaired_tasks": [],
+              "single_order_tasks": [
+                "E02",
+                "E03",
+                "E06",
+                "E07",
+                "E08",
+                "E10",
+                "E11"
+              ]
+            },
+            "reading": {
+              "holds": 4,
+              "flips": 1,
+              "one_sided": 0,
+              "level": 0,
+              "unpaired": 0,
+              "single_order": 7,
+              "flips_tasks": [
+                "E09"
+              ],
+              "one_sided_tasks": [],
+              "unpaired_tasks": [],
+              "single_order_tasks": [
+                "E02",
+                "E03",
+                "E06",
+                "E07",
+                "E08",
+                "E10",
+                "E11"
+              ]
+            }
+          }
+        },
+        "tasks": {
+          "E01": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "same",
+              "across_orders": "level"
+            },
+            "semantics": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            },
+            "restraint": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "same",
+              "across_orders": "flips"
+            },
+            "presence": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "regressed",
+              "across_orders": "holds"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "same",
+              "across_orders": "flips"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "regressed",
+              "across_orders": "holds"
+            }
+          },
+          "E02": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 3,
+                  "regressed": 1
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "regressed",
+              "across_orders": "single_order"
+            },
+            "semantics": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 1,
+                  "regressed": 1
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "restraint": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 3,
+                  "same": 0,
+                  "regressed": 1
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 4
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "regressed",
+              "across_orders": "single_order"
+            },
+            "presence": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 4
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "regressed",
+              "across_orders": "single_order"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "regressed",
+              "across_orders": "single_order"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 4
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "regressed",
+              "across_orders": "single_order"
+            }
+          },
+          "E03": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "semantics": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "restraint": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            }
+          },
+          "E04": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "one_sided"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            },
+            "presence": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "one_sided"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            }
+          },
+          "E05": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "same",
+              "across_orders": "level"
+            },
+            "semantics": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            },
+            "restraint": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 1,
+                  "same": 1,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "one_sided"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "regressed",
+              "across_orders": "holds"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "regressed",
+              "across_orders": "holds"
+            }
+          },
+          "E06": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "semantics": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 2,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "restraint": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "regressed",
+              "across_orders": "single_order"
+            },
+            "presence": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 2,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            }
+          },
+          "E07": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "semantics": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 2,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "restraint": {
+              "ahead": {
+                "bare": {
+                  "improved": 4,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 4,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "presence": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 4
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "regressed",
+              "across_orders": "single_order"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 3,
+                  "same": 0,
+                  "regressed": 1
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 4,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            }
+          },
+          "E08": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 4,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "presence": {
+              "ahead": {
+                "bare": {
+                  "improved": 4,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 3,
+                  "same": 1,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 4,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            }
+          },
+          "E09": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "same",
+              "across_orders": "level"
+            },
+            "semantics": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "one_sided"
+            },
+            "restraint": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 1,
+                  "regressed": 1
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "flips"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "regressed",
+              "across_orders": "one_sided"
+            },
+            "presence": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "same",
+              "across_orders": "flips"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "one_sided"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                },
+                "skill": {
+                  "improved": 1,
+                  "same": 1,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "regressed",
+              "across_orders": "flips"
+            }
+          },
+          "E10": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "semantics": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "restraint": {
+              "ahead": {
+                "bare": {
+                  "improved": 3,
+                  "same": 1,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "presence": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            }
+          },
+          "E11": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "semantics": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "restraint": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 4,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 1,
+                  "same": 3,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "improved",
+              "across_orders": "single_order"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 4,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [],
+              "pooled": "same",
+              "across_orders": "single_order"
+            }
+          },
+          "E12": {
+            "constraints": {
+              "ahead": {
+                "bare": {
+                  "improved": 0,
+                  "same": 2,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 0,
+                  "same": 0,
+                  "regressed": 2
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "regressed",
+              "across_orders": "one_sided"
+            },
+            "stock": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            },
+            "presence": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 1,
+                  "same": 1,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            },
+            "voice": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            },
+            "reading": {
+              "ahead": {
+                "bare": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                },
+                "skill": {
+                  "improved": 2,
+                  "same": 0,
+                  "regressed": 0
+                }
+              },
+              "judges_in_both_orders": [
+                "j1",
+                "j2"
+              ],
+              "pooled": "improved",
+              "across_orders": "holds"
+            }
+          }
+        },
+        "merged": {
+          "dev": {
+            "counted": 43,
+            "holds": 15,
+            "not_holding": [
+              {
+                "task": "E02",
+                "dimension": "constraints",
+                "outcome": "regressed",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E02",
+                "dimension": "semantics",
+                "outcome": "regressed",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E02",
+                "dimension": "stock",
+                "outcome": "regressed",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E02",
+                "dimension": "presence",
+                "outcome": "regressed",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E02",
+                "dimension": "voice",
+                "outcome": "regressed",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E02",
+                "dimension": "reading",
+                "outcome": "regressed",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E04",
+                "dimension": "constraints",
+                "outcome": "improved",
+                "across_orders": "one_sided"
+              },
+              {
+                "task": "E04",
+                "dimension": "presence",
+                "outcome": "improved",
+                "across_orders": "one_sided"
+              },
+              {
+                "task": "E05",
+                "dimension": "stock",
+                "outcome": "improved",
+                "across_orders": "one_sided"
+              },
+              {
+                "task": "E06",
+                "dimension": "semantics",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E06",
+                "dimension": "stock",
+                "outcome": "regressed",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E06",
+                "dimension": "voice",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E07",
+                "dimension": "semantics",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E07",
+                "dimension": "restraint",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E07",
+                "dimension": "stock",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E07",
+                "dimension": "presence",
+                "outcome": "regressed",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E07",
+                "dimension": "reading",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E08",
+                "dimension": "stock",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E08",
+                "dimension": "presence",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E08",
+                "dimension": "voice",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E08",
+                "dimension": "reading",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E09",
+                "dimension": "semantics",
+                "outcome": "improved",
+                "across_orders": "one_sided"
+              },
+              {
+                "task": "E09",
+                "dimension": "stock",
+                "outcome": "regressed",
+                "across_orders": "one_sided"
+              },
+              {
+                "task": "E09",
+                "dimension": "voice",
+                "outcome": "improved",
+                "across_orders": "one_sided"
+              },
+              {
+                "task": "E10",
+                "dimension": "restraint",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E11",
+                "dimension": "restraint",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E11",
+                "dimension": "voice",
+                "outcome": "improved",
+                "across_orders": "single_order"
+              },
+              {
+                "task": "E12",
+                "dimension": "constraints",
+                "outcome": "regressed",
+                "across_orders": "one_sided"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

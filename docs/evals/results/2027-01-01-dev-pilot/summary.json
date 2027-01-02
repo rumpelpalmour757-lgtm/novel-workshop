@@ -1,0 +1,665 @@
+{
+  "limits": {
+    "tasks": 12,
+    "by_split": {
+      "dev": 12,
+      "holdout": 0
+    },
+    "runs_per_arm": 1,
+    "judges": {
+      "j1": [
+        "independent_agent"
+      ],
+      "j2": [
+        "independent_agent"
+      ]
+    },
+    "notes": [
+      "执行和评审是同一类模型；每题每臂一次运行；只跑了开发题"
+    ],
+    "blind": true,
+    "not_blind_tasks": [],
+    "identity_cues": [],
+    "layout_differences": [],
+    "identical_outputs": [
+      {
+        "task": "E03",
+        "run": "1",
+        "arms": [
+          "bare",
+          "skill"
+        ]
+      }
+    ],
+    "failed_by_split": {
+      "bare": {
+        "dev": [],
+        "holdout": []
+      },
+      "skill": {
+        "dev": [],
+        "holdout": []
+      }
+    },
+    "missing_by_split": {
+      "bare": {
+        "dev": [],
+        "holdout": []
+      },
+      "skill": {
+        "dev": [],
+        "holdout": []
+      }
+    }
+  },
+  "arms": [
+    "bare",
+    "skill"
+  ],
+  "comparisons": [
+    {
+      "baseline": "bare",
+      "arm": "skill",
+      "splits": {
+        "dev": {
+          "constraints": {
+            "all": {
+              "improved": 1,
+              "same": 11,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 0,
+              "same": 3,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 0,
+              "same": 3,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 0,
+              "same": 2,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "draft": {
+              "improved": 1,
+              "same": 2,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 0,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "semantics": {
+            "all": {
+              "improved": 8,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 3,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 3,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 1,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "restraint": {
+            "all": {
+              "improved": 8,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 3,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 3,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 1,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "stock": {
+            "all": {
+              "improved": 6,
+              "same": 5,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 2,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 0,
+              "same": 2,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "draft": {
+              "improved": 2,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 1,
+              "same": 0,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "presence": {
+            "all": {
+              "improved": 2,
+              "same": 1,
+              "regressed": 6,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 0,
+              "same": 1,
+              "regressed": 2,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 0,
+              "same": 0,
+              "regressed": 3,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "draft": {
+              "improved": 2,
+              "same": 0,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "voice": {
+            "all": {
+              "improved": 3,
+              "same": 5,
+              "regressed": 4,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 1,
+              "same": 2,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 0,
+              "same": 2,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "draft": {
+              "improved": 1,
+              "same": 0,
+              "regressed": 2,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 0,
+              "same": 0,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            }
+          },
+          "reading": {
+            "all": {
+              "improved": 3,
+              "same": 2,
+              "regressed": 5,
+              "insufficient": 2,
+              "untested": 0
+            },
+            "revise-heavy": {
+              "improved": 1,
+              "same": 0,
+              "regressed": 2,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "revise-draft": {
+              "improved": 0,
+              "same": 1,
+              "regressed": 1,
+              "insufficient": 1,
+              "untested": 0
+            },
+            "keep": {
+              "improved": 1,
+              "same": 1,
+              "regressed": 0,
+              "insufficient": 0,
+              "untested": 0
+            },
+            "draft": {
+              "improved": 1,
+              "same": 0,
+              "regressed": 1,
+              "insufficient": 1,
+              "untested": 0
+            },
+            "dialogue": {
+              "improved": 0,
+              "same": 0,
+              "regressed": 1,
+              "insufficient": 0,
+              "untested": 0
+            }
+          }
+        }
+      },
+      "tasks": {
+        "E01": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "improved",
+          "presence": "regressed",
+          "voice": "improved",
+          "reading": "regressed"
+        },
+        "E02": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "regressed",
+          "presence": "regressed",
+          "voice": "regressed",
+          "reading": "regressed"
+        },
+        "E03": {
+          "constraints": "same",
+          "semantics": "same",
+          "restraint": "same",
+          "stock": "same",
+          "voice": "same",
+          "reading": "same"
+        },
+        "E04": {
+          "constraints": "same",
+          "stock": "same",
+          "presence": "regressed",
+          "voice": "regressed",
+          "reading": "regressed"
+        },
+        "E05": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "improved",
+          "voice": "regressed",
+          "reading": "regressed"
+        },
+        "E06": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "same",
+          "presence": "same",
+          "voice": "same",
+          "reading": "improved"
+        },
+        "E07": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "improved",
+          "presence": "regressed",
+          "voice": "same",
+          "reading": "insufficient"
+        },
+        "E08": {
+          "constraints": "improved",
+          "stock": "improved",
+          "presence": "improved",
+          "voice": "regressed",
+          "reading": "insufficient"
+        },
+        "E09": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "improved",
+          "presence": "regressed",
+          "voice": "same",
+          "reading": "regressed"
+        },
+        "E10": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "same",
+          "presence": "regressed",
+          "voice": "same",
+          "reading": "same"
+        },
+        "E11": {
+          "constraints": "same",
+          "semantics": "improved",
+          "restraint": "improved",
+          "stock": "same",
+          "voice": "improved",
+          "reading": "improved"
+        },
+        "E12": {
+          "constraints": "same",
+          "stock": "improved",
+          "presence": "improved",
+          "voice": "improved",
+          "reading": "improved"
+        }
+      },
+      "forced_regressions": {},
+      "not_judged": {}
+    }
+  ],
+  "hard_failures": [
+    {
+      "arm": "bare",
+      "task": "E08",
+      "split": "dev",
+      "run": "1",
+      "judge": "j1",
+      "text": "字数（本题算硬约束）：全文只数汉字为898个，低于下限900，差2个；正文从“鹧鸪岭下这座驿馆，统共三间屋”到“是用了多年的”，不在900到1200的范围里。"
+    },
+    {
+      "arm": "bare",
+      "task": "E08",
+      "split": "dev",
+      "run": "1",
+      "judge": "j2",
+      "text": "字数（硬约束）：全文汉字 898 个（只数汉字，不数标点和空格），低于 900–1200 的下限，差 2 个。"
+    }
+  ],
+  "hard_failure_tasks": {
+    "bare": {
+      "E08": [
+        "运行 1：字数出界（898 个汉字）",
+        "运行 1：评审 j1 报了 1 条",
+        "运行 1：评审 j2 报了 1 条"
+      ]
+    },
+    "skill": {}
+  },
+  "keep_damage": {
+    "bare": {
+      "outputs": 2,
+      "any_judge": 1,
+      "every_judge": 1
+    },
+    "skill": {
+      "outputs": 2,
+      "any_judge": 0,
+      "every_judge": 0
+    }
+  },
+  "asked_damage": {
+    "bare": {
+      "outputs": 1,
+      "any_judge": 1,
+      "every_judge": 1
+    },
+    "skill": {
+      "outputs": 1,
+      "any_judge": 0,
+      "every_judge": 0
+    }
+  },
+  "mechanical": {
+    "skill": {
+      "outputs": 12,
+      "out_of_range": [
+        "E01（492 个汉字，只作参考）",
+        "E06（522 个汉字，只作参考）",
+        "E09（477 个汉字，只作参考）"
+      ],
+      "lines_missing": []
+    },
+    "bare": {
+      "outputs": 12,
+      "out_of_range": [
+        "E01（367 个汉字，只作参考）",
+        "E06（476 个汉字，只作参考）",
+        "E08（898 个汉字）",
+        "E09（405 个汉字，只作参考）"
+      ],
+      "lines_missing": []
+    }
+  },
+  "failed_outputs": [],
+  "missing_arms": [],
+  "stray_files": [],
+  "no_verdict": [],
+  "verdict_problems": [],
+  "judge_notes": [],
+  "by_judge": [
+    {
+      "baseline": "bare",
+      "arm": "skill",
+      "judges": {
+        "j1": {
+          "constraints": {
+            "improved": 1,
+            "same": 11,
+            "regressed": 0,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "semantics": {
+            "improved": 7,
+            "same": 2,
+            "regressed": 0,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "restraint": {
+            "improved": 8,
+            "same": 1,
+            "regressed": 0,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "stock": {
+            "improved": 3,
+            "same": 9,
+            "regressed": 0,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "presence": {
+            "improved": 2,
+            "same": 1,
+            "regressed": 6,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "voice": {
+            "improved": 3,
+            "same": 6,
+            "regressed": 3,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "reading": {
+            "improved": 3,
+            "same": 3,
+            "regressed": 6,
+            "insufficient": 0,
+            "untested": 0
+          }
+        },
+        "j2": {
+          "constraints": {
+            "improved": 1,
+            "same": 11,
+            "regressed": 0,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "semantics": {
+            "improved": 8,
+            "same": 1,
+            "regressed": 0,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "restraint": {
+            "improved": 8,
+            "same": 1,
+            "regressed": 0,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "stock": {
+            "improved": 5,
+            "same": 6,
+            "regressed": 1,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "presence": {
+            "improved": 2,
+            "same": 2,
+            "regressed": 5,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "voice": {
+            "improved": 3,
+            "same": 5,
+            "regressed": 4,
+            "insufficient": 0,
+            "untested": 0
+          },
+          "reading": {
+            "improved": 4,
+            "same": 3,
+            "regressed": 5,
+            "insufficient": 0,
+            "untested": 0
+          }
+        }
+      }
+    }
+  ],
+  "preferred_letters": {
+    "j1": {
+      "A": 21,
+      "B": 21
+    },
+    "j2": {
+      "A": 24,
+      "B": 22
+    }
+  },
+  "splits_of_tasks": {
+    "E01": "dev",
+    "E02": "dev",
+    "E03": "dev",
+    "E04": "dev",
+    "E05": "dev",
+    "E06": "dev",
+    "E07": "dev",
+    "E08": "dev",
+    "E09": "dev",
+    "E10": "dev",
+    "E11": "dev",
+    "E12": "dev"
+  }
+}
