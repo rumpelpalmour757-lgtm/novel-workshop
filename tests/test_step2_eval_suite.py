@@ -19,6 +19,15 @@ What these tests hold:
    Beside the merged counts it says, per split and dimension, how many of the improved and regressed tasks every
    answering judge backs and how many only some of them do.
    Input it cannot read is exit 2 with one line, not a traceback.
+   A second packing made with --mirror gives every task the letters of the first moved one seat on (two arms:
+   swapped), names the mapping it mirrors by hash and run label, lists the arms in that mapping's order, and is
+   refused when that mapping has other arms or another suite. A task that mapping did not pack is packed in the
+   seeded order and named as not mirrored. With --position, or a mirrored mapping among those given, the summary
+   adds which letter each judge put first and with which arm at A, which tasks some judge did not read with each
+   arm at A (and, with three arms, each arm ahead of each other) equally often, and which leanings are there in both
+   orders among the judges who answered both; it does not call the letters swapped when two judges each read one
+   order or when the second order was answered with nothing usable, and it says where order and run cannot be told
+   apart. Without either, its output is what it was.
 5. The suite in the repository is the one the pages describe: 24 tasks, 12 and 12, LF only, hash pins that hold,
    no label in a task file that tells an executor what kind of task it is, links that resolve.
 
@@ -736,6 +745,147 @@ class BlindPacketsHideTheArm(Blinding):
             self.assertLessEqual(max(held.count(arm) for arm in ("bare", "skill", "previous")), 2)
             self.assertEqual(len(set(held)), 3)
 
+    def test_a_mirror_swaps_the_letters_of_every_task_and_says_which_mapping_it_mirrors(self):
+        manifest = read_json(self.suite / "suite.json")
+        for task in manifest["tasks"]:
+            self.give("bare", task["id"])
+            self.give("skill", task["id"])
+        first = self.blind("first", "seed-one")[2]
+        stored = (self.tmp / "first.mapping.json").read_bytes()
+        code, said, second = self.blind("second", "seed-two", "--mirror", self.tmp / "first.mapping.json", "--run", "2")
+        self.assertEqual(code, 0, said)
+        self.assertEqual(len(second["tasks"]), 24)
+        for tid, entry in second["tasks"].items():
+            with self.subTest(task=tid):
+                before = first["tasks"][tid]["letters"]
+                self.assertEqual(entry["letters"], {"A": before["B"], "B": before["A"]})
+                self.assertEqual((self.tmp / "second" / tid / "A.md").read_bytes(), (self.tmp / "first" / tid / "B.md").read_bytes())
+        self.assertEqual(second["mirrors"], {"sha256": sha(stored), "run": "1"})     # by what it is, not where it lay
+        self.assertEqual((second["seed"], second["run"]), ("seed-two", "2"))
+        self.assertIn("mirror", second["order"])
+        self.assertIn("did not set the order", second["order"])
+        self.assertNotEqual(second["order"], first["order"])
+        self.assertNotIn("mirrors", first)                                           # an ordinary packing carries no marker
+        self.assertIn("--seed 只记下来", said)
+        text = (self.tmp / "second.mapping.json").read_bytes().decode("utf-8")
+        self.assertNotIn(str(self.tmp), text)
+        self.assertNotIn("first.mapping.json", text)
+        self.assertEqual(stored, (self.tmp / "first.mapping.json").read_bytes())     # the earlier mapping is only read
+        other = self.blind("third", "a third seed", "--mirror", self.tmp / "first.mapping.json")[2]
+        self.assertEqual({t: e["letters"] for t, e in other["tasks"].items()}, {t: e["letters"] for t, e in second["tasks"].items()})
+        back = self.blind("fourth", "s", "--mirror", self.tmp / "second.mapping.json")[2]
+        self.assertEqual({t: e["letters"] for t, e in back["tasks"].items()}, {t: e["letters"] for t, e in first["tasks"].items()})
+
+    def test_a_mirror_of_three_arms_moves_every_arm_to_another_seat(self):
+        for tid in ("E09", "E10", "E11", "E12"):
+            for arm in ("bare", "skill", "previous"):
+                self.give(arm, tid)
+        packings = [self.blind("r0")[2]]
+        for turn in (1, 2, 3):
+            code, said, mapping = self.blind("r%d" % turn, "s", "--mirror", self.tmp / ("r%d.mapping.json" % (turn - 1)))
+            self.assertEqual(code, 0, said)
+            packings.append(mapping)
+        for tid in ("E09", "E10", "E11", "E12"):
+            seats = [{arm: letter for letter, arm in mapping["tasks"][tid]["letters"].items()} for mapping in packings]
+            for arm in ("bare", "skill", "previous"):
+                with self.subTest(task=tid, arm=arm):
+                    self.assertNotEqual(seats[0][arm], seats[1][arm])                 # one mirror: nobody keeps a seat
+                    self.assertEqual({seats[turn][arm] for turn in (0, 1, 2)}, set("ABC"))   # three packings: every seat once
+            self.assertEqual(seats[3], seats[0])
+
+    def test_a_mirror_of_other_arms_or_another_suite_is_refused_and_nothing_is_written(self):
+        for arm in ("bare", "skill", "previous"):
+            self.give(arm, "E01")
+        code, said, first = self.blind("one", "s1", "--arms", "bare", "skill")
+        self.assertEqual(code, 0, said)
+        earlier = self.tmp / "one.mapping.json"
+
+        def refused(label, words, *extra):
+            code, said, mapping = self.blind(label, "s2", *extra)
+            with self.subTest(case=label):
+                self.assertEqual(code, 2, said)
+                self.assertIn(words, said)
+                self.assertNotIn("Traceback", said)
+                self.assertEqual(len(said.strip().split("\n")), 1)
+                self.assertIsNone(mapping)
+                self.assertFalse((self.tmp / label).exists())
+
+        refused("arms", "臂", "--arms", "bare", "previous", "--mirror", earlier)
+        refused("three", "臂", "--mirror", earlier)                                   # three arms against a mapping of two
+        changed = dict(first, suite_sha256="0" * 64)
+        put(self.tmp / "othersuite.json", json.dumps(changed, ensure_ascii=False))
+        refused("suite", "题集清单", "--arms", "bare", "skill", "--mirror", self.tmp / "othersuite.json")
+        refused("nomap", "映射表", "--arms", "bare", "skill", "--mirror", self.suite / "suite.json")
+        refused("gone", "读不到", "--arms", "bare", "skill", "--mirror", self.tmp / "no-such-mapping.json")
+        code, said, mapping = self.blind("fine", "s2", "--arms", "bare", "skill", "--mirror", earlier)
+        self.assertEqual(code, 0, said)                                               # the same call with a sound mapping goes through
+        self.assertEqual(mapping["tasks"]["E01"]["letters"]["A"], first["tasks"]["E01"]["letters"]["B"])
+
+    def test_a_task_the_earlier_mapping_did_not_pack_is_packed_in_the_seeded_order_and_named_not_refused(self):
+        for tid in ("E01", "E02", "E05"):
+            self.give("bare", tid)
+            self.give("skill", tid)
+        self.give("skill", "E02", "")                                                # an empty output: a failure of that run
+        code, said, first = self.blind("one", "s1")
+        self.assertEqual(code, 1, said)
+        self.assertEqual(sorted(first["tasks"]), ["E01", "E05"])
+        self.give("skill", "E02")                                                    # the second run has every output
+        for arm in ("bare", "skill"):
+            self.give(arm, "E01", "第二次，%s：%s\n" % (arm[0], filler(70 + len(arm), 650)))
+        code, said, second = self.blind("two", "s2", "--run", "2", "--mirror", self.tmp / "one.mapping.json")
+        self.assertEqual(code, 1, said)                                              # packed, and the reader is told
+        self.assertNotIn("错误", said)
+        self.assertEqual(sorted(second["tasks"]), ["E01", "E02", "E05"])
+        self.assertTrue((self.tmp / "two" / "E02" / "A.md").is_file())
+        self.assertEqual(second["mirrors"]["not_mirrored"], ["E02"])
+        self.assertIn("mirrors.not_mirrored", second["order"])
+        line = [line for line in said.split("\n") if line.startswith("留意：要对调的那份映射表里没有这几道题")]
+        self.assertEqual(len(line), 1, said)
+        self.assertIn("E02", line[0])
+        self.assertIn("只有一种字母顺序", line[0])
+        self.assertIn("--seed 只用来排那份映射表里没有的题（E02）", said)
+        for tid in ("E01", "E05"):
+            before = first["tasks"][tid]["letters"]
+            self.assertEqual(second["tasks"][tid]["letters"], {"A": before["B"], "B": before["A"]})
+        plain = self.blind("plain", "s2")[2]                                         # what the seed alone gives
+        self.assertEqual(second["tasks"]["E02"]["letters"], plain["tasks"]["E02"]["letters"])
+        code, out, err = tool("summarize", "--verdicts", self.tmp, "--format", "json", "--baseline", "bare",
+                              "--mapping", self.tmp / "one.mapping.json", "--mapping", self.tmp / "two.mapping.json")
+        self.assertEqual(code, 1, err)
+        position = json.loads(out)["position"]
+        self.assertEqual(position["mirrors"][0]["not_mirrored"], ["E02"])
+        code, out, err = tool("summarize", "--verdicts", self.tmp, "--baseline", "bare",
+                              "--mapping", self.tmp / "one.mapping.json", "--mapping", self.tmp / "two.mapping.json")
+        self.assertIn("那一份里没有、这一份没法对调的题：E02", out)
+
+    def test_a_mirror_lists_the_arms_as_the_earlier_mapping_does_so_the_two_can_be_summarized_together(self):
+        self.give("bare", "E01")
+        self.give("skill", "E01")
+        code, said, first = self.blind("one", "s1", "--arms", "skill", "bare")
+        self.assertEqual((code, first["arms"]), (0, ["skill", "bare"]))
+        for label, extra in (("default", ()), ("named", ("--arms", "bare", "skill"))):
+            with self.subTest(arms=label):
+                code, said, second = self.blind(label, "s2", "--run", "1m", "--mirror", self.tmp / "one.mapping.json", *extra)
+                self.assertEqual(code, 0, said)
+                self.assertEqual(second["arms"], ["skill", "bare"])
+                self.assertEqual(second["tasks"]["E01"]["letters"]["A"], first["tasks"]["E01"]["letters"]["B"])
+                code, out, err = tool("summarize", "--verdicts", self.tmp / "one", "--format", "json",
+                                      "--mapping", self.tmp / "one.mapping.json", "--mapping", self.tmp / (label + ".mapping.json"))
+                self.assertEqual(code, 1, err)                                       # no verdicts yet; not the refusal, which is 2
+                self.assertEqual(json.loads(out)["arms"], ["skill", "bare"])
+
+    def test_a_mirror_under_the_run_label_of_the_mapping_it_mirrors_says_the_two_cannot_be_told_apart(self):
+        self.give("bare", "E01")
+        self.give("skill", "E01")
+        self.blind("one", "s1")
+        code, said, _ = self.blind("same", "s2", "--mirror", self.tmp / "one.mapping.json")
+        self.assertEqual(code, 0, said)                                              # said, not refused
+        self.assertIn("记下：--run 和要对调的那份映射表的运行标签一样（都是 1）", said)
+        self.assertIn("--run 1m", said)
+        code, said, _ = self.blind("own", "s2", "--run", "1m", "--mirror", self.tmp / "one.mapping.json")
+        self.assertEqual(code, 0, said)
+        self.assertNotIn("运行标签一样", said)
+
     def test_the_judge_sheet_calls_length_hard_only_where_the_brief_states_it(self):
         for tid in ("E01", "E17"):   # a revision task and a draft task
             self.give("bare", tid)
@@ -1187,6 +1337,337 @@ class SummaryKeepsEveryLoss(Blinding):
         self.assertEqual(seats, wanted)
         self.assertIn("- j1：A %d 次，B %d 次" % (wanted["A"], wanted["B"]), self.text()[1])
 
+    def both_orders(self, tasks, picks):
+        """One batch of outputs packed twice, the second time mirrored; j1 answers every dimension of both packings.
+        picks(mapping, task) names the arm j1 puts first. Returns (exit code, JSON summary, printed summary)."""
+        first = self.packets(tasks, label="run")
+        code, said, second = self.blind("mir", "another seed", "--mirror", self.tmp / "run.mapping.json")
+        self.assertEqual(code, 0, said)
+        tool("verdict-template", "--suite", self.suite, "--packets", self.tmp / "mir", "--out", self.tmp / "mir-blank")
+        for mapping, label in ((first, "run"), (second, "mir")):
+            for tid in tasks:
+                self.judge(mapping, "j1", tid, picks(mapping, tid), label=label, folder="v-" + label)
+        shared = ["summarize", "--verdicts", self.tmp / "v-run", "--verdicts", self.tmp / "v-mir",
+                  "--mapping", self.tmp / "run.mapping.json", "--mapping", self.tmp / "mir.mapping.json", "--baseline", "bare"]
+        code, out, err = tool(*shared, "--format", "json")
+        self.assertEqual(err, "")
+        return code, json.loads(out), tool(*shared)[1]
+
+    def test_a_judge_who_always_picks_a_makes_every_direction_flip_with_the_order_and_the_pool_a_tie(self):
+        tasks = ["E01", "E02", "E06", "E17"]   # two revise-heavy, a revise-draft and a draft task, all dev or holdout as built
+        code, report, text = self.both_orders(tasks, lambda mapping, tid: mapping["tasks"][tid]["letters"]["A"])
+        position = report["position"]                       # no --position given: the mirrored mapping is enough
+        answers = sum(len(read_json(self.tmp / "run-blank" / (tid + ".json"))["dimensions"]) for tid in tasks)
+        self.assertEqual(position["judges"]["j1"]["first"], {"A": 2 * answers, "B": 0})
+        self.assertEqual(position["judges"]["j1"]["by_arm_at_A"], {"bare": {"A": answers, "B": 0}, "skill": {"A": answers, "B": 0}})
+        self.assertTrue(position["counterbalance"]["balanced"])
+        self.assertEqual(position["counterbalance"]["unbalanced_tasks"], [])
+        for tid in tasks:
+            self.assertEqual(position["counterbalance"]["tasks"][tid], {
+                "at_A": {"bare": 1, "skill": 1}, "by_judge": {"j1": {"bare": 1, "skill": 1}}, "uneven_seats": [], "uneven_pairs": [],
+                "balanced": True})
+        self.assertEqual(position["counterbalance"]["one_order_cells"], [])
+        self.assertEqual(position["orders_read_on"], {"same_outputs": tasks, "other_outputs": []})   # one batch, both orders
+        block = position["order_robust"][0]
+        self.assertEqual((block["baseline"], block["arm"]), ("bare", "skill"))
+        seen = 0
+        for tid in tasks:
+            for dim, cell in block["tasks"][tid].items():
+                seen += 1
+                with self.subTest(task=tid, dimension=dim):
+                    self.assertEqual(cell["across_orders"], "flips")
+                    self.assertEqual(cell["pooled"], "same")                     # one for, one against: a tie
+                    self.assertEqual(cell["ahead"]["skill"], {"improved": 1, "same": 0, "regressed": 0})
+                    self.assertEqual(cell["ahead"]["bare"], {"improved": 0, "same": 0, "regressed": 1})
+        self.assertEqual(seen, answers)
+        rows = [row for by_dim in block["splits"].values() for row in by_dim.values()]
+        self.assertEqual(sum(row["flips"] for row in rows), answers)
+        self.assertEqual(sum(row["holds"] + row["one_sided"] + row["level"] + row["single_order"] for row in rows), 0)
+        merged = [item for item in block["merged"].values()]
+        self.assertEqual(sum(item["holds"] for item in merged), 0)               # nothing the tables count stands in both orders
+        self.assertEqual(sum(item["counted"] for item in merged), sum(len(item["not_holding"]) for item in merged))
+        table = report["comparisons"][0]["tasks"]
+        self.assertTrue(all(outcome in ("insufficient", "regressed") for by_dim in table.values() for outcome in by_dim.values()))
+        self.assertNotIn("improved", [outcome for by_dim in table.values() for outcome in by_dim.values()])
+        self.assertEqual((report["limits"]["runs_per_arm"], report["limits"]["packings"]), (1, 2))   # one run read twice
+        self.assertEqual(position["mirrors"], [{"run": "1", "mirrors_run": "1", "supplied": True, "not_mirrored": [],
+                                                "sha256": sha((self.tmp / "run.mapping.json").read_bytes())}])
+        limits = text[text.index("## 先看限度"):text.index("\n## ", text.index("## 先看限度") + 5)]
+        self.assertIn("字母顺序对调过", limits)
+        self.assertIn("2 份映射表装的是 1 批产出", limits)
+        self.assertIn("每臂每题 1 次运行", limits)
+        section = text[text.index("## 位置"):]
+        for words in ("j1：A %d 次，B 0 次" % (2 * answers), "bare 坐 A 时：A %d 次，B 0 次" % answers, "随顺序翻转", "都对调过", "其中两种顺序都偏向这个方向的 0 处",
+                      "两种顺序读的是同一批产出，那是位置，不是稿子", "两份的运行标签一样", "不等于成立"):
+            self.assertIn(words, section)
+        self.assertNotIn("两次运行", section)                                       # nothing here was run twice
+
+    def two_packings(self, tasks, arms=("bare", "skill")):
+        """One batch of outputs packed twice, the second time mirrored under its own run label; blank verdicts for both."""
+        first = self.packets(tasks, arms=arms, label="run")
+        code, said, second = self.blind("mir", "another seed", "--run", "1m", "--mirror", self.tmp / "run.mapping.json")
+        self.assertEqual(code, 0, said)
+        tool("verdict-template", "--suite", self.suite, "--packets", self.tmp / "mir", "--out", self.tmp / "mir-blank")
+        return first, second
+
+    def read_both(self, *labels):
+        """(exit code, JSON summary, printed summary) over the packings named (default: the two of two_packings)."""
+        shared = ["summarize", "--baseline", "bare"]
+        for label in labels or ("run", "mir"):
+            shared += ["--verdicts", self.tmp / ("v-" + label), "--mapping", self.tmp / (label + ".mapping.json")]
+        code, out, err = tool(*shared, "--format", "json")
+        self.assertEqual(err, "")
+        return code, json.loads(out), tool(*shared)[1]
+
+    def limits_of(self, text):
+        return text[text.index("## 先看限度"):text.index("\n## ", text.index("## 先看限度") + 5)]
+
+    def test_two_judges_who_each_read_one_order_are_not_a_swap(self):
+        tasks = ["E01", "E02"]
+        first, second = self.two_packings(tasks)
+        for tid in tasks:                                   # both always pick A; each reads one packing only
+            self.judge(first, "j1", tid, first["tasks"][tid]["letters"]["A"], label="run", folder="v-run")
+            self.judge(second, "j2", tid, second["tasks"][tid]["letters"]["A"], label="mir", folder="v-mir")
+        code, report, text = self.read_both()
+        balance = report["position"]["counterbalance"]
+        self.assertFalse(balance["balanced"])
+        self.assertEqual(balance["unbalanced_tasks"], tasks)
+        for tid in tasks:
+            item = balance["tasks"][tid]
+            self.assertEqual(item["at_A"], {"bare": 1, "skill": 1})               # pooled, it looks even
+            self.assertEqual(item["uneven_seats"], ["j1", "j2"])                   # judge by judge, it is not
+            self.assertEqual(sorted(sorted(counts.values()) for counts in item["by_judge"].values()), [[0, 1], [0, 1]])
+        block = report["position"]["order_robust"][0]
+        cells = [cell for by_dim in block["tasks"].values() for cell in by_dim.values()]
+        self.assertEqual({cell["across_orders"] for cell in cells}, {"unpaired"})
+        self.assertEqual({tuple(cell["judges_in_both_orders"]) for cell in cells}, {()})
+        self.assertEqual(sum(item["holds"] for item in block["merged"].values()), 0)
+        limits = self.limits_of(text)
+        self.assertIn("字母顺序没有对调全：2 道题里有 2 道", limits)
+        self.assertNotIn("字母顺序对调过", text)
+        self.assertNotIn("都对调过", text)
+        section = text[text.index("## 位置"):]
+        self.assertIn("j1 读到的是", section)
+        self.assertIn("两种顺序不是同一位评审", section)
+
+    def test_one_judge_reading_both_orders_and_another_reading_one_counts_only_the_first_across_orders(self):
+        first, second = self.two_packings(["E01"])
+        self.judge(first, "j1", "E01", "skill", label="run", folder="v-run")
+        self.judge(second, "j1", "E01", "skill", label="mir", folder="v-mir")
+        self.judge(first, "j2", "E01", "bare", label="run", folder="v-run")        # j2 never reads the other order
+        code, report, text = self.read_both()
+        self.assertEqual(report["position"]["counterbalance"]["tasks"]["E01"]["uneven_seats"], ["j2"])
+        self.assertFalse(report["position"]["counterbalance"]["balanced"])
+        for cell in report["position"]["order_robust"][0]["tasks"]["E01"].values():
+            self.assertEqual(cell["judges_in_both_orders"], ["j1"])
+            self.assertEqual(cell["across_orders"], "holds")                        # j1's two answers; j2's one is left out
+            self.assertEqual(sum(sum(counts.values()) for counts in cell["ahead"].values()), 3)   # but still shown
+
+    def test_a_second_order_answered_with_nothing_usable_is_not_called_swapped(self):
+        tasks = ["E01", "E02"]
+        first, second = self.two_packings(tasks)
+        for tid in tasks:
+            self.judge(first, "j1", tid, "skill", label="run", folder="v-run")
+            self.judge(second, "j1", tid, "insufficient", label="mir", folder="v-mir")
+        code, report, text = self.read_both()
+        answers = sum(len(read_json(self.tmp / "run-blank" / (tid + ".json"))["dimensions"]) for tid in tasks)
+        balance = report["position"]["counterbalance"]
+        self.assertTrue(balance["balanced"])                                        # every verdict is in, in both orders
+        self.assertEqual(len(balance["one_order_cells"]), answers)                  # and no cell has both
+        self.assertEqual({item["across_orders"] for item in balance["one_order_cells"]}, {"single_order"})
+        limits = self.limits_of(text)
+        self.assertNotIn("字母顺序对调过", limits)
+        self.assertIn("字母顺序对调了，裁决也收齐了，可是有 %d 处" % answers, limits)
+        self.assertIn("E01、E02", limits)
+        self.assertIn("和没有对调一样", limits)
+        self.assertIn("有 %d 处（一道题一个维度算一处）没有哪位评审两种顺序都答得出" % answers, text[text.index("## 位置"):])
+
+    def test_three_arms_read_in_three_orders_have_even_seats_and_pairs_two_to_one_and_are_not_called_swapped(self):
+        arms = ("bare", "skill", "previous")
+        self.packets(["E01"], arms=arms, label="p0")
+        for turn in (1, 2):
+            code, said, _ = self.blind("p%d" % turn, "s", "--run", "1-%d" % turn, "--mirror", self.tmp / ("p%d.mapping.json" % (turn - 1)))
+            self.assertEqual(code, 0, said)
+
+        def judged(labels):                                  # a judge who always ranks A over B over C
+            shared = ["summarize", "--baseline", "bare"]
+            for label in labels:
+                tool("verdict-template", "--suite", self.suite, "--packets", self.tmp / label, "--out", self.tmp / (label + "-blank"))
+                verdict = read_json(self.tmp / (label + "-blank") / "E01.json")
+                verdict["judge"] = {"id": "j1", "mode": "independent_agent"}
+                for dim in verdict["dimensions"]:
+                    verdict["dimensions"][dim] = {"result": ["A", "B", "C"], "evidence": "“水就慢了下来”在第二段"}
+                put(self.tmp / ("v-" + label) / "j1" / "E01.json", json.dumps(verdict, ensure_ascii=False))
+                shared += ["--verdicts", self.tmp / ("v-" + label), "--mapping", self.tmp / (label + ".mapping.json")]
+            code, out, err = tool(*shared, "--format", "json")
+            self.assertEqual((code, err), (0, ""))
+            return json.loads(out)["position"]["counterbalance"], tool(*shared)[1]
+
+        balance, text = judged(["p0", "p1", "p2"])
+        item = balance["tasks"]["E01"]
+        self.assertEqual(item["by_judge"], {"j1": {"bare": 1, "skill": 1, "previous": 1}})   # every arm at A once
+        self.assertEqual(item["uneven_seats"], [])
+        self.assertEqual(len(item["uneven_pairs"]), 3)                                        # and every pair two to one
+        self.assertEqual([sorted(u["ahead"].values()) for u in item["uneven_pairs"]], [[1, 2]] * 3)
+        self.assertFalse(item["balanced"])
+        self.assertFalse(balance["balanced"])
+        limits = self.limits_of(text)
+        self.assertNotIn("字母顺序对调过", text)
+        self.assertIn("字母顺序没有对调全：1 道题里有 1 道", limits)
+        self.assertIn("其中 1 道各臂当 A 的回答一样多，可是两两之间谁排在前面不是一比一（E01）", limits)
+        self.assertIn("前面 2 次", text[text.index("## 位置"):])
+        balance, text = judged(["p0", "p1"])                 # two of the three: the seats are uneven too
+        self.assertEqual(balance["tasks"]["E01"]["uneven_seats"], ["j1"])
+        self.assertNotIn("可是两两之间", self.limits_of(text))
+
+    def test_a_mirror_that_packs_one_task_fewer_is_still_the_same_run_read_twice(self):
+        first = self.packets(["E01", "E02"], label="run")
+        (self.outputs / "bare" / "E02.md").rename(self.tmp / "E02.moved")
+        code, said, second = self.blind("mir", "s", "--run", "1m", "--mirror", self.tmp / "run.mapping.json")
+        self.assertEqual(sorted(second["tasks"]), ["E01"])
+        tool("verdict-template", "--suite", self.suite, "--packets", self.tmp / "mir", "--out", self.tmp / "mir-blank")
+        for tid in ("E01", "E02"):
+            self.judge(first, "j1", tid, "skill", label="run", folder="v-run")
+        self.judge(second, "j1", "E01", "skill", label="mir", folder="v-mir")
+        code, report, text = self.read_both()
+        self.assertEqual((report["limits"]["runs_per_arm"], report["limits"]["packings"]), (1, 2))
+        limits = self.limits_of(text)
+        self.assertIn("每臂每题 1 次运行", limits)
+        self.assertIn("2 份映射表装的是 1 批产出", limits)
+        self.assertIn("是多评了一遍，不是多跑了一次", limits)
+        self.assertEqual(report["position"]["counterbalance"]["unbalanced_tasks"], ["E02"])
+
+    def test_both_orders_leaning_against_what_the_hard_rule_records_is_said_as_that(self):
+        first, second = self.two_packings(["E01"])
+        for mapping, label in ((first, "run"), (second, "mir")):
+            for judge, arm in (("j1", "skill"), ("j2", "skill"), ("j3", "bare")):
+                self.judge(mapping, judge, "E01", {"constraints": arm}, label=label, folder="v-" + label)
+        code, report, text = self.read_both()
+        self.assertEqual(report["comparisons"][0]["tasks"]["E01"]["constraints"], "regressed")   # one regression stands on a hard dimension
+        block = report["position"]["order_robust"][0]
+        self.assertEqual(block["tasks"]["E01"]["constraints"]["across_orders"], "holds")          # both orders lean to improved
+        self.assertEqual(block["merged"]["dev"], {"counted": 1, "holds": 0, "not_holding": [
+            {"task": "E01", "dimension": "constraints", "outcome": "regressed", "across_orders": "holds", "leans": "improved"}]})
+        section = text[text.index("## 位置"):]
+        self.assertIn("表里记退步，两种顺序都偏向改善，和表里记的相反", section)
+        self.assertNotIn("（表里记退步，两种顺序同向）", section)
+
+    def test_a_judge_who_always_prefers_one_arm_holds_in_both_orders(self):
+        code, report, text = self.both_orders(["E01", "E06"], lambda mapping, tid: "skill")
+        position = report["position"]
+        block = position["order_robust"][0]
+        cells = [cell for by_dim in block["tasks"].values() for cell in by_dim.values()]
+        self.assertEqual({(cell["across_orders"], cell["pooled"]) for cell in cells}, {("holds", "improved")})
+        self.assertEqual(position["judges"]["j1"]["first"], {"A": len(cells), "B": len(cells)})     # no liking for a letter
+        self.assertEqual(position["judges"]["j1"]["by_arm_at_A"], {"bare": {"A": 0, "B": len(cells)}, "skill": {"A": len(cells), "B": 0}})
+        merged = list(block["merged"].values())
+        self.assertEqual(sum(item["holds"] for item in merged), sum(item["counted"] for item in merged))
+        self.assertEqual(sum(item["counted"] for item in merged), len(cells))
+        self.assertEqual([item["not_holding"] for item in merged], [[] for _ in merged])
+        self.assertEqual(report["comparisons"][0]["tasks"]["E01"]["reading"], "improved")
+        self.assertNotIn("不是的", text[text.index("## 位置"):])
+
+    def test_one_order_only_is_said_in_the_limits_and_the_position_section_is_there_only_when_asked_for(self):
+        mapping = self.packets(["E01", "E02"])
+        for tid in ("E01", "E02"):
+            self.judge(mapping, "j1", tid, "skill")
+        code, plain = self.summary()
+        self.assertEqual(code, 0)
+        self.assertNotIn("position", plain)                                       # as before: nothing added unasked
+        self.assertNotIn("packings", plain["limits"])
+        self.assertNotIn("## 位置", self.text()[1])
+        self.assertNotIn("字母顺序", self.text()[1])
+        code, report = self.summary("--position")
+        self.assertEqual(code, 0)
+        self.assertEqual({key: value for key, value in report.items() if key != "position"}, plain)   # the flag only adds
+        balance = report["position"]["counterbalance"]
+        self.assertFalse(balance["balanced"])
+        self.assertEqual(balance["unbalanced_tasks"], ["E01", "E02"])
+        for tid in ("E01", "E02"):
+            head = mapping["tasks"][tid]["letters"]["A"]
+            self.assertEqual(balance["tasks"][tid]["at_A"], {arm: int(arm == head) for arm in ("bare", "skill")})
+        cells = [cell for by_dim in report["position"]["order_robust"][0]["tasks"].values() for cell in by_dim.values()]
+        self.assertEqual({cell["across_orders"] for cell in cells}, {"single_order"})
+        merged = list(report["position"]["order_robust"][0]["merged"].values())
+        self.assertEqual(sum(item["holds"] for item in merged), 0)                # one order proves nothing about the other
+        text = self.text("--position")[1]
+        limits = text[text.index("## 先看限度"):text.index("\n## ", text.index("## 先看限度") + 5)]
+        self.assertIn("字母顺序没有对调全：2 道题里有 2 道", limits)
+        self.assertIn("E01、E02", limits)
+        self.assertIn("可能只是位置", limits)
+        self.assertIn("只有一种顺序", text[text.index("## 位置"):])
+
+    def test_a_mirrored_mapping_given_alone_says_the_other_order_is_not_here(self):
+        first = self.packets(["E01"], label="run")
+        code, said, second = self.blind("mir", "s", "--mirror", self.tmp / "run.mapping.json", "--run", "2")
+        self.assertEqual(code, 0, said)
+        tool("verdict-template", "--suite", self.suite, "--packets", self.tmp / "mir", "--out", self.tmp / "mir-blank")
+        self.judge(second, "j1", "E01", "skill", label="mir", folder="v-mir")
+        code, report = self.summary(label="mir", folder="v-mir")
+        self.assertEqual(code, 0)
+        self.assertEqual([(item["supplied"], item["run"], item["mirrors_run"]) for item in report["position"]["mirrors"]], [(False, "2", "1")])
+        self.assertFalse(report["position"]["counterbalance"]["balanced"])
+        text = self.text(label="mir", folder="v-mir")[1]
+        self.assertIn("那一份没有给进这次汇总", text[:text.index("## skill 相对 bare")])
+        self.assertIn("字母顺序没有对调全", text)
+
+    def test_two_separate_runs_with_the_second_mirrored_are_two_runs_and_balanced(self):
+        first = self.packets(["E01"], label="run1", seed="a")
+        for arm in ("bare", "skill"):
+            self.give(arm, "E01", "第二次，%s：%s\n" % (arm[0], filler(70 + len(arm), 650)))
+        code, said, second = self.blind("run2", "b", "--run", "2", "--mirror", self.tmp / "run1.mapping.json")
+        self.assertEqual(code, 0, said)
+        tool("verdict-template", "--suite", self.suite, "--packets", self.tmp / "run2", "--out", self.tmp / "run2-blank")
+        self.judge(first, "j1", "E01", {"reading": "skill", "stock": first["tasks"]["E01"]["letters"]["A"]}, label="run1", folder="v1")
+        self.judge(second, "j1", "E01", {"reading": "skill", "stock": second["tasks"]["E01"]["letters"]["A"]}, label="run2", folder="v2")
+        code, out, err = tool("summarize", "--verdicts", self.tmp / "v1", "--verdicts", self.tmp / "v2", "--format", "json", "--baseline", "bare",
+                              "--mapping", self.tmp / "run1.mapping.json", "--mapping", self.tmp / "run2.mapping.json")
+        self.assertEqual(code, 0, out + err)
+        report = json.loads(out)
+        self.assertEqual(report["limits"]["runs_per_arm"], 2)
+        self.assertNotIn("packings", report["limits"])
+        self.assertTrue(report["position"]["counterbalance"]["balanced"])
+        cells = report["position"]["order_robust"][0]["tasks"]["E01"]
+        self.assertEqual((cells["reading"]["across_orders"], cells["stock"]["across_orders"], cells["constraints"]["across_orders"]),
+                         ("holds", "flips", "level"))
+        # Each order was read on another run's outputs: a flip here may be the letters or may be the two drafts.
+        self.assertEqual(report["position"]["orders_read_on"], {"same_outputs": [], "other_outputs": ["E01"]})
+        text = tool("summarize", "--verdicts", self.tmp / "v1", "--verdicts", self.tmp / "v2", "--baseline", "bare",
+                    "--mapping", self.tmp / "run1.mapping.json", "--mapping", self.tmp / "run2.mapping.json")[1]
+        section = text[text.index("## 位置"):]
+        self.assertIn("两种顺序读的不是同一批产出，是两次运行各自的产出，顺序和运行绑在一起：E01", section)
+        self.assertIn("也可能是两次的稿子不一样", section)
+        self.assertNotIn("那是位置，不是稿子", section)
+
+    def test_each_of_two_runs_packed_in_both_orders_keeps_order_apart_from_run(self):
+        first = self.packets(["E01"], label="run1", seed="a")
+        code, said, first_m = self.blind("run1m", "a2", "--run", "1m", "--mirror", self.tmp / "run1.mapping.json")
+        self.assertEqual(code, 0, said)
+        for arm in ("bare", "skill"):
+            self.give(arm, "E01", "第二次，%s：%s\n" % (arm[0], filler(70 + len(arm), 650)))
+        code, said, second = self.blind("run2", "b", "--run", "2")
+        code, said, second_m = self.blind("run2m", "b2", "--run", "2m", "--mirror", self.tmp / "run2.mapping.json")
+        self.assertEqual(code, 0, said)
+        for label, mapping in (("run1", first), ("run1m", first_m), ("run2", second), ("run2m", second_m)):
+            tool("verdict-template", "--suite", self.suite, "--packets", self.tmp / label, "--out", self.tmp / (label + "-blank"))
+            for judge in ("j1", "j2"):
+                self.judge(mapping, judge, "E01", "skill", label=label, folder="v-" + label)
+        code, report, text = self.read_both("run1", "run1m", "run2", "run2m")
+        self.assertEqual(code, 0)
+        self.assertEqual((report["limits"]["runs_per_arm"], report["limits"]["packings"]), (2, 4))
+        self.assertIn("4 份映射表装的是 2 批产出", self.limits_of(text))
+        self.assertIn("字母顺序对调过", self.limits_of(text))
+        position = report["position"]
+        self.assertEqual(position["orders_read_on"], {"same_outputs": ["E01"], "other_outputs": []})
+        self.assertEqual(position["counterbalance"]["tasks"]["E01"]["by_judge"],
+                         {"j1": {"bare": 2, "skill": 2}, "j2": {"bare": 2, "skill": 2}})
+        self.assertEqual([(m["run"], m["mirrors_run"], m["supplied"]) for m in position["mirrors"]], [("1m", "1", True), ("2m", "2", True)])
+        cells = position["order_robust"][0]["tasks"]["E01"]
+        self.assertEqual({cell["across_orders"] for cell in cells.values()}, {"holds"})
+        self.assertEqual(cells["reading"]["ahead"], {"bare": {"improved": 4, "same": 0, "regressed": 0},
+                                                    "skill": {"improved": 4, "same": 0, "regressed": 0}})
+        self.assertIn("那是位置，不是稿子", text[text.index("## 位置"):])
+
     def test_a_mapping_that_is_not_one_is_an_input_error_in_one_line(self):
         mapping = self.packets(["E01"])
         self.judge(mapping, "j1", "E01", "tie")
@@ -1202,6 +1683,25 @@ class SummaryKeepsEveryLoss(Blinding):
                 self.assertNotIn("Traceback", err)
                 self.assertEqual(len(err.strip().splitlines()), 1)
                 self.assertIn("映射表不是 blind 写出来的那一种", err)
+
+    def test_a_mirrors_entry_of_the_wrong_shape_is_an_input_error_in_one_line(self):
+        mapping = self.packets(["E01"])
+        self.judge(mapping, "j1", "E01", "tie")
+        good = read_json(self.tmp / "run.mapping.json")
+        for number, mirrors in enumerate(({"sha256": "0" * 64, "run": {"a": [1]}}, {"sha256": "0" * 64, "run": 1},
+                                          {"sha256": "0" * 64, "run": "1", "not_mirrored": "E01"},
+                                          {"sha256": "0" * 64, "run": "1", "not_mirrored": [1]}, {"run": "1"}, ["x"])):
+            path = put(self.tmp / ("badmirror%d.json" % number), json.dumps(dict(good, mirrors=mirrors), ensure_ascii=False))
+            code, out, err = tool("summarize", "--verdicts", self.tmp / "verdicts", "--mapping", path)
+            with self.subTest(number=number):
+                self.assertEqual(code, 2, out + err)
+                self.assertNotIn("Traceback", err)
+                self.assertEqual(len(err.strip().splitlines()), 1)
+                self.assertIn("映射表不是 blind 写出来的那一种（mirrors）", err)
+        path = put(self.tmp / "nolabel.json", json.dumps(dict(good, mirrors={"sha256": "0" * 64, "run": None}), ensure_ascii=False))
+        code, out, err = tool("summarize", "--verdicts", self.tmp / "verdicts", "--mapping", path)
+        self.assertEqual(code, 0, out + err)                                        # a mapping may carry no run label
+        self.assertIn("照运行 （没有写标签） 的那一份对调的", out)
 
     def test_one_verdict_of_the_wrong_shape_is_listed_and_the_others_are_still_counted(self):
         mapping = self.packets(["E01", "E02"])
@@ -1550,6 +2050,246 @@ class TheSuiteInTheRepository(unittest.TestCase):
         for line in printed.split("\n"):
             if line.startswith("| ") and "／" in line:                                        # every row of the printed table is in the record
                 self.assertIn(line, page)
+
+    def test_the_position_numbers_of_the_rerun_come_out_of_its_stored_verdicts_and_mappings(self):
+        # Reads the record, writes nothing into it. The numbers were counted by hand when the record was checked.
+        record = EVALS / "results" / "2027-01-01-dev-rerun"
+        note = "执行和评审是同一类模型；每题每臂两次运行；只跑了开发题；两臂工具许可相同"
+        shared = ["summarize", "--verdicts", record / "verdicts" / "run1", "--verdicts", record / "verdicts" / "run2",
+                  "--mapping", record / "mapping.json", "--mapping", record / "mapping2.json", "--baseline", "bare", "--note", note]
+        before = sorted((path.relative_to(record).as_posix(), sha(path.read_bytes())) for path in record.rglob("*") if path.is_file())
+        code, out, err = tool(*shared, "--position", "--format", "json")
+        self.assertEqual(code, 0, err)
+        report = json.loads(out)
+        position = report.pop("position")
+        self.assertEqual(report, json.loads((record / "summary.json").read_bytes().decode("utf-8")))   # the flag only adds
+        self.assertEqual(position["judges"]["j1"], {"first": {"A": 46, "B": 36},
+                                                    "by_arm_at_A": {"bare": {"A": 18, "B": 23}, "skill": {"A": 28, "B": 13}}})
+        self.assertEqual(position["judges"]["j2"], {"first": {"A": 55, "B": 30},
+                                                    "by_arm_at_A": {"bare": {"A": 21, "B": 21}, "skill": {"A": 34, "B": 9}}})
+        same_seat = ["E02", "E03", "E06", "E07", "E08", "E10", "E11"]              # A was the same arm in both runs
+        balance = position["counterbalance"]
+        self.assertFalse(balance["balanced"])
+        self.assertEqual(balance["unbalanced_tasks"], same_seat)
+        self.assertEqual(len(balance["tasks"]), 12)
+        for tid, item in balance["tasks"].items():
+            self.assertEqual(sorted(item["at_A"].values()), [0, 4] if tid in same_seat else [2, 2], tid)
+        self.assertEqual(position["mirrors"], [])                                  # neither packing was a mirror
+        both = sorted(set(balance["tasks"]) - set(same_seat))
+        self.assertEqual(position["orders_read_on"], {"same_outputs": [], "other_outputs": both})   # each order on another run's drafts
+        seats = [entry["letters"]["A"] for name in ("mapping.json", "mapping2.json")
+                 for entry in json.loads((record / name).read_bytes().decode("utf-8"))["tasks"].values()]
+        self.assertEqual((len(seats), seats.count("skill")), (24, 13))              # the page quotes 13 of 24
+        block = position["order_robust"][0]
+        for tid in same_seat:
+            self.assertEqual({cell["across_orders"] for cell in block["tasks"][tid].values()}, {"single_order"}, tid)
+        for tid in sorted(set(balance["tasks"]) - set(same_seat)):
+            self.assertNotIn("single_order", {cell["across_orders"] for cell in block["tasks"][tid].values()}, tid)
+        merged = block["merged"]["dev"]
+        self.assertEqual(merged["counted"], merged["holds"] + len(merged["not_holding"]))
+        self.assertEqual((merged["counted"], merged["holds"]), (42, 15))            # the numbers the suite page quotes
+        self.assertEqual(sum(item["across_orders"] == "single_order" for item in merged["not_holding"]), 22)
+        readme = (EVALS / "README.md").read_bytes().decode("utf-8")
+        for words in ("j1 选 A 28 次、B 13 次，j2 选 A 34 次、B 9 次", "j1 选 A 18 次、B 23 次，j2 各 21 次",
+                      "42 处里，两种顺序都偏向那个方向的只有 15 处", "另外 27 处里 22 处出在只有一种顺序的题上"):
+            self.assertIn(words, readme)
+        code, text, err = tool(*shared, "--position")
+        self.assertEqual(code, 0, err)
+        stored = (record / "summary.md").read_bytes().decode("utf-8").rstrip("\n").split("\n")
+        printed = text.rstrip("\n").split("\n")
+        added = [line for line in printed[:printed.index("## 位置：评审偏不偏字母，顺序对调了没有")] if line not in stored]
+        self.assertEqual(len(added), 1)                                            # one line in the limits, then the section
+        self.assertIn("字母顺序没有对调全：12 道题里有 7 道", added[0])
+        self.assertIn("、".join(same_seat), added[0])
+        self.assertEqual([line for line in printed if line != added[0]][:len(stored)], stored)
+        self.assertIn("- j1：A 46 次，B 36 次。bare 坐 A 时：A 18 次，B 23 次；skill 坐 A 时：A 28 次，B 13 次", printed)
+        self.assertIn("- j2：A 55 次，B 30 次。bare 坐 A 时：A 21 次，B 21 次；skill 坐 A 时：A 34 次，B 9 次", printed)
+        after = sorted((path.relative_to(record).as_posix(), sha(path.read_bytes())) for path in record.rglob("*") if path.is_file())
+        self.assertEqual(before, after)
+
+    def test_the_mirrored_rejudging_of_the_rerun_is_listed_complete_and_recomputes_with_the_first_order(self):
+        # The stored rerun outputs judged again with the letters swapped: no new outputs, both orders summarized together.
+        readme = (EVALS / "README.md").read_bytes().decode("utf-8")
+        index = (EVALS / "results" / "README.md").read_bytes().decode("utf-8")
+        self.assertIn("(results/2027-01-02-dev-rerun-mirror/README.md)", readme)
+        self.assertIn("(2027-01-02-dev-rerun-mirror/README.md)", index)
+        for words in ("各臂没有重跑", "只在评审这一半照着走过这一次", "12 道最终留出题一次也没有跑过"):
+            self.assertIn(words, readme)
+        self.assertIn("不是新的运行", index)
+        first = EVALS / "results" / "2027-01-01-dev-rerun"
+        record = EVALS / "results" / "2027-01-02-dev-rerun-mirror"
+        page = (record / "README.md").read_bytes().decode("utf-8")
+        for words in ("这不是一次新的运行", "说明不了", "作者满意：待评", "和规矩不一样的地方", "最终留出题：未测", "和没对调时比",
+                      "同一份稿子评两遍", "执行和评审是同一类模型", "不写谁赢", "本会话所用模型", "自查，不是盲评"):
+            self.assertIn(words, page)
+        self.assertLess(page.index("说明不了"), page.index("## 比的是什么"))
+        sent = (record / "instructions.md").read_bytes().decode("utf-8")
+        for words in ("〔评审文件夹〕", "和模板不一样的地方", "和重跑那一次发的话不一样的地方", "框架另加的话", "未知",
+                      "硬约束按字面核：约束里写明的事，稿子里读不出来就记失败"):
+            self.assertIn(words, sent)
+        for name, text in (("README.md", page), ("instructions.md", sent)):
+            for target in LINK.findall(outside_fences(text)):
+                if not re.match(r"[a-z]+:", target) and not target.startswith("#"):
+                    self.assertTrue((record / target.split("#")[0]).exists(), (name, target))
+        self.assertFalse((record / "outputs").exists())                                 # the outputs are the rerun's, not copied
+        self.assertFalse((record / "raw").exists())
+        dev = sorted(task["id"] for task in self.manifest["tasks"] if task["split"] == "dev")
+        sets = [("run1", "mapping.json", "run1m", "mapping-m.json"), ("run2", "mapping2.json", "run2m", "mapping2-m.json")]
+        files = 0
+        for run, earlier_name, label, name in sets:
+            earlier_bytes = (first / earlier_name).read_bytes()
+            earlier = json.loads(earlier_bytes.decode("utf-8"))
+            mapping = json.loads((record / name).read_bytes().decode("utf-8"))
+            self.assertEqual(mapping["mirrors"], {"sha256": sha(earlier_bytes), "run": earlier["run"]})   # it mirrors that very file
+            self.assertEqual(mapping["run"], earlier["run"] + "m")
+            self.assertIn(mapping["suite_sha256"], page)
+            self.assertEqual((mapping["suite_sha256"], mapping["arms"]), (earlier["suite_sha256"], earlier["arms"]))
+            self.assertEqual(sorted(mapping["tasks"]), dev)                                  # the 12 dev tasks, no holdout task
+            self.assertEqual({entry["split"] for entry in mapping["tasks"].values()}, {"dev"})
+            self.assertEqual((mapping["failed"], mapping["missing"], mapping["stray"]), ([], [], []))
+            self.assertEqual(sorted(path.name for path in (record / "packets" / label).iterdir()), dev)
+            for task, entry in mapping["tasks"].items():
+                with self.subTest(run=label, task=task):
+                    before = earlier["tasks"][task]
+                    self.assertEqual(entry["letters"], {"A": before["letters"]["B"], "B": before["letters"]["A"]})   # swapped
+                    self.assertEqual(sorted(path.name for path in (record / "packets" / label / task).iterdir()),
+                                     ["A.md", "B.md", "constraints.md", "task.md"])
+                    for part in ("task.md", "constraints.md"):                             # the same task and sheet as the first order
+                        self.assertEqual(entry["packets"][part], before["packets"][part])
+                        self.assertEqual(sha((record / "packets" / label / task / part).read_bytes()), entry["packets"][part])
+                    for letter, arm in entry["letters"].items():                            # the same drafts, read from the rerun record
+                        packed = (record / "packets" / label / task / (letter + ".md")).read_bytes()
+                        self.assertEqual(packed, (first / "outputs" / run / arm / (task + ".md")).read_bytes())
+                        self.assertEqual(sha(packed), entry["packets"][letter])
+                    self.assertEqual(sorted(path.name for path in (record / "verdicts" / label).iterdir()), ["j1", "j2"])
+                    for judge in ("j1", "j2"):
+                        verdict = json.loads((record / "verdicts" / label / judge / (task + ".json")).read_bytes().decode("utf-8"))
+                        self.assertEqual(verdict["packets"], {letter: entry["packets"][letter] for letter in entry["letters"]})
+                        self.assertEqual(verdict["judge"], {"id": judge, "mode": "independent_agent"})
+                        files += 1
+        self.assertEqual(files, 48)
+        for path in sorted(record.rglob("*")):                                            # nothing of the machine it was judged on
+            if path.is_file():
+                text = path.read_bytes().decode("utf-8")
+                self.assertNotRegex(text, r"(?<![〕\w.-])/(?:tmp|home|root|Users)/|scratchpad", path.relative_to(record).as_posix())
+                self.assertNotIn("\r", text, path.relative_to(record).as_posix())
+        # Both stored summaries are what the tool prints today from the stored verdicts and mappings of the two records.
+        both = ["summarize", "--verdicts", first / "verdicts" / "run1", "--verdicts", record / "verdicts" / "run1m",
+                "--verdicts", first / "verdicts" / "run2", "--verdicts", record / "verdicts" / "run2m",
+                "--mapping", first / "mapping.json", "--mapping", record / "mapping-m.json",
+                "--mapping", first / "mapping2.json", "--mapping", record / "mapping2-m.json", "--baseline", "bare",
+                "--note", "执行和评审是同一类模型；每题每臂两次运行，每次运行两种字母顺序各评一遍；只跑了开发题；对调的两套是拿存下来的产出重评的",
+                "--position"]
+        alone = ["summarize", "--verdicts", record / "verdicts" / "run1m", "--verdicts", record / "verdicts" / "run2m",
+                 "--mapping", record / "mapping-m.json", "--mapping", record / "mapping2-m.json", "--baseline", "bare",
+                 "--note", "执行和评审是同一类模型；只有对调的那两套评审，原来的顺序在 2027-01-01-dev-rerun 里；只跑了开发题", "--position"]
+        for stem, command in (("summary", both), ("summary-mirror-only", alone)):
+            for kind in ("md", "json"):
+                code, out, err = tool(*command, "--format", kind)
+                self.assertEqual(code, 0, err)
+                self.assertEqual(out, (record / (stem + "." + kind)).read_bytes().decode("utf-8"), stem + "." + kind)
+        for note in (both[-2], alone[-2]):                                               # the page gives the commands as they were run
+            self.assertIn('--note "%s" --position' % note, page)
+        printed = (record / "summary.md").read_bytes().decode("utf-8")
+        for line in printed.split("\n"):
+            if line.startswith("| ") and not line.startswith("| ---"):
+                self.assertIn(line, page)                                                 # every row of every printed table is in the record
+        report = json.loads((record / "summary.json").read_bytes().decode("utf-8"))
+        self.assertEqual((report["limits"]["packings"], report["limits"]["runs_per_arm"]), (4, 2))   # two runs, each read twice
+        self.assertEqual((report["no_verdict"], report["verdict_problems"]), ([], []))
+        position = report["position"]
+        self.assertTrue(position["counterbalance"]["balanced"])
+        self.assertEqual(position["counterbalance"]["unbalanced_tasks"], [])
+        self.assertEqual(position["orders_read_on"], {"same_outputs": dev, "other_outputs": []})       # both orders on the same drafts
+        self.assertEqual(position["judges"]["j1"]["first"], {"A": 82, "B": 85})          # the numbers the pages quote
+        self.assertEqual(position["judges"]["j2"]["first"], {"A": 92, "B": 83})
+        merged = position["order_robust"][0]["merged"]["dev"]
+        self.assertEqual((merged["counted"], merged["holds"], len(merged["not_holding"])), (41, 36, 5))
+        swapped = json.loads((record / "summary-mirror-only.json").read_bytes().decode("utf-8"))["position"]["judges"]
+        self.assertEqual((swapped["j1"]["first"], swapped["j2"]["first"]), ({"A": 36, "B": 49}, {"A": 37, "B": 53}))
+        for words in ("j1 36 次对 49 次，j2 37 次对 53 次", "j1 82 次对 85 次，j2 92 次对 83 次", "41 处里，两种顺序都偏向那个方向的 36 处"):
+            self.assertIn(words, readme)
+        # The page's own count: the same pair of drafts under the same judge name, answered for the same arm or not.
+        answers = {}
+        for run, earlier_name, label, name in sets:
+            for order, folder, mapping_path in (("first", first / "verdicts" / run, first / earlier_name),
+                                                ("swapped", record / "verdicts" / label, record / name)):
+                letters = {task: entry["letters"] for task, entry in
+                           json.loads(mapping_path.read_bytes().decode("utf-8"))["tasks"].items()}
+                for judge in ("j1", "j2"):
+                    for task in dev:
+                        verdict = json.loads((folder / judge / (task + ".json")).read_bytes().decode("utf-8"))
+                        for dim, answer in verdict["dimensions"].items():
+                            answers[(run, judge, task, dim, order)] = letters[task].get(answer["result"], answer["result"])
+        count = {"same arm": 0, "both tie": 0, "tie and a side": 0, "opposite": 0}
+        cells = set()
+        for (run, judge, task, dim, order), answer in answers.items():
+            cells.add((task, dim))
+            if order == "first" and task != "E03":                                       # E03: the two drafts are the same bytes
+                other = answers[(run, judge, task, dim, "swapped")]
+                count["both tie" if answer == other == "tie" else "same arm" if answer == other
+                      else "tie and a side" if "tie" in (answer, other) else "opposite"] += 1
+        self.assertEqual(count, {"same arm": 143, "both tie": 85, "tie and a side": 40, "opposite": 8})
+        self.assertEqual(len(cells), 75)
+        for words in ("剩 276 对", "| 两遍判的是同一臂 | 143 |", "| 两遍都判平 | 85 |", "| 一遍判平、一遍分出了高下 | 40 |",
+                      "| 两遍判的是相反的两臂 | 8 |", "75 个格子"):
+            self.assertIn(words, page)
+        old_cells = json.loads((first / "summary.json").read_bytes().decode("utf-8"))["comparisons"][0]["tasks"]
+        new_cells = report["comparisons"][0]["tasks"]
+        changed = sorted((task, dim) for task in dev for dim in new_cells[task] if new_cells[task][dim] != old_cells[task][dim])
+        self.assertEqual(changed, [("E02", "restraint"), ("E05", "stock"), ("E06", "restraint"), ("E09", "presence"), ("E11", "voice")])
+        directions = {(old_cells[task][dim], new_cells[task][dim]) for task, dim in changed}
+        self.assertFalse(directions & {("improved", "regressed"), ("regressed", "improved")})          # none turned round
+        # The merged table holds the first order's own answers. Each order as a table of its own differs in more cells,
+        # one of them turned round, and the pages say so next to the smaller number.
+        alone_cells = json.loads((record / "summary-mirror-only.json").read_bytes().decode("utf-8"))["comparisons"][0]["tasks"]
+        apart = sorted((task, dim) for task in dev for dim in old_cells[task] if alone_cells[task][dim] != old_cells[task][dim])
+        self.assertEqual(len(apart), 10)
+        self.assertEqual([(task, dim) for task, dim in apart
+                          if {old_cells[task][dim], alone_cells[task][dim]} == {"improved", "regressed"}], [("E09", "semantics")])
+        self.assertEqual((old_cells["E09"]["semantics"], alone_cells["E09"]["semantics"]), ("regressed", "improved"))
+        judged = [(task, dim) for task in dev for dim in old_cells[task] if old_cells[task][dim] in ("improved", "regressed")]
+        self.assertEqual((len(judged), sum(alone_cells[task][dim] == old_cells[task][dim] for task, dim in judged)), (42, 37))
+        self.assertEqual(sorted((task, dim) for task in dev for dim in new_cells[task] if alone_cells[task][dim] != new_cells[task][dim]),
+                         [("E01", "reading"), ("E02", "reading"), ("E04", "presence"), ("E09", "semantics"), ("E10", "presence")])
+        for words in ("不一样的是 10 格，其中一格方向反了：E09 改稿语义保留", "42 格里，只看对调的两套还是同一个记法的有 37 格", "一共 5 格：",
+                      "这个数偏小", "必然是两遍选了同一个字母", "往上两层就够得着"):
+            self.assertIn(words, page)
+        self.assertNotIn("差得不多", page)                                             # not written up as hardly changed
+        self.assertIn("不一样的是 10 格，其中一格从退步变成了改善", readme)
+
+    def test_the_walkthrough_has_every_comparison_judged_in_both_orders(self):
+        readme = (EVALS / "README.md").read_bytes().decode("utf-8")
+        steps = readme[readme.index("## 跑一次对比"):readme.index("## 使用规矩")]
+        for words in ("两种字母顺序各评一遍", "--mirror sealed/mapping.json", "--position", "每位评审只往自己的文件夹里写",
+                      "随顺序翻转", "两种顺序同向", "`position`", "三臂"):
+            with self.subTest(words=words):
+                self.assertIn(words, steps)
+        for words in ("--run 1m --mirror sealed/mapping.json", "verdict-template --packets judging-m/packets --out judging-m/blank-verdicts",
+                      "--mapping sealed/mapping2.json --mapping sealed/mapping2-m.json", "位置和运行分不开", "`not_mirrored`",
+                      "同一位评审把两种顺序各评一遍", "不等于成立", "两种顺序不是同一位评审"):
+            with self.subTest(words=words):
+                self.assertIn(words, steps)
+        self.assertNotIn("两位评审都偏着 A", readme)                                 # the stored counts cannot tell seat from draft
+        self.assertNotIn("还是存着的那一份。这一节", readme)                          # only the rerun's stored summary comes out the same
+        limits = readme[readme.index("## 这套题说明不了什么"):readme.index("## 出新题、改题以前核什么")]
+        self.assertIn("还没有照着跑过", limits[limits.index("--mirror"):])           # the new rule is not claimed as tried
+        for words in ("j1 46 次对 36 次，j2 55 次对 30 次", "24 份里 13 份", "这些数分不开", "位置和运行分不开"):
+            with self.subTest(limits=words):
+                self.assertIn(words, limits)
+        index = (EVALS / "results" / "README.md").read_bytes().decode("utf-8")
+        for words in ("--mirror", "--position", "两份映射表都", "位置"):
+            with self.subTest(page="results", words=words):
+                self.assertIn(words, index)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        out = Path(tmp.name) / "p"
+        code, said, err = tool("prompts", "--out", out, "--split", "dev", "--ids", "E01")
+        self.assertEqual(code, 0, err)
+        for name in ("arms.md", "instructions.md"):
+            page = (out / name).read_bytes().decode("utf-8")
+            self.assertIn("--mirror", page, name)
+            self.assertIn("两种字母顺序各评一遍", page, name)
 
     def test_json_under_docs_evals_cannot_be_taken_for_a_hashed_word_list(self):
         for path in sorted(EVALS.rglob("*.json")):

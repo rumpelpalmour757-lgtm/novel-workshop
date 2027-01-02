@@ -10,8 +10,10 @@ Usage (from the repository root):
   python -I -B tools/eval_suite.py prompts --out DIR --split dev|holdout|all [--ids E01 ...] [--arms bare skill]
       (writes tasks/, run-plan.json, arms.md and instructions.md: the words each arm and each judge is sent)
   python -I -B tools/eval_suite.py blind --outputs DIR --out DIR --mapping FILE --seed TEXT [--plan FILE] [--strip-reported]
+      [--mirror EARLIER_MAPPING]   (every task gets the letter order of the earlier mapping moved one seat on)
   python -I -B tools/eval_suite.py verdict-template --packets DIR --out DIR
-  python -I -B tools/eval_suite.py summarize --verdicts DIR --mapping FILE [--baseline ARM] [--note TEXT]
+  python -I -B tools/eval_suite.py summarize --verdicts DIR --mapping FILE [--baseline ARM] [--note TEXT] [--position]
+      (--position, or a mapping made with --mirror, adds what the judges' liking for a letter did to the counts)
 
 Exit codes: 0 fine, 1 something to look at (findings, leaks, outputs that could not be judged, missing or refused
 verdicts), 2 usage or input error (a file that cannot be read as what it should be is an input error, not a finding).
@@ -453,7 +455,10 @@ ARMS_TEXT = """# 各臂怎么跑
 评的是正文。模型交回来的东西里除了正文还有说明的（交稿说明、改动清单、自查结果），整份原样另存一处留底；放进 `输出目录/臂名/题号.md` 的只留正文，
 一个字不改，说明另存成同一个文件夹里的 `题号.notes.md`。每一臂都这样办，不只办带工坊的那一臂；`blind` 不把说明放进评审包，也不数它的字。
 评审用的文件夹里只放评审包、评审说明和空白裁决。按臂名分的产出、整份回复、映射表放在别的顶层文件夹里，不和它同在一个文件夹底下；每位评审只往自己的文件夹里写。
-改对白、分场这一类规则时，每道留出题每一臂跑两次：两次各放一个输出目录，各做一次 `blind`。
+每一次对比，每道题都要两种字母顺序各评一遍，评审偏着一个字母的那部分才抵得掉。跑两次的：第二次做评审包时加 `--mirror 第一次的映射表`。
+只跑一次的：同一批产出再做一套评审包，也加 `--mirror 第一次的映射表`，另开评审上下文把这一套再评一遍。两套评审包各放一个评审用的文件夹，
+评审每评一套另用一个自己的文件夹；两份映射表都留着，汇总时一起给。
+改对白、分场这一类规则时，每道留出题每一臂跑两次：两次各放一个输出目录，各做一次 `blind`，第二次加 `--mirror`。
 先跑开发题（`--split dev`）。最终留出题等候选版定下来、不再改了才写请求、才跑；看过留出题的产出再去改规则，那道题就得转成开发题。
 """
 ARM_NOTES = {"bare": "不带工坊：模型只拿到题目文件，不装任何技能。",
@@ -488,14 +493,16 @@ INSTRUCTIONS_TEXT = """# 发给各臂和评审的话（模板）
 - `〔技能文件夹〕`：这一臂装的那一版技能的文件夹（不带技能的那一臂没有这一项）。
 - `〔评审文件夹〕`：评审用的文件夹，里面只有 `packets/`、`judge-text.md`（[rubric.md] 里原样交给评审的那段话）和 `blank-verdicts/`。
   按臂名分的产出、整份回复、映射表不在这个文件夹底下，也不和它同在一个文件夹底下。
-- `〔这位评审自己的文件夹〕`：一位评审一个，别的评审不往里写；收齐以后协调者把它原样放成 `裁决目录/评审名/题号.json` 再汇总。
+  每道题两种字母顺序各评一遍（第二套评审包是 `blind --mirror` 做的），两套评审包各放一个这样的文件夹，不并在一起。
+- `〔这位评审自己的文件夹〕`：一位评审评一套评审包用一个，别的评审不往里写，同一位评审评另一套时也另用一个，看不到上一套里交了什么；
+  收齐以后协调者把它原样放成 `裁决目录/评审名/题号.json` 再汇总，两套评审包的裁决各放一个裁决目录。
 - `〔评审名〕`：这位评审的称呼，例如 j1。
 
 各臂的话逐字相同，只有装了技能的那一臂开头多一句讲技能文件夹的话。工具许可各臂相同：都可以运行脚本，都可以数字数。
 每一臂都被同样的话要求把最终正文完整写出来；回复里还是没有完整正文的，记成那一臂在这道题上的失败（评审用稿放成空文件），不拿原文和回复去拼。
 
 {arms}
-## 评审（每位评审、每道题各开一个新上下文）
+## 评审（每位评审、每套评审包、每道题各开一个新上下文）
 
 ```text
 {judge}
@@ -632,6 +639,34 @@ def letter_orders(seed, arms, tasks):
     return orders
 
 
+def mirrored_orders(earlier, seeded):
+    """({task id: arms in letter order}, [tasks the earlier mapping did not pack]). Each order is the earlier
+    mapping's order for that task moved one seat on: the arm that was A goes last and every other arm moves up a
+    letter. With two arms that is the two swapped, so the pair is read once in each order. With three arms every arm
+    changes seat, but one mirror is not every order: it takes three packings (a mirror, then a mirror of the mirror)
+    for each arm to have held each letter once, and even then a pair of arms is read two times one way round and
+    once the other. A task the earlier mapping did not pack (its output failed or was missing that time) has nothing
+    to be mirrored from: it keeps the seeded order and is named, so that it is not taken for a mirrored one.
+    summarize counts what was actually done."""
+    orders, lacking = {}, []
+    for tid, order in seeded.items():
+        if tid not in earlier["tasks"]:
+            orders[tid] = order
+            lacking.append(tid)
+            continue
+        letters = earlier["tasks"][tid]["letters"]
+        order = [letters[letter] for letter in sorted(letters)]
+        orders[tid] = order[1:] + order[:1]
+    return orders, sorted(lacking)
+
+
+MIRROR_ORDER = ("mirror of an earlier mapping (named under mirrors by its sha256 and run label): for each task the letter "
+                "order of that mapping moved one seat on, so its A is last here and every other arm is one letter up; "
+                "with two arms the two are swapped. The seed is recorded and did not set the order")
+MIRROR_ORDER_REST = (" of a mirrored task. The tasks listed under mirrors.not_mirrored were not packed in that mapping: "
+                     "they are in the order the seed gives and have been read in one letter order only")
+
+
 def output_role(name):
     """('E01', 'output' or 'notes') for a file name an arm folder may hold, else None."""
     for ext in OUTPUT_EXT:
@@ -670,7 +705,25 @@ def cmd_blind(args):
                        "letter from the order of sha256(seed, split, type, arm)",
               "dimensions": {d: {"name": dims[d]["name"], "hard": dims[d]["hard"]} for d in dims},
               "planned": planned, "tasks": {}, "missing": [], "failed": [], "stray": [], "info": {}}
+    earlier = None
+    if args.mirror:
+        mirror_path = Path(args.mirror)
+        earlier = load_json(mirror_path, "要对调的映射表")
+        check_mapping(earlier, mirror_path)
+        need(earlier.get("suite_sha256") == record["suite_sha256"],
+             "要对调的那份映射表是照另一份题集清单做的（suite.json 的 sha256 不一样），对调不了：%s" % mirror_path)
+        need(sorted(earlier["arms"]) == sorted(arms), "要对调的那份映射表里的臂（%s）和这一次的（%s）不一样，对调不了：%s" % (
+            "、".join(earlier["arms"]), "、".join(arms), mirror_path))
+        # The arms in the order of the earlier mapping, whatever order they were named in here: summarize reads the
+        # two mappings together only when they list the arms alike.
+        arms = record["arms"] = list(earlier["arms"])
+        record["order"] = MIRROR_ORDER
+        # Named by what it is, not by where it lay: the path is a place on one machine.
+        record["mirrors"] = {"sha256": sha(mirror_path.read_bytes()), "run": earlier.get("run")}
     notes, asides, ready = [], [], []
+    if earlier is not None and earlier.get("run") == args.run:
+        asides.append("--run 和要对调的那份映射表的运行标签一样（都是 %s），汇总里分不清哪一句说的是哪一套；"
+                      "同一批产出再做一套的，给这一套另起一个标签（例如 --run %sm）" % (args.run, args.run))
     for arm in arms:
         for path in sorted((outputs / arm).iterdir()):
             role = output_role(path.name) if path.is_file() else None
@@ -717,6 +770,16 @@ def cmd_blind(args):
             continue
         ready.append((task, found, companions, raws, texts))
     orders = letter_orders(args.seed, arms, [(task["id"], task["split"], task["type"]) for task, _, _, _, _ in ready])
+    if earlier is not None:
+        orders, lacking = mirrored_orders(earlier, orders)
+        if lacking:
+            record["order"] += MIRROR_ORDER_REST
+            record["mirrors"]["not_mirrored"] = lacking
+            notes.append("要对调的那份映射表里没有这几道题（那一次它们没有做成评审包）：%s。这几道没法对调，字母照 --seed 排，"
+                         "只有一种字母顺序；汇总会把它们列成没有对调的题" % "、".join(lacking))
+        extra = sorted(set(earlier["tasks"]) - set(orders))
+        if extra:
+            asides.append("要对调的那份映射表里有、这一次没有做评审包的题：%s。这几道只有一种字母顺序" % "、".join(extra))
     scripts, packets = script_names(), []
     for task, found, companions, raws, texts in ready:
         tid = task["id"]
@@ -778,6 +841,10 @@ def cmd_blind(args):
         tail.append("上面报的身份线索没有动产出；要不要去掉由协调者定（--strip-reported 只去名字、版本号和路径这几处）。")
     if any(not item["strippable"] for item in reported):
         tail.append("“%s”那一类只报不去：那一处是说明，就把说明从每一臂的评审用稿里挪出去（另存成 题号.notes.md）再重做；是正文，就留着。" % WEAK[:9])
+    if earlier is not None:
+        tail.append("字母顺序是照 --mirror 给的那份映射表对调的（运行 %s），%s" % (earlier.get("run"), (
+            "--seed 只用来排那份映射表里没有的题（%s）。" % "、".join(record["mirrors"]["not_mirrored"])
+            if "not_mirrored" in record["mirrors"] else "--seed 只记下来，没有用来定顺序。")))
     print("做了 %d 道题的评审包，在 %s；映射表在 %s，评审完以前不给评审看。%s" % (len(packets), out, mapping_path, "".join(tail)))
     return 1 if notes else 0
 
@@ -893,6 +960,60 @@ def versus(result, letters, base, arm):
     return "same" if by_arm[arm] == by_arm[base] else "improved" if by_arm[arm] < by_arm[base] else "regressed"
 
 
+def net(values):
+    """Which way a handful of answers lean by plain count: more improved than regressed, more regressed, or level.
+    Only the position section uses this. The tables are made by merge, which is stricter and is not touched."""
+    up, down = values.count("improved"), values.count("regressed")
+    return "improved" if up > down else "regressed" if down > up else "same"
+
+
+def paired(ahead):
+    """The two halves of a task and dimension (each a list of (judge, answer)), cut down to the judges who gave an
+    answer in both. A liking for a letter belongs to a judge: it cancels only where that same judge read both
+    orders, so an answer from a judge who read one order only is left out of the reading across orders."""
+    both = set.intersection(*({judge for judge, _ in half} for half in ahead.values()))
+    return {arm: [value for judge, value in half if judge in both] for arm, half in ahead.items()}
+
+
+def across_orders(ahead):
+    """One task and dimension of one pair, read with each of the two arms ahead of the other in the letters.
+    ahead is {arm ahead: [(judge, answer)]}. Only judges who answered in both orders are read (see paired).
+    'holds': their answers lean the same way in both orders. 'flips': they lean one way in one order and the other
+    way in the other, which is what a liking for a letter looks like. 'one_sided': they lean in one order and are
+    level in the other. 'level': level in both. 'single_order': one of the two orders was never answered.
+    'unpaired': both orders were answered, but no judge answered both."""
+    if not all(ahead.values()):
+        return "single_order"
+    first, second = (net(values) if values else None for values in paired(ahead).values())
+    if first is None:
+        return "unpaired"
+    if first == second:
+        return "level" if first == "same" else "holds"
+    return "one_sided" if "same" in (first, second) else "flips"
+
+
+ORDER_WORDS = {"holds": "两种顺序同向", "flips": "随顺序翻转", "one_sided": "只在一种顺序下分出高下", "level": "两种顺序都持平",
+               "unpaired": "两种顺序不是同一位评审", "single_order": "只有一种顺序"}
+ONE_ORDER = ("unpaired", "single_order")   # no judge's answers are there for both orders
+
+
+def same_outputs(runs, arms):
+    """One number per mapping, the same for mappings made over the very same outputs: they pack at least one task in
+    common and every task they both pack has the same bytes for every arm. Such mappings are one run read more than
+    once (a mirrored packing of it, say, even one that packs a task fewer), not several runs. A mapping that does not
+    record what it packed is a group of its own."""
+    packed = [{tid: [entry.get("raw", {}).get(arm, {}).get("sha256") for arm in arms] for tid, entry in run["tasks"].items()}
+              for run in runs]
+    group = list(range(len(runs)))
+    for later in range(len(runs)):
+        for sooner in range(later):
+            shared = set(packed[later]) & set(packed[sooner])
+            if shared and all(packed[later][tid] == packed[sooner][tid] and all(isinstance(v, str) for v in packed[later][tid])
+                              for tid in shared):
+                group = [group[sooner] if mark == group[later] else mark for mark in group]
+    return group
+
+
 def check_mapping(run, path):
     """A mapping file that is not what blind writes is an input error, said in one line, not a traceback."""
     bad = lambda detail: "映射表不是 blind 写出来的那一种（%s）：%s" % (detail, path)
@@ -928,14 +1049,19 @@ def check_mapping(run, path):
         isinstance(i, dict) and isinstance(i.get("task"), str) and isinstance(i.get("arms"), list) and all(word(a, arms) for a in i["arms"])
         for i in run["missing"]), bad("missing"))
     need(isinstance(run.get("info", {}), dict) and all(meta(e) for e in run.get("info", {}).values()), bad("info"))
+    mirrors = run.get("mirrors", {"sha256": ""})
+    need(isinstance(mirrors, dict) and isinstance(mirrors.get("sha256"), str) and isinstance(mirrors.get("run"), (str, type(None)))
+         and isinstance(mirrors.get("not_mirrored", []), list) and all(isinstance(t, str) for t in mirrors.get("not_mirrored", [])),
+         bad("mirrors"))
 
 
 def cmd_summarize(args):
-    runs = []
+    runs, mapping_hashes = [], []
     for path in args.mapping:
         run = load_json(path, "映射表")
         check_mapping(run, path)
         runs.append(run)
+        mapping_hashes.append(sha(Path(path).read_bytes()))
     arms, dims = runs[0]["arms"], runs[0]["dimensions"]
     need(all(r["arms"] == arms and r["dimensions"] == dims for r in runs), "几份映射表的臂或维度不一样，不能合在一起算")
     base = args.baseline or arms[0]
@@ -974,6 +1100,11 @@ def cmd_summarize(args):
     unjudged = {}                                   # task -> {"failed": {arm: reason}, "missing": [arm], "run": label}
     judge_notes, positions, cues, layouts, identicals, not_blind = [], {}, [], [], [], set()
     slot_of = lambda pair, tid, dim_ids: votes.setdefault(pair, {}).setdefault(tid, {d: [] for d in dim_ids})
+    seat_first = {}   # judge -> arm at A -> letter -> how often that letter was put first
+    read_as = {}      # task -> judge -> [the arms in letter order, once for each packing that judge answered]
+    packed_as = {}    # task -> [(which batch of outputs, the arms in letter order), one for each mapping that packs it]
+    by_order = {}     # pair -> task -> dimension -> {arm ahead in the letters: [(judge, answer)]}
+    batch = same_outputs(runs, arms)
     voiced = {}  # pair -> task -> dimension -> what the judges themselves answered, without what the tool adds
     for index, run in enumerate(runs):
         label = run.get("run")
@@ -983,6 +1114,13 @@ def cmd_summarize(args):
             got = accepted.get((index, tid), {})
             if not got:
                 no_verdict.append({"task": tid, "run": label})
+            seat = {arm: letter for letter, arm in letters.items()}
+            head = letters[min(letters)]
+            in_order = tuple(letters[letter] for letter in sorted(letters))
+            packed_as.setdefault(tid, []).append((batch[index], in_order))
+            for judge in got:
+                read_as.setdefault(tid, {}).setdefault(judge, []).append(in_order)
+            read_as.setdefault(tid, {})
             length_hard = entry.get("length_is_hard", entry["type"] == "draft")
             failing = {arm: {} for arm in arms}   # arm -> {which failure: how to say it}
             for arm, check in entry["mechanical"].items():
@@ -1015,9 +1153,11 @@ def cmd_summarize(args):
                             "、".join(letters[letter] for letter in odd), dims[HARD_DIMENSION]["name"] if HARD_DIMENSION in dims else HARD_DIMENSION)})
                 for answer in results.values():
                     if isinstance(answer, dict) and len(set(answer.values())) > 1:
-                        seat = positions.setdefault(judge, dict.fromkeys(LETTERS[:len(letters)], 0))
+                        chosen = positions.setdefault(judge, dict.fromkeys(LETTERS[:len(letters)], 0))
+                        split_by = seat_first.setdefault(judge, {arm: dict.fromkeys(LETTERS[:len(letters)], 0) for arm in arms})
                         for letter, rank in answer.items():
-                            seat[letter] += rank == 0
+                            chosen[letter] += rank == 0
+                            split_by[head][letter] += rank == 0
             same_bytes = {frozenset(pair) for pair in entry.get("identical", [])}
             identicals += [{"task": tid, "run": label, "arms": pair} for pair in entry.get("identical", [])]
             for first, second in pairs:
@@ -1034,6 +1174,9 @@ def cmd_summarize(args):
                     said = ["same"] * len(answers) if identical else list(answers.values())
                     slot[dim] += said or ["untested"]
                     voiced.setdefault((first, second), {}).setdefault(tid, {}).setdefault(dim, []).extend(said)
+                    halves = by_order.setdefault((first, second), {}).setdefault(tid, {}).setdefault(dim, {first: [], second: []})
+                    halves[min((first, second), key=seat.get)] += [(judge, value) for judge, value in zip(answers, said)
+                                                                   if value in ("improved", "same", "regressed")]
                 # A failure the baseline does not share: a kept line only this arm lost, a length only this arm
                 # broke, a judge who filed something for this arm and nothing for the baseline.
                 alone = [why for key, why in failing[second].items() if key not in failing[first]]
@@ -1110,10 +1253,13 @@ def cmd_summarize(args):
     per_split = lambda chosen: {arm: {split: sorted(tid for tid, what in unjudged.items() if what["split"] == split and chosen(what, arm))
                                       for split in SPLITS} for arm in arms}
     packed = {tid: entry for run in runs for tid, entry in run["tasks"].items()}
+    # Two mappings over the very same outputs are one run read twice (the second time with the letters moved), not
+    # two runs. A mapping that does not record what it packed counts as a run of its own.
+    batches = set(batch)
     modes_fine = bool(judges) and all(m <= {"independent_agent", "human"} for m in judges.values())
     summary = {
         "limits": {"tasks": len(packed), "by_split": {s: sum(1 for e in packed.values() if e["split"] == s) for s in SPLITS},
-                   "runs_per_arm": len(runs), "judges": {j: sorted(m) for j, m in sorted(judges.items())}, "notes": args.note,
+                   "runs_per_arm": len(batches), "judges": {j: sorted(m) for j, m in sorted(judges.items())}, "notes": args.note,
                    "blind": modes_fine and not not_blind, "not_blind_tasks": sorted(not_blind), "identity_cues": cues,
                    "layout_differences": layouts, "identical_outputs": identicals,
                    "failed_by_split": per_split(lambda what, arm: arm in what["failed"]),
@@ -1127,12 +1273,198 @@ def cmd_summarize(args):
         "by_judge": [{"baseline": a, "arm": b, "judges": by_judge.get((a, b), {})} for a, b in pairs],
         "preferred_letters": {judge: seats for judge, seats in sorted(positions.items())},
         "splits_of_tasks": {tid: entry["split"] for tid, entry in sorted(task_info.items())}}
+    if len(batches) < len(runs):
+        summary["limits"]["packings"] = len(runs)
+    if args.position or any("mirrors" in run for run in runs):
+        summary["position"] = position_report(runs, mapping_hashes, ordered, pairs, tables, task_info, positions, seat_first,
+                                              read_as, packed_as, by_order, voiced)
     code = 1 if problems or no_verdict or failed or missing else 0
     if args.format == "json":
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return code
     print(render(summary, dims))
     return code
+
+
+def position_report(runs, mapping_hashes, ordered, pairs, tables, task_info, positions, seat_first, read_as, packed_as,
+                    by_order, voiced):
+    """What the letters did: which letter each judge put first and with which arm at A, whether every judge read
+    every task with each arm at A, and each arm ahead of each other arm, equally often, and which leanings are there
+    in both orders of a pair. Counts only; nothing here changes a cell of the tables."""
+    tasks = {}
+    for tid, by_judge in sorted(read_as.items()):
+        seats = {judge: {arm: sum(order[0] == arm for order in orders) for arm in ordered} for judge, orders in sorted(by_judge.items())}
+        uneven = []
+        for first, second in pairs:
+            for judge, orders in sorted(by_judge.items()):
+                ahead = sum(order.index(first) < order.index(second) for order in orders)
+                if 2 * ahead != len(orders):
+                    uneven.append({"baseline": first, "arm": second, "judge": judge, "ahead": {first: ahead, second: len(orders) - ahead}})
+        lopsided = sorted(judge for judge, counts in seats.items() if len(set(counts.values())) > 1)
+        # Counted judge by judge: two judges who each read one order do not make a task read in both.
+        tasks[tid] = {"at_A": {arm: sum(counts[arm] for counts in seats.values()) for arm in ordered}, "by_judge": seats,
+                      "uneven_seats": lopsided, "uneven_pairs": uneven, "balanced": bool(seats) and not lopsided and not uneven}
+    unbalanced = [tid for tid, item in tasks.items() if not item["balanced"]]
+    mirrors = [{"run": run.get("run"), "mirrors_run": run["mirrors"].get("run"), "sha256": run["mirrors"]["sha256"],
+                "supplied": run["mirrors"]["sha256"] in mapping_hashes, "not_mirrored": run["mirrors"].get("not_mirrored", [])}
+               for run in runs if "mirrors" in run]
+    # Where the two orders of a task were read on the same outputs, a change with the order is the order. Where each
+    # order was read on another run's outputs, order and run cannot be told apart.
+    texts = {"same_outputs": [], "other_outputs": []}
+    for tid, packings in sorted(packed_as.items()):
+        by_batch = {}
+        for mark, order in packings:
+            by_batch.setdefault(mark, set()).add(order)
+        if any(len(orders) > 1 for orders in by_batch.values()):
+            texts["same_outputs"].append(tid)
+        elif len({order for _, order in packings}) > 1:
+            texts["other_outputs"].append(tid)
+    orders, thin = [], []
+    for table in tables:
+        pair = (table["baseline"], table["arm"])
+        block = {"baseline": pair[0], "arm": pair[1], "splits": {}, "tasks": {}, "merged": {}}
+        for tid, by_dim in sorted(by_order.get(pair, {}).items()):
+            split = task_info[tid]["split"]
+            for dim, ahead in by_dim.items():
+                how = across_orders(ahead)
+                both = paired(ahead)
+                everything = [value for half in ahead.values() for _, value in half]
+                block["tasks"].setdefault(tid, {})[dim] = {
+                    "ahead": {arm: {o: [value for _, value in half].count(o) for o in ("improved", "same", "regressed")}
+                              for arm, half in ahead.items()},
+                    "judges_in_both_orders": sorted(set.intersection(*({judge for judge, _ in half} for half in ahead.values()))),
+                    "pooled": net(everything) if everything else None, "across_orders": how}
+                row = block["splits"].setdefault(split, {}).setdefault(dim, dict(
+                    {key: 0 for key in ORDER_WORDS}, **{key + "_tasks": [] for key in ORDER_WORDS if key not in ("holds", "level")}))
+                row[how] += 1
+                if how + "_tasks" in row:
+                    row[how + "_tasks"].append(tid)
+                if how in ONE_ORDER and tasks.get(tid, {}).get("balanced"):
+                    thin.append({"baseline": pair[0], "arm": pair[1], "task": tid, "dimension": dim, "across_orders": how})
+                # A cell the tables count as improved or regressed stands only if both orders lean that way. One that
+                # is there by the hard-constraint rule alone was not decided by a judge's preference and is left out.
+                outcome = table["tasks"].get(tid, {}).get(dim)
+                if agreement(outcome, voiced.get(pair, {}).get(tid, {}).get(dim, [])) in ("unanimous", "partial"):
+                    merged = block["merged"].setdefault(split, {"counted": 0, "holds": 0, "not_holding": []})
+                    merged["counted"] += 1
+                    leans = net(both[pair[0]]) if how == "holds" else None
+                    if leans == outcome:
+                        merged["holds"] += 1
+                    else:
+                        item = {"task": tid, "dimension": dim, "outcome": outcome, "across_orders": how}
+                        # Both orders lean one way and the table records the other: a regression kept by the rule
+                        # for hard dimensions. Said apart, or it reads as if both orders backed the table.
+                        merged["not_holding"].append(dict(item, leans=leans) if leans else item)
+        orders.append(block)
+    return {"judges": {judge: {"first": positions[judge], "by_arm_at_A": seat_first[judge]} for judge in sorted(positions)},
+            "counterbalance": {"balanced": bool(tasks) and not unbalanced, "unbalanced_tasks": unbalanced,
+                               "one_order_cells": thin, "tasks": tasks},
+            "orders_read_on": texts, "mirrors": mirrors, "order_robust": orders}
+
+
+def counterbalance_line(s, dims):
+    """The line of the limits that says whether the letters were swapped: only what was counted."""
+    balance = s["position"]["counterbalance"]
+    ids = lambda items: "、".join(items) or "没有"
+    if not balance["balanced"]:
+        bad = balance["unbalanced_tasks"]
+        pairs_only = [tid for tid in bad if balance["tasks"][tid]["by_judge"] and not balance["tasks"][tid]["uneven_seats"]]
+        return ("- 字母顺序没有对调全：%d 道题里有 %d 道，不是每位评审读到的各臂当 A 的回答都一样多（%s）。%s这几道题上评审对位置的偏向没有抵掉，"
+                "下面各表里它们的改善、退步可能只是位置；见末尾“位置”一节。" % (
+                    len(balance["tasks"]), len(bad), ids(bad),
+                    "其中 %d 道各臂当 A 的回答一样多，可是两两之间谁排在前面不是一比一（%s）。" % (len(pairs_only), ids(pairs_only))
+                    if pairs_only else ""))
+    thin = balance["one_order_cells"]
+    if thin:
+        where = sorted({item["task"] for item in thin})
+        return ("- 字母顺序对调了，裁决也收齐了，可是有 %d 处（一道题一个维度算一处）没有哪位评审两种顺序都答得出高下或持平"
+                "（另一种顺序答的是判不出或没测），出在 %s。这几处和没有对调一样，下面各表里它们的改善、退步可能只是位置；"
+                "见末尾“位置”一节。" % (len(thin), ids(where)))
+    return "- 字母顺序对调过：每道题上，每位评审读到的各臂当 A 的回答一样多。哪些方向换了顺序还在，看末尾“位置”一节。"
+
+
+def position_lines(s, dims):
+    """The position section of the printed summary."""
+    pos, where = s["position"], s["splits_of_tasks"]
+    name = lambda dim: dims[dim]["name"] + ("（硬）" if dims[dim]["hard"] else "")
+    seats_of = lambda counts: "，".join("%s 当 A %d 次" % (arm, n) for arm, n in counts.items())
+    out = ["", "## 位置：评审偏不偏字母，顺序对调了没有", "",
+           "这一节只数数，不改上面任何一张表。评审要是偏着一个字母，哪一臂正好排在那个字母上，哪一臂就白得几次“更好”；"
+           "同一位评审把同一道题两种顺序各评一遍，白得的那几次才会两边一样多。", "",
+           "### 各位评审把哪个字母排在最前", "",
+           "只数分出高下的回答。后面按当时坐在 A 的是哪一臂分开：哪一臂坐 A 都偏着 A，偏的是位置；只在某一臂坐 A 时才多选 A，"
+           "可能是稿子的差别，也可能两样都有，分不开。一份裁决里几个维度的回答不是各自独立的，次数只能看个大概。", ""]
+    for judge, item in pos["judges"].items():
+        say = lambda seats: "，".join("%s %d 次" % (letter, n) for letter, n in seats.items())
+        out.append("- %s：%s。%s" % (judge, say(item["first"]), "；".join(
+            "%s 坐 A 时：%s" % (arm, say(item["by_arm_at_A"][arm])) for arm in s["arms"])))
+    if not pos["judges"]:
+        out.append("- 没有分出高下的回答")
+    balance = pos["counterbalance"]
+    out += ["", "### 每道题上各臂当 A 的回答数", "",
+            "一份映射表里一位评审的一份合格裁决算一次回答。按评审分开数：同一位评审读到的各臂当 A 的回答一样多才算对调过。"
+            "两位评审各读一种顺序不算，各人的偏向是各人的，抵不掉。%s" % (
+                "三臂时还要看两两之间谁排在前面是不是一样多。" if len(s["arms"]) > 2 else ""), ""]
+    if balance["balanced"]:
+        out.append("- %d 道题都对调过：每道题上，每位评审读到的各臂当 A 的回答一样多。" % len(balance["tasks"]))
+    else:
+        out.append("- %d 道题里有 %d 道没有对调过：" % (len(balance["tasks"]), len(balance["unbalanced_tasks"])))
+        for tid in balance["unbalanced_tasks"]:
+            item = balance["tasks"][tid]
+            parts = ["合起来 %s" % seats_of(item["at_A"])]
+            parts += ["%s 读到的是 %s" % (judge, seats_of(item["by_judge"][judge])) for judge in item["uneven_seats"]]
+            parts += ["%s 读到 %s 排在 %s 前面 %d 次、%s 排在 %s 前面 %d 次" % (
+                u["judge"], u["baseline"], u["arm"], u["ahead"][u["baseline"]], u["arm"], u["baseline"], u["ahead"][u["arm"]])
+                for u in item["uneven_pairs"] if len(s["arms"]) > 2 and u["judge"] not in item["uneven_seats"]]
+            if not item["by_judge"]:
+                parts.append("没有收到合格裁决")
+            out.append("  - %s：%s" % (tid, "；".join(parts)))
+        out.append("- 这几道题上，评审对位置的偏向没有抵掉；它们在上面各表里的改善、退步，有多少是位置给的，分不出来。")
+    if balance["one_order_cells"]:
+        out.append("- 对调过的题里，有 %d 处（一道题一个维度算一处）没有哪位评审两种顺序都答得出高下或持平，这几处和没有对调一样：%s。" % (
+            len(balance["one_order_cells"]), "；".join("%s %s" % (i["task"], dims[i["dimension"]]["name"]) + (
+                "（%s 相对 %s）" % (i["arm"], i["baseline"]) if len(s["arms"]) > 2 else "") for i in balance["one_order_cells"])))
+    for item in pos["mirrors"]:
+        out.append("- 运行 %s 的映射表是照运行 %s 的那一份对调的（那一份的 sha256 是 `%s`）%s%s%s" % (
+            item["run"], "（没有写标签）" if item["mirrors_run"] is None else item["mirrors_run"], item["sha256"],
+            "，那一份也在这次汇总里。" if item["supplied"] else "。那一份没有给进这次汇总，另一种顺序的回答不在这里。",
+            "两份的运行标签一样，这份汇总里写“运行 %s”的地方分不清是哪一套。" % item["run"] if item["run"] == item["mirrors_run"] else "",
+            "那一份里没有、这一份没法对调的题：%s。" % "、".join(item["not_mirrored"]) if item["not_mirrored"] else ""))
+    texts = pos["orders_read_on"]
+    if texts["other_outputs"]:
+        out.append("- 这几道题两种顺序读的不是同一批产出，是两次运行各自的产出，顺序和运行绑在一起：%s。"
+                   "这几道题上方向随顺序变了，可能是位置，也可能是两次运行的稿子不一样，分不开。" % "、".join(texts["other_outputs"]))
+    for block in pos["order_robust"]:
+        first, second = block["baseline"], block["arm"]
+        out += ["", "### %s 相对 %s：换了顺序还是不是这个方向" % (second, first), "",
+                "一道题一个维度上，把回答分成两半：%s 排在 %s 前面时的，和 %s 排在 %s 前面时的。只算两种顺序都答了的评审；每一半按多数看偏向哪一边"
+                "（判改善的比判退步的多，判退步的多，或者一样多；答不出的不算）。这是另一种数法，不是上面各表合并的规矩。" % (first, second, second, first),
+                "“两种顺序同向”只说明这个方向没有被换顺序推翻，不等于成立；每一半只有一两个回答时尤其如此。"
+                "“随顺序翻转”的是谁排在前面谁占上风：%s"
+                "“两种顺序不是同一位评审”的和“只有一种顺序”的没法这样看。" % (
+                    "两种顺序读的是同一批产出，那是位置，不是稿子。" if not texts["other_outputs"] else
+                    "两种顺序读的是同一批产出的题上，那是位置；读的是两次运行各自产出的题上（题号见上），也可能是两次的稿子不一样。")]
+        for split, label in SPLITS.items():
+            rows = block["splits"].get(split)
+            if not rows:
+                continue
+            out += ["", "%s（每格是题数）：" % label, "", "| 维度 | %s |" % " | ".join(ORDER_WORDS.values()),
+                    "| --- |%s" % (" --- |" * len(ORDER_WORDS))]
+            out += ["| %s | %s |" % (name(dim), " | ".join(str(rows[dim][key]) for key in ORDER_WORDS)) for dim in dims if dim in rows]
+            listed = ["%s%s %s" % (dims[dim]["name"], ORDER_WORDS[key], "、".join(rows[dim][key + "_tasks"]))
+                      for dim in dims if dim in rows for key in ("flips", "one_sided", "unpaired", "single_order") if rows[dim][key + "_tasks"]]
+            out += ["", "题号：%s。" % "；".join(listed)] if listed else []
+            merged = block["merged"].get(split)
+            if merged:
+                out += ["", "上面%s的表里，评审判出来的改善、退步一共 %d 处（一道题一个维度算一处，只照硬约束规矩记的退步不算），"
+                            "其中两种顺序都偏向这个方向的 %d 处。" % (label, merged["counted"], merged["holds"])]
+                if merged["not_holding"]:
+                    out.append("不是的 %d 处，这些不能当成经得起换顺序的结论：%s。" % (len(merged["not_holding"]), "；".join(
+                        "%s %s（表里记%s，%s）" % (i["task"], dims[i["dimension"]]["name"], WORDS[i["outcome"]],
+                                                "两种顺序都偏向%s，和表里记的相反，表里是照硬维度的规矩记的" % WORDS[i["leans"]]
+                                                if "leans" in i else ORDER_WORDS[i["across_orders"]])
+                        for i in merged["not_holding"])))
+    return out
 
 
 def agreement_lines(agreed, rows, dims):
@@ -1170,6 +1502,13 @@ def render(s, dims):
            "- 评审 %d 位：%s。%s" % (len(limits["judges"]), "；".join("%s＝%s" % (j, "、".join(MODES[m] for m in modes))
                                                            for j, modes in limits["judges"].items()) or "没有收到合格的裁决",
                                 "" if limits["blind"] else "有自查的、没有裁决，或者评审包里留着认得出是哪一臂的东西，这一轮不能叫盲评。")]
+    if "packings" in limits:
+        out.append("- %d 份映射表装的是 %d 批产出：同一批产出换了字母顺序又评了一遍的，是多评了一遍，不是多跑了一次。" % (
+            limits["packings"], limits["runs_per_arm"]))
+    if "position" in s:
+        out.append(counterbalance_line(s, dims))
+        out += ["- 运行 %s 的映射表写着它是照另一份映射表对调的，那一份没有给进这次汇总：另一种顺序的回答不在这里。" % item["run"]
+                for item in s["position"]["mirrors"] if not item["supplied"]]
     for arm in s["arms"]:
         lost, absent = limits["failed_by_split"][arm], limits["missing_by_split"][arm]
         if any(lost.values()) or any(absent.values()):
@@ -1266,6 +1605,8 @@ def render(s, dims):
     if s["judge_notes"]:
         out += ["", "评审的回答里对不上的地方：", ""]
         out += ["- %s，%s，运行 %s：%s" % (n["judge"], n["task"], n["run"], n["why"]) for n in s["judge_notes"]]
+    if "position" in s:
+        out += position_lines(s, dims)
     return "\n".join(out).rstrip("\n")
 
 
@@ -1296,7 +1637,9 @@ def main(argv=None):
     p.add_argument("--outputs", required=True, help="产出目录：臂名/题号.md 或 .txt；不进评审的说明放 臂名/题号.notes.md")
     p.add_argument("--out", required=True, help="评审包目录（要是空的）")
     p.add_argument("--mapping", required=True, help="映射表，放在评审包目录外面")
-    p.add_argument("--seed", required=True, help="定字母顺序用的一段字，记进映射表")
+    p.add_argument("--seed", required=True, help="定字母顺序用的一段字，记进映射表（有 --mirror 时只记下来，顺序照那份映射表对调）")
+    p.add_argument("--mirror", metavar="映射表", help="早先一次 blind 写的映射表：每道题的字母顺序照它挪一位（两臂就是对调），"
+                                                   "好让每道题两种顺序各评一遍。臂、题集清单要和那一份相同；那一份里没有的题照 --seed 排，记成没有对调")
     p.add_argument("--arms", nargs="+", help="只用这几臂（默认产出目录下的每个文件夹）")
     p.add_argument("--run", default="1", help="这是第几次运行（默认 1）")
     p.add_argument("--plan", help="prompts 写的 run-plan.json：计划里有、哪一臂都没有产出的题也会列出来")
@@ -1309,6 +1652,8 @@ def main(argv=None):
     p.add_argument("--mapping", required=True, action="append", help="映射表，每次运行一份，可以给几次")
     p.add_argument("--baseline", help="拿哪一臂当对照（默认映射表里的第一臂）")
     p.add_argument("--note", action="append", default=[], help="写进“先看限度”的说明，例如评审和执行是同一类模型")
+    p.add_argument("--position", action="store_true",
+                   help="加上“位置”一节：各位评审偏哪个字母、每道题对调了没有、哪些方向换了顺序还在。给的映射表里有用 --mirror 做的，不写这一项也加")
     p.add_argument("--format", choices=("md", "json"), default="md")
     args = parser.parse_args(argv)
     try:
